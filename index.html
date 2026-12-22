@@ -35,10 +35,162 @@
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--txt); }
 body { padding-bottom: 230px; }
 body.no-pad { padding-bottom: 32px; }
-body.big-font { font-size: 18px; }
-body.big-font .sc-table td, body.big-font .sc-table th { font-size: 18px; }
-body.big-font .sc-score { font-size: 21px; }
-body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
+/* ===== 3-Step Font Size System: 보통(0) / 큰글씨(1: .font-lg) / 특대글씨(2: .font-xl) ===== */
+.hbtn.on-xl { background: #fb923c; color: #fff; border-color: #fed7aa; }
+.tbl-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pm-size-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 10px; padding: 6px 9px; margin-bottom: 8px; }
+.pm-size-lbl { font-size: 12px; font-weight: 900; color: var(--g-dark); white-space: nowrap; }
+.mitem.long-nm { letter-spacing: -0.3px; }
+
+/* Level 1: 큰글씨 (.font-lg) */
+body.font-lg { font-size: 17px; padding-bottom: 275px; }
+body.font-lg.no-pad { padding-bottom: 36px; }
+body.font-lg .tab { font-size: 14px; padding: 11px 1px; }
+body.font-lg .cnt-btn { font-size: 13.5px; padding: 6px 9px; }
+body.font-lg .pbtn { font-size: 13.5px; padding: 6px 11px; }
+body.font-lg .date-in { font-size: 13.5px; padding: 5px 8px; }
+body.font-lg .sc-table th { font-size: 13.5px; padding: 9px 2px; }
+body.font-lg .sc-table td { font-size: 17px; height: 52px; padding: 5px 2px; }
+body.font-lg .sc-hole-num { font-size: 18px; }
+body.font-lg .sc-hole-tip { font-size: 11px; }
+body.font-lg .sc-dist { font-size: 15px; }
+body.font-lg .sc-par { font-size: 18px; }
+body.font-lg .sc-score { font-size: 21px; min-width: 32px; height: 30px; }
+body.font-lg .sc-diff { font-size: 11.5px; }
+body.font-lg .sc-empty { font-size: 19px; }
+body.font-lg .sc-tot td { height: 54px; font-size: 17px; }
+body.font-lg .dock-pill, body.font-lg .dock-who { font-size: 13.5px; padding: 3px 8px; }
+body.font-lg .mchip { font-size: 12.5px; padding: 5px 8px; }
+body.font-lg .ot-btn { font-size: 13.5px; padding: 10px 1px; }
+body.font-lg .ot-row.ot-n7 .ot-btn { font-size: 12.5px; }
+body.font-lg .ot-btn small { font-size: 12px; }
+body.font-lg .cbtn { font-size: 13px; padding: 9px 2px; }
+body.font-lg .nbtn { font-size: 19px; padding: 10px 0; }
+body.font-lg .next-banner { font-size: 13.5px; }
+body.font-lg .next-banner button { font-size: 13px; }
+body.font-lg .dock-open-btn { font-size: 15px; padding: 11px 18px; }
+body.font-lg .card-title { font-size: 17px; }
+body.font-lg .sum-table, body.font-lg .rk-table { font-size: 13.5px; }
+body.font-lg .st-b { min-width: 25px; height: 25px; font-size: 13.5px; }
+body.font-lg .rk-medal { width: 28px; height: 28px; font-size: 13.5px; }
+body.font-lg .abtn { font-size: 14.5px; padding: 12px 8px; }
+body.font-lg .hist-date { font-size: 15px; }
+body.font-lg .hist-row { font-size: 13.5px; }
+body.font-lg .sbtn { font-size: 12.5px; padding: 5px 9px; }
+body.font-lg .txt-in, body.font-lg .ta-in { font-size: 15.5px; padding: 10px 11px; }
+body.font-lg .seg button { font-size: 13.5px; padding: 7px 11px; }
+body.font-lg .kpi-lbl { font-size: 12.5px; }
+body.font-lg .kpi-val { font-size: 18px; }
+body.font-lg .stat-strip { font-size: 13.5px; }
+body.font-lg .mf-btn { font-size: 13.5px; padding: 7px 10px; }
+body.font-lg .ccard-hdr { font-size: 15.5px; }
+body.font-lg .ctbl { font-size: 15px; }
+body.font-lg .rules-box { font-size: 14.5px; }
+body.font-lg .hg-sec { font-size: 15px; }
+body.font-lg .step-card h3 { font-size: 15px; }
+body.font-lg .step-list { font-size: 14px; }
+body.font-lg .inst-status { font-size: 14.5px; }
+body.font-lg .app-foot { font-size: 13.5px; }
+/* Level 1 Roster (명단 큰글씨) */
+body.font-lg #playerModal .modal { max-height: 91vh; }
+body.font-lg #playerModal .m-hdr h2 { font-size: 16.5px; }
+body.font-lg #playerModal .m-hbtn { font-size: 12.5px; padding: 5px 8px; }
+body.font-lg .pm-size-lbl { font-size: 14px; }
+body.font-lg .slot small { font-size: 12px; }
+body.font-lg .slot b { font-size: 14px; }
+body.font-lg .slot-clr { font-size: 12.5px; padding: 6px 9px; }
+body.font-lg .cho { font-size: 15px; padding: 7px 10px; min-width: 36px; }
+body.font-lg .mgrid { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+body.font-lg .mitem { font-size: 18px; padding: 12px 6px; border-width: 2px; line-height: 1.2; }
+body.font-lg .mitem.long-nm { font-size: 15px; }
+body.font-lg .mitem-del { width: 24px; height: 24px; font-size: 14px; top: -7px; right: -7px; }
+body.font-lg .guest-btns .abtn { font-size: 14.5px; padding: 12px 6px; }
+
+/* Level 2: 특대글씨 (.font-xl) */
+body.font-xl { font-size: 20px; padding-bottom: 360px; }
+body.font-xl.no-pad { padding-bottom: 42px; }
+body.font-xl .tab { font-size: 14.5px; padding: 12px 1px; }
+body.font-xl .pbar { padding: 9px; gap: 7px; }
+body.font-xl .cnt-btn { font-size: 15px; padding: 7px 10px; }
+body.font-xl .pbtn { font-size: 15.5px; padding: 7px 12px; }
+body.font-xl .date-in { font-size: 15px; padding: 6px 8px; }
+body.font-xl .sc-table th { font-size: 14.5px; padding: 10px 1px; }
+body.font-xl .sc-table th.p-hdr { font-size: 13.5px; }
+body.font-xl .sc-table.p-few th.p-hdr { font-size: 16px; }
+body.font-xl .sc-table td { font-size: 20px; height: 60px; padding: 5px 1px; }
+body.font-xl .sc-hole-num { font-size: 21px; }
+body.font-xl .sc-hole-tip { font-size: 11.5px; }
+body.font-xl .sc-dist { font-size: 17px; }
+body.font-xl .sc-par { font-size: 21px; }
+body.font-xl .sc-score { font-size: 25px; min-width: 35px; height: 35px; padding: 0 4px; }
+body.font-xl .sc-diff { font-size: 13px; margin-top: 3px; }
+body.font-xl .sc-empty { font-size: 22px; }
+body.font-xl .sc-tot td { height: 62px; font-size: 20px; }
+body.font-xl .sc-tot small { font-size: 12.5px; }
+body.font-xl .dock-pill, body.font-xl .dock-who { font-size: 15px; padding: 4px 9px; }
+body.font-xl .mchip { font-size: 13.5px; padding: 6px 9px; }
+body.font-xl .ot-row.ot-n6 { grid-template-columns: repeat(3, 1fr) !important; gap: 6px; }
+body.font-xl .ot-row.ot-n7 { grid-template-columns: repeat(4, 1fr) !important; gap: 6px; }
+body.font-xl .ot-btn { font-size: 16.5px; padding: 11px 2px; }
+body.font-xl .ot-btn small { font-size: 13.5px; }
+body.font-xl .cbtn { font-size: 13px; padding: 10px 1px; white-space: nowrap; }
+body.font-xl .nbtn { font-size: 22px; padding: 12px 0; }
+body.font-xl .next-banner { font-size: 15px; flex-wrap: wrap; }
+body.font-xl .next-banner button { font-size: 14.5px; padding: 8px 12px; }
+body.font-xl .dock-open-btn { font-size: 16.5px; padding: 12px 20px; }
+body.font-xl .card-title { font-size: 19px; }
+body.font-xl .sum-table, body.font-xl .rk-table { font-size: 15px; min-width: 390px; }
+body.font-xl .sum-table th, body.font-xl .sum-table td, body.font-xl .rk-table th, body.font-xl .rk-table td { padding: 8px 3px; }
+body.font-xl .st-b { min-width: 28px; height: 28px; font-size: 15px; }
+body.font-xl .rk-medal { width: 32px; height: 32px; font-size: 15px; }
+body.font-xl .abtn { font-size: 16px; padding: 13px 8px; }
+body.font-xl .hist-date { font-size: 17px; }
+body.font-xl .hist-row { font-size: 15.5px; padding: 6px 0; }
+body.font-xl .sbtn { font-size: 13.5px; padding: 6px 10px; }
+body.font-xl .txt-in, body.font-xl .ta-in { font-size: 18px; padding: 12px; }
+body.font-xl .seg button { font-size: 15px; padding: 8px 12px; }
+body.font-xl .kpi-lbl { font-size: 13.5px; }
+body.font-xl .kpi-val { font-size: 20px; }
+body.font-xl .stat-strip { font-size: 15px; }
+body.font-xl .mf-btn { font-size: 15px; padding: 8px 11px; }
+body.font-xl .ccard-hdr { font-size: 17px; padding: 10px; }
+body.font-xl .ctbl { font-size: 17px; }
+body.font-xl .ctbl td { padding: 8px 2px; }
+body.font-xl .rules-box { font-size: 16.5px; }
+body.font-xl .rules-box h3 { font-size: 17.5px; }
+body.font-xl .hg-sec { font-size: 17px; }
+body.font-xl .step-card h3 { font-size: 16.5px; }
+body.font-xl .step-list { font-size: 15.5px; }
+body.font-xl .inst-status { font-size: 16px; }
+body.font-xl .app-foot { font-size: 14.5px; }
+body.font-xl .modal-maker { font-size: 13.5px; }
+body.font-xl .m-hdr h2 { font-size: 18px; }
+/* Level 2 Roster (명단 특대글씨) */
+body.font-xl #playerModal { padding: 6px; }
+body.font-xl #playerModal .modal { max-height: 94vh; max-width: 600px; }
+body.font-xl #playerModal .m-body { padding: 10px 10px; }
+body.font-xl #playerModal .m-hdr { flex-wrap: wrap; gap: 6px; }
+body.font-xl #playerModal .m-hdr h2 { font-size: 18px; }
+body.font-xl #playerModal .m-hbtn { font-size: 13.5px; padding: 6px 9px; }
+body.font-xl .pm-size-bar { flex-wrap: wrap; justify-content: space-between; padding: 7px 10px; }
+body.font-xl .pm-size-lbl { font-size: 15.5px; }
+body.font-xl .pm-size-bar .seg button { font-size: 14.5px; padding: 7px 12px; }
+body.font-xl .slot { padding: 8px 2px; }
+body.font-xl .slot small { font-size: 13px; }
+body.font-xl .slot b { font-size: 15px; }
+body.font-xl .slot-clr { font-size: 13.5px; padding: 6px 8px; }
+body.font-xl .cho { font-size: 17px; padding: 9px 11px; min-width: 42px; }
+body.font-xl .mgrid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+body.font-xl .mitem { font-size: 22px; padding: 15px 6px; border-width: 2px; line-height: 1.2; }
+body.font-xl .mitem.long-nm { font-size: 16.5px; letter-spacing: -0.4px; }
+body.font-xl .mitem-del { width: 28px; height: 28px; font-size: 16px; top: -8px; right: -8px; }
+body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
+@media (max-width: 400px) {
+  body.font-xl .tab { font-size: 13px; }
+  body.font-xl .cbtn { font-size: 12px; }
+  body.font-xl .sc-table th.p-hdr { font-size: 12.5px; }
+  body.font-xl .sc-score { font-size: 23px; min-width: 31px; }
+}
 
 /* Top Sticky Header + Tabs */
 .top-sticky { position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
@@ -582,7 +734,9 @@ var S = {
   players: (savedState && savedState.players && savedState.players.length === 4) ? savedState.players : ['플레이어 1','플레이어 2','플레이어 3','플레이어 4'],
   date: (savedState && savedState.date) || todayStr(),
   scores: (savedState && savedState.scores) ? savedState.scores : emptyScores(),
-  bigFont: !!(savedState && savedState.bigFont),
+  fontLevel: (savedState && typeof savedState.fontLevel === 'number')
+    ? Math.max(0, Math.min(2, savedState.fontLevel))
+    : ((savedState && savedState.bigFont) ? 1 : 0),
   autoNext: (savedState && typeof savedState.autoNext === 'boolean') ? savedState.autoNext : true,
   focus: { c:'A', h:0, p:0 },
   dockOpen: true,
@@ -612,7 +766,7 @@ if (!Array.isArray(S.members) || S.members.length === 0) {
 function saveState() {
   safeStore.set(KEY_STATE, {
     tab: S.tab, pCount: S.pCount, players: S.players, date: S.date,
-    scores: S.scores, bigFont: S.bigFont, autoNext: S.autoNext
+    scores: S.scores, fontLevel: S.fontLevel, bigFont: S.fontLevel > 0, autoNext: S.autoNext
   });
 }
 function saveMembers() { safeStore.set(KEY_MEMBERS, S.members); }
@@ -751,8 +905,14 @@ function showToast(msg, withUndo) {
 
 /* ===== 7. Render Tabs & Main ===== */
 function renderAll() {
-  document.body.classList.toggle('big-font', S.bigFont);
-  document.getElementById('btnBig').classList.toggle('on', S.bigFont);
+  document.body.classList.toggle('font-lg', S.fontLevel === 1);
+  document.body.classList.toggle('font-xl', S.fontLevel === 2);
+  var btnBig = document.getElementById('btnBig');
+  if (btnBig) {
+    btnBig.classList.toggle('on', S.fontLevel === 1);
+    btnBig.classList.toggle('on-xl', S.fontLevel === 2);
+    btnBig.textContent = S.fontLevel === 2 ? '특대글씨' : (S.fontLevel === 1 ? '큰글씨+' : '큰글씨');
+  }
   var isCourse = CKEYS.indexOf(S.tab) >= 0;
   document.body.classList.toggle('no-pad', !isCourse || !S.dockOpen);
 
@@ -800,7 +960,7 @@ function renderCourseView(c) {
 
   // Scorecard table
   var pColW = Math.floor(66 / S.pCount);
-  html += '<div class="sc-wrap"><table class="sc-table"><colgroup>';
+  html += '<div class="sc-wrap"><table class="sc-table' + (S.pCount <= 3 ? ' p-few' : '') + '"><colgroup>';
   html += '<col style="width:12%"><col style="width:12%"><col style="width:10%">';
   for (var p = 0; p < S.pCount; p++) html += '<col style="width:' + pColW + '%">';
   html += '</colgroup><thead><tr><th>홀</th><th>거리</th><th>파</th>';
@@ -916,7 +1076,7 @@ function renderDock() {
   html += '<button class="mchip" data-act="toggle-dock">▼ 접기</button>';
   html += '</div></div>';
 
-  html += '<div class="ot-row" style="grid-template-columns:repeat(' + btns.length + ',1fr);">';
+  html += '<div class="ot-row ot-n' + btns.length + '" style="grid-template-columns:repeat(' + btns.length + ',1fr);">';
   btns.forEach(function(b){
     html += '<button class="ot-btn ' + b.cls + '" data-act="input-score" data-v="' + b.v + '">' + b.lbl + '<small>' + b.v + '타</small></button>';
   });
@@ -937,7 +1097,7 @@ function renderSummaryView() {
   var html = '';
   // 36-hole course breakdown
   html += '<div class="card"><div class="card-title"><span>📊 36홀 코스별 집계 (' + esc(S.date) + ')</span></div>';
-  html += '<table class="sum-table"><thead><tr><th>구분</th><th>파</th>';
+  html += '<div class="tbl-scroll"><table class="sum-table"><thead><tr><th>구분</th><th>파</th>';
   for (var p = 0; p < S.pCount; p++) html += '<th>' + esc(S.players[p]) + '</th>';
   html += '</tr></thead><tbody>';
 
@@ -967,7 +1127,7 @@ function renderSummaryView() {
   html += courseRow('D코스', ['D']);
   html += courseRow('후반(C+D)', ['C','D'], 'hl');
   html += courseRow('36홀 합계', ['A','B','C','D'], 'tot');
-  html += '</tbody></table></div>';
+  html += '</tbody></table></div></div>';
 
   // 5-color badge Ranking Table
   var entries = buildCurrentEntries(S.scores, S.players, S.pCount);
@@ -975,7 +1135,7 @@ function renderSummaryView() {
   if (entries.length === 0) {
     html += '<p style="text-align:center;color:var(--sub);font-size:13px;padding:14px 0;">아직 입력된 스코어가 없습니다. A~D 코스 탭에서 점수를 입력해 주세요.</p>';
   } else {
-    html += '<table class="rk-table"><thead><tr><th style="width:10%">순위</th><th style="width:22%">이름</th><th style="width:16%">합계</th><th style="width:10%">파</th><th style="width:10%">버디</th><th style="width:10%">이글</th><th style="width:10%">알바</th><th style="width:12%">홀인원</th></tr></thead><tbody>';
+    html += '<div class="tbl-scroll"><table class="rk-table"><thead><tr><th style="width:10%">순위</th><th style="width:22%">이름</th><th style="width:16%">합계</th><th style="width:10%">파</th><th style="width:10%">버디</th><th style="width:10%">이글</th><th style="width:10%">알바</th><th style="width:12%">홀인원</th></tr></thead><tbody>';
     entries.forEach(function(e){
       var mCls = e._rank <= 3 ? (' rk-' + e._rank) : '';
       html += '<tr>';
@@ -989,7 +1149,7 @@ function renderSummaryView() {
       html += '<td>' + statBadgeHtml(e.hio, 'st-hio') + '</td>';
       html += '</tr>';
     });
-    html += '</tbody></table>';
+    html += '</tbody></table></div>';
   }
 
   html += '<div class="btn-grid">';
@@ -1186,7 +1346,7 @@ function renderAggView() {
   if (ranked.length === 0) {
     html += '<p style="text-align:center;color:var(--sub);font-size:13px;padding:14px 0;">집계된 선수가 없습니다. 위에서 카톡 결과를 붙여넣거나 우리 조를 추가해 주세요.</p>';
   } else {
-    html += '<table class="rk-table"><thead><tr><th style="width:9%">순위</th><th style="width:24%">이름/코스</th><th style="width:14%">합계</th><th style="width:9%">파</th><th style="width:9%">버디</th><th style="width:9%">이글</th><th style="width:9%">알바</th><th style="width:9%">홀인</th><th style="width:8%">삭제</th></tr></thead><tbody>';
+    html += '<div class="tbl-scroll"><table class="rk-table"><thead><tr><th style="width:9%">순위</th><th style="width:24%">이름/코스</th><th style="width:14%">합계</th><th style="width:9%">파</th><th style="width:9%">버디</th><th style="width:9%">이글</th><th style="width:9%">알바</th><th style="width:9%">홀인</th><th style="width:8%">삭제</th></tr></thead><tbody>';
     ranked.forEach(function(r){
       var realIdx = S.agg.rows.indexOf(r);
       var mCls = r._rank <= 3 ? (' rk-' + r._rank) : '';
@@ -1203,7 +1363,7 @@ function renderAggView() {
       html += '<td data-act="agg-del" data-i="' + realIdx + '" style="color:#dc2626;font-size:15px;">×</td>';
       html += '</tr>';
     });
-    html += '</tbody></table>';
+    html += '</tbody></table></div>';
   }
 
   html += '<div class="btn-grid">';
@@ -1375,6 +1535,11 @@ function renderPlayerModal() {
     html += '<div class="slot' + (S.pm.slot===i?' on':'') + '" data-act="pm-slot" data-i="' + i + '"><small>' + (i+1) + '번</small><b>' + esc(S.players[i]) + '</b></div>';
   }
   html += '</div><button class="slot-clr" data-act="pm-clear-slot">슬롯<br>비우기</button></div>';
+  html += '<div class="pm-size-bar"><span class="pm-size-lbl">🔍 명단 글씨 크기</span><div class="seg">';
+  html += '<button class="' + (S.fontLevel===0?'on':'') + '" data-act="set-font" data-v="0">보통</button>';
+  html += '<button class="' + (S.fontLevel===1?'on':'') + '" data-act="set-font" data-v="1">큰글씨</button>';
+  html += '<button class="' + (S.fontLevel===2?'on':'') + '" data-act="set-font" data-v="2">특대</button>';
+  html += '</div></div>';
 
   // Search & Chosung
   html += '<input type="text" class="txt-in" id="pmSearch" value="' + esc(S.pm.q) + '" placeholder="이름 또는 초성 검색 (예: 최원준, ㅊㅇㅈ)">';
@@ -1391,7 +1556,8 @@ function renderPlayerModal() {
     var isUsed = activePlayers.indexOf(name) >= 0;
     var isCustom = !defSet.has(name);
     var showDel = S.pm.delMode || isCustom;
-    html += '<div class="mitem' + (isUsed?' used':'') + (isCustom?' custom':'') + '" data-act="pm-pick" data-name="' + esc(name) + '">' + esc(name);
+    var isLong = name.length >= 5;
+    html += '<div class="mitem' + (isUsed?' used':'') + (isCustom?' custom':'') + (isLong?' long-nm':'') + '" data-act="pm-pick" data-name="' + esc(name) + '">' + esc(name);
     if (showDel) html += '<button class="mitem-del" data-act="pm-del-member" data-name="' + esc(name) + '">×</button>';
     html += '</div>';
   });
@@ -1801,7 +1967,20 @@ document.addEventListener('click', function(e) {
     saveState(); renderAll();
     window.scrollTo(0, 0);
   }
-  else if (act === 'toggle-big') { S.bigFont = !S.bigFont; saveState(); renderAll(); }
+  else if (act === 'toggle-big') {
+    S.fontLevel = (S.fontLevel + 1) % 3;
+    saveState(); renderAll();
+    if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
+    var fNames = ['보통', '1단계 (큰글씨)', '2단계 (특대글씨)'];
+    showToast('글씨 크기: ' + fNames[S.fontLevel]);
+  }
+  else if (act === 'set-font') {
+    S.fontLevel = Math.max(0, Math.min(2, parseInt(el.getAttribute('data-v'), 10) || 0));
+    saveState(); renderAll();
+    if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
+    var fNames2 = ['보통', '1단계 (큰글씨)', '2단계 (특대글씨)'];
+    showToast('명단·화면 글씨: ' + fNames2[S.fontLevel]);
+  }
   else if (act === 'set-pcount') { S.pCount = parseInt(el.getAttribute('data-n'), 10); saveState(); renderAll(); }
   else if (act === 'focus-cell') {
     S.focus = { c:el.getAttribute('data-c'), h:parseInt(el.getAttribute('data-h'),10), p:parseInt(el.getAttribute('data-p'),10) };
