@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
@@ -270,6 +271,39 @@ body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
 .hg-sec b { display: block; color: var(--g-dark); margin-bottom: 3px; }
 .hg-nav { display: flex; justify-content: space-between; gap: 6px; margin-top: 10px; }
 
+
+/* Responsive Header & Install Button */
+.hbtn.inst { background: #fef08a; color: #14532d; border-color: #fde047; }
+.hbtn.inst.installed { background: rgba(255,255,255,.14); color: #bbf7d0; border-color: rgba(187,247,208,.45); }
+@media (max-width: 420px) {
+  .hdr { padding: 8px 8px; gap: 5px; }
+  .hdr-h1 { font-size: 14px; }
+  .hdr-sub { font-size: 10px; }
+  .hdr-acts { gap: 3px; }
+  .hbtn { padding: 5px 6px; font-size: 11px; }
+}
+
+/* Smart PWA Install Banner */
+.inst-banner { max-width: 720px; margin: 8px auto 0; padding: 0 10px; }
+.inst-banner-in { background: linear-gradient(135deg, #f0fdf4, #fefce8); border: 1.5px solid #16a34a; border-radius: 12px; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-shadow: 0 2px 6px rgba(20,83,45,.08); }
+.inst-banner-in.kakao { background: linear-gradient(135deg, #fef9c3, #fffbeb); border-color: #eab308; }
+.inst-b-txt { font-size: 12px; font-weight: 800; color: #14532d; line-height: 1.35; flex: 1; }
+.inst-b-txt small { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-top: 2px; }
+.inst-b-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.inst-go { border: none; background: var(--g-main); color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.inst-go.kakao { background: #3c1e1e; color: #fee500; }
+.inst-x { border: none; background: transparent; color: #64748b; font-size: 16px; font-weight: 900; padding: 4px 5px; cursor: pointer; }
+
+/* Install Modal Visual Guide */
+.inst-status { border-radius: 11px; padding: 10px 12px; margin-bottom: 10px; font-size: 13px; font-weight: 800; line-height: 1.45; }
+.inst-status.ok { background: #dcfce7; border: 1.5px solid #16a34a; color: #14532d; }
+.inst-status.warn { background: #fef9c3; border: 1.5px solid #eab308; color: #713f12; }
+.inst-status.info { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; }
+.step-card { background: #f8fafc; border: 1.5px solid var(--bd); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.step-card h3 { margin: 0 0 7px 0; font-size: 13px; font-weight: 900; color: var(--g-dark); display: flex; align-items: center; gap: 5px; }
+.step-list { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65; color: var(--txt); }
+.step-list b { color: var(--g-dark); }
+
 /* Toast */
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 200; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 92vw; }
 .toast.show { display: flex; }
@@ -284,13 +318,15 @@ body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
     <div class="hdr-sub">계룡시파크골프장(신도안면) 36홀</div>
   </div>
   <div class="hdr-acts">
-    <button class="hbtn" id="btnBig" data-act="toggle-big">가+ 큰글씨</button>
+    <button class="hbtn" id="btnBig" data-act="toggle-big">큰글씨</button>
     <button class="hbtn" data-act="open-reset">초기화</button>
-    <button class="hbtn" data-act="open-share">앱 공유</button>
+    <button class="hbtn inst" id="btnInstall" data-act="install-app">📲 설치</button>
+    <button class="hbtn" data-act="open-share">📤 공유</button>
   </div>
 </header>
 
 <nav class="tabs" id="tabBar"></nav>
+<div id="installBanner"></div>
 <main class="main" id="mainView"></main>
 <div id="dockWrap"></div>
 
@@ -298,6 +334,7 @@ body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
 <div class="modal-bg" id="playerModal"></div>
 <div class="modal-bg center" id="resetModal"></div>
 <div class="modal-bg" id="shareModal"></div>
+<div class="modal-bg" id="installModal"></div>
 <div class="modal-bg center" id="imgModal"></div>
 <div class="modal-bg center" id="textModal"></div>
 <div class="modal-bg center" id="guideModal"></div>
@@ -325,6 +362,98 @@ var safeStore = {
     try { window.localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
   }
 };
+
+/* ===== 1b. PWA Install & Environment Detection ===== */
+var deferredInstallPrompt = null;
+var installBannerDismissed = false;
+
+function getEnv() {
+  var ua = navigator.userAgent || '';
+  var isKakao = /KAKAOTALK/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/i.test(ua);
+  var isSamsung = /SamsungBrowser/i.test(ua);
+  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var isHttps = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  return { isKakao:isKakao, isIOS:isIOS, isAndroid:isAndroid, isSamsung:isSamsung, isStandalone:isStandalone, isHttps:isHttps };
+}
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  renderInstallUi();
+});
+
+window.addEventListener('appinstalled', function() {
+  deferredInstallPrompt = null;
+  installBannerDismissed = true;
+  renderInstallUi();
+  closeModals();
+  showToast('🎉 핸드폰 홈 화면에 앱이 설치되었습니다!');
+});
+
+function triggerNativeInstall() {
+  if (!deferredInstallPrompt) {
+    openInstallModal();
+    return;
+  }
+  var p = deferredInstallPrompt;
+  deferredInstallPrompt = null;
+  try {
+    p.prompt();
+    p.userChoice.then(function(choice) {
+      if (choice && choice.outcome === 'accepted') {
+        showToast('🎉 앱 설치를 시작했습니다! 홈 화면에서 아이콘을 확인하세요.');
+        installBannerDismissed = true;
+        closeModals();
+      } else {
+        showToast('설치가 취소되었습니다. 언제든 상단 [📲 설치]를 눌러 설치할 수 있습니다.');
+      }
+      renderInstallUi();
+    }).catch(function() { openInstallModal(); });
+  } catch (err) {
+    openInstallModal();
+  }
+}
+
+function renderInstallUi() {
+  var env = getEnv();
+  var btn = document.getElementById('btnInstall');
+  if (btn) {
+    if (env.isStandalone) {
+      btn.textContent = '✅ 앱';
+      btn.classList.add('installed');
+    } else {
+      btn.textContent = '📲 설치';
+      btn.classList.remove('installed');
+    }
+  }
+  var wrap = document.getElementById('installBanner');
+  if (!wrap) return;
+  if (env.isStandalone || installBannerDismissed) {
+    wrap.innerHTML = '';
+    return;
+  }
+  var html = '<div class="inst-banner"><div class="inst-banner-in' + (env.isKakao ? ' kakao' : '') + '">';
+  if (env.isKakao) {
+    html += '<div class="inst-b-txt">💬 카톡 화면에서는 앱 설치가 제한돼요<small>' + (env.isAndroid ? '크롬으로 열면 원터치로 설치됩니다.' : 'Safari로 열기 후 홈 화면에 추가하세요.') + '</small></div>';
+    html += '<div class="inst-b-acts">';
+    if (env.isAndroid && env.isHttps) {
+      html += '<button class="inst-go kakao" data-act="open-chrome">크롬 열기</button>';
+    } else {
+      html += '<button class="inst-go kakao" data-act="open-install-modal">설치 방법</button>';
+    }
+    html += '<button class="inst-x" data-act="dismiss-install" aria-label="닫기">×</button></div>';
+  } else if (deferredInstallPrompt) {
+    html += '<div class="inst-b-txt">📲 홈 화면에 앱으로 바로 설치하세요!<small>오프라인에서도 빠르게 실행됩니다.</small></div>';
+    html += '<div class="inst-b-acts"><button class="inst-go" data-act="install-now">앱 설치하기</button><button class="inst-x" data-act="dismiss-install" aria-label="닫기">×</button></div>';
+  } else {
+    html += '<div class="inst-b-txt">📲 스마트폰 홈 화면에 앱으로 깔아 쓰세요<small>아이콘을 누르면 바로 스코어카드가 열립니다.</small></div>';
+    html += '<div class="inst-b-acts"><button class="inst-go" data-act="open-install-modal">앱 설치하기</button><button class="inst-x" data-act="dismiss-install" aria-label="닫기">×</button></div>';
+  }
+  html += '</div></div>';
+  wrap.innerHTML = html;
+}
 
 /* ===== 2. Course & Member Constants ===== */
 var COURSES = {
@@ -606,6 +735,7 @@ function renderAll() {
   document.body.classList.toggle('no-pad', !isCourse || !S.dockOpen);
 
   renderTabs();
+  renderInstallUi();
   if (isCourse) {
     if (S.focus.c !== S.tab) S.focus = { c:S.tab, h:0, p:0 };
     if (S.focus.p >= S.pCount) S.focus.p = 0;
@@ -1285,27 +1415,78 @@ function getAppUrl() {
 function openShareModal() {
   var url = getAppUrl();
   var isLive = (location.protocol === 'http:' || location.protocol === 'https:');
-  var msg = '⛳ 계룡시 신도안 파크골프팀 36홀 스코어카드 앱\n\n스마트폰에서 바로 여시고 [홈 화면에 추가] 하시면 앱처럼 편하게 쓰실 수 있습니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)');
+  var msg = '⛳ 계룡시 신도안 파크골프팀 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)');
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
   html += '<div style="display:flex;gap:5px;margin-bottom:8px;"><input type="text" class="txt-in" id="shareUrlIn" value="' + esc(url) + '" placeholder="https://아이디.github.io/저장소명/">';
   if (!isLive) html += '<button class="pbtn" data-act="save-share-url">저장</button>';
   html += '</div>';
-  html += '<textarea class="ta-in" id="shareMsgIn" style="min-height:86px;margin-bottom:8px;">' + esc(msg) + '</textarea>';
-  html += '<div class="btn-grid">';
-  html += '<button class="abtn abtn-y" data-act="share-native">💬 카톡·문자 공유</button>';
+  html += '<textarea class="ta-in" id="shareMsgIn" style="min-height:92px;margin-bottom:6px;">' + esc(msg) + '</textarea>';
+  html += '<button class="abtn abtn-y" style="width:100%;font-size:14px;padding:12px;" data-act="share-native">💬 카카오톡 · 문자로 바로 공유하기</button>';
+  html += '<div class="btn-grid" style="margin-top:7px;">';
   html += '<button class="abtn abtn-g" data-act="share-copy">📋 초대 문구 복사</button>';
+  html += '<button class="abtn abtn-b" data-act="share-copy-url">🔗 앱 주소만 복사</button>';
   html += '</div>';
   html += '<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 11px;margin-top:10px;font-size:12px;line-height:1.55;">';
-  html += '<b>📱 스마트폰 홈 화면에 앱처럼 추가하는 방법</b><br>';
-  html += '• <b>갤럭시(크롬):</b> 우측 상단 <b>⋮</b> → <b>홈 화면에 추가</b> → 설치<br>';
-  html += '• <b>아이폰(사파리):</b> 하단 <b>공유(□↑)</b> → <b>홈 화면에 추가</b>';
+  html += '<b>💡 팀원들에게 전달할 때 팁</b><br>';
+  html += '카톡으로 링크를 받은 분은 우측 하단 <b>⋮ → 다른 브라우저로 열기</b> 후 상단 <b>[📲 설치]</b>를 누르면 홈 화면에 앱 아이콘이 생깁니다.';
   html += '</div>';
-  html += '<button class="abtn abtn-s" style="width:100%;margin-top:8px;" data-act="goto-score-share">현재 스코어 결과 공유로 이동 →</button>';
-  html += '</div></div>';
+  html += '<div class="btn-grid" style="margin-top:8px;">';
+  html += '<button class="abtn abtn-s" data-act="open-install-modal">📲 앱 설치 방법 보기</button>';
+  html += '<button class="abtn abtn-s" data-act="goto-score-share">📊 스코어 결과 공유 →</button>';
+  html += '</div></div></div>';
   document.getElementById('shareModal').innerHTML = html;
   document.getElementById('shareModal').classList.add('open');
+}
+
+function openInstallModal() {
+  var env = getEnv();
+  var html = '<div class="modal"><div class="m-hdr"><h2>📲 핸드폰에 앱 설치하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+
+  if (env.isStandalone) {
+    html += '<div class="inst-status ok">✅ 이미 스마트폰에 앱으로 설치되어 실행 중입니다!<br><span style="font-weight:700;font-size:12px;">바탕화면의 파크골프 아이콘으로 언제든 바로 실행하실 수 있습니다.</span></div>';
+  } else if (env.isKakao) {
+    html += '<div class="inst-status warn">💬 현재 <b>카카오톡 내장 브라우저</b>로 열려 있습니다.<br><span style="font-weight:700;font-size:12px;">카톡 화면에서는 앱 설치 버튼이 막혀 있으므로, 크롬이나 사파리로 열어 설치해 주세요.</span></div>';
+    if (env.isAndroid && env.isHttps) {
+      html += '<button class="abtn abtn-g" style="width:100%;margin-bottom:10px;font-size:14px;padding:12px;" data-act="open-chrome">🌐 크롬(Chrome)으로 바로 열기</button>';
+    }
+    html += '<div class="step-card"><h3>📌 카카오톡에서 외부 브라우저로 여는 법</h3><ol class="step-list">';
+    html += '<li>화면 우측 하단의 <b>⋮</b> (점 3개) 또는 <b>공유</b> 버튼을 누릅니다.</li>';
+    html += '<li><b>다른 브라우저로 열기</b> (아이폰은 <b>Safari로 열기</b>)를 선택합니다.</li>';
+    html += '<li>새로 열린 화면에서 상단 <b>[📲 설치]</b> 버튼을 누르면 완료됩니다.</li>';
+    html += '</ol></div>';
+  } else if (deferredInstallPrompt) {
+    html += '<div class="inst-status ok">✨ 원터치 바로 설치가 가능한 상태입니다!</div>';
+    html += '<button class="abtn abtn-g" style="width:100%;margin-bottom:10px;font-size:15px;padding:13px;" data-act="install-now">📲 지금 바로 홈 화면에 앱 설치하기</button>';
+  } else if (!env.isHttps) {
+    html += '<div class="inst-status warn">⚠️ 현재 파일(로컬/미리보기) 상태로 열려 있습니다.<br><span style="font-weight:700;font-size:12px;">깃허브 페이지(https://...) 주소로 접속하셔야 스마트폰 홈 화면에 앱으로 정식 설치됩니다.</span></div>';
+  } else {
+    html += '<div class="inst-status info">📱 사용 중인 기기에 맞춰 아래 순서대로 <b>홈 화면에 추가</b>하시면 일반 앱처럼 전체화면으로 실행됩니다.</div>';
+  }
+
+  if (!env.isIOS) {
+    html += '<div class="step-card"><h3>🤖 갤럭시 · 안드로이드 설치 방법</h3><ol class="step-list">';
+    html += '<li><b>크롬(Chrome):</b> 우측 상단 <b>⋮</b> → <b>홈 화면에 추가</b> → <b>설치</b></li>';
+    html += '<li><b>삼성 인터넷:</b> 우측 하단 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b></li>';
+    html += '</ol></div>';
+  }
+
+  html += '<div class="step-card"><h3>🍎 아이폰 · 아이패드 (Safari) 설치 방법</h3><ol class="step-list">';
+  html += '<li>반드시 <b>Safari(사파리)</b> 브라우저에서 앱 주소를 엽니다.</li>';
+  html += '<li>화면 하단 중앙의 <b>공유 버튼 (□↑)</b>을 누릅니다.</li>';
+  html += '<li>메뉴를 위로 올려 <b>홈 화면에 추가 (+)</b> → 우측 상단 <b>추가</b>를 누릅니다.</li>';
+  html += '</ol></div>';
+
+  html += '<div style="font-size:11.5px;color:var(--sub);line-height:1.5;background:#f8fafc;border-radius:10px;padding:8px 10px;border:1px solid var(--bd);margin-bottom:8px;">';
+  html += '• 설치 후에는 구장에서 인터넷이 약해도 스코어카드와 코스표가 빠르게 열립니다.<br>';
+  html += '• 앱을 업데이트하면 다음 접속 시 최신 버전으로 자동 반영됩니다.';
+  html += '</div>';
+
+  html += '<button class="abtn abtn-y" style="width:100%;" data-act="open-share">📤 팀원에게 이 앱 공유하기 →</button>';
+  html += '</div></div>';
+  document.getElementById('installModal').innerHTML = html;
+  document.getElementById('installModal').classList.add('open');
 }
 
 function openGuideModal(c, h, editing) {
@@ -1895,8 +2076,24 @@ document.addEventListener('click', function(e) {
     showToast('↩ 초기화 전 상태로 복구했습니다!');
   }
 
-  // Share Modal
-  else if (act === 'open-share') { openShareModal(); }
+  // Install & Share Modals
+  else if (act === 'install-app') {
+    if (deferredInstallPrompt) triggerNativeInstall();
+    else openInstallModal();
+  }
+  else if (act === 'install-now') { triggerNativeInstall(); }
+  else if (act === 'open-install-modal') { closeModals(); openInstallModal(); }
+  else if (act === 'dismiss-install') { installBannerDismissed = true; renderInstallUi(); }
+  else if (act === 'open-chrome') {
+    var cleanUrl = location.href.replace(new RegExp('^https?://', 'i'), '');
+    location.href = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+  else if (act === 'open-share') { closeModals(); openShareModal(); }
+  else if (act === 'share-copy-url') {
+    var uVal = document.getElementById('shareUrlIn').value.trim();
+    if (!uVal) { showToast('먼저 앱 주소를 입력해 주세요.'); return; }
+    copyTextFallback(uVal, '🔗 앱 주소가 복사되었습니다!');
+  }
   else if (act === 'save-share-url') {
     var uIn = document.getElementById('shareUrlIn');
     S.savedUrl = uIn ? uIn.value.trim() : '';
