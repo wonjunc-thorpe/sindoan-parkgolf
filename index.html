@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
+<meta name="author" content="최박사">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -39,17 +40,22 @@ body.big-font .sc-table td, body.big-font .sc-table th { font-size: 18px; }
 body.big-font .sc-score { font-size: 21px; }
 body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
 
+/* Top Sticky Header + Tabs */
+.top-sticky { position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,.14); }
 /* Header */
-.hdr { background: linear-gradient(135deg, var(--g-dark), var(--g-main)); color: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+.hdr { background: linear-gradient(135deg, var(--g-dark), var(--g-main)); color: #fff; padding: 9px 12px 7px; }
+.hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hdr-title { min-width: 0; }
 .hdr-h1 { margin: 0; font-size: 16px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hdr-sub { font-size: 11px; color: #bbf7d0; font-weight: 600; margin-top: 2px; }
+.hdr-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.hdr-sub { font-size: 11px; color: #bbf7d0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-maker { font-size: 11px; font-weight: 800; color: #fef08a; background: rgba(255,255,255,.14); border: 1px solid rgba(254,240,138,.45); border-radius: 999px; padding: 1px 8px; white-space: nowrap; flex-shrink: 0; }
 .hdr-acts { display: flex; gap: 5px; flex-shrink: 0; }
 .hbtn { border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); color: #fff; border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .hbtn.on { background: #fef08a; color: #14532d; border-color: #fde047; }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border-bottom: 2px solid var(--g-main); position: sticky; top: 54px; z-index: 45; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.tabs { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border-bottom: 2px solid var(--g-main); }
 .tab { border: none; background: transparent; padding: 10px 2px; font-size: 13px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; border-bottom: 3px solid transparent; }
 .tab.on { color: var(--g-dark); background: #f0fdf4; border-bottom-color: var(--g-main); }
 .flag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); }
@@ -276,9 +282,11 @@ body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
 .hbtn.inst { background: #fef08a; color: #14532d; border-color: #fde047; }
 .hbtn.inst.installed { background: rgba(255,255,255,.14); color: #bbf7d0; border-color: rgba(187,247,208,.45); }
 @media (max-width: 420px) {
-  .hdr { padding: 8px 8px; gap: 5px; }
+  .hdr { padding: 8px 8px 6px; }
+  .hdr-top { gap: 5px; }
   .hdr-h1 { font-size: 14px; }
-  .hdr-sub { font-size: 10px; }
+  .hdr-sub { font-size: 10.5px; }
+  .hdr-maker { font-size: 10.5px; padding: 1px 7px; }
   .hdr-acts { gap: 3px; }
   .hbtn { padding: 5px 6px; font-size: 11px; }
 }
@@ -304,6 +312,13 @@ body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
 .step-list { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65; color: var(--txt); }
 .step-list b { color: var(--g-dark); }
 
+
+/* App Footer & Creator Credit */
+.app-foot { max-width: 720px; margin: 12px auto 0; padding: 8px 12px 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--sub); }
+.app-foot b { color: var(--g-dark); font-weight: 900; }
+.modal-maker { text-align: center; font-size: 11.5px; font-weight: 700; color: var(--sub); margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--bd); }
+.modal-maker b { color: var(--g-dark); font-weight: 900; }
+
 /* Toast */
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 200; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 92vw; }
 .toast.show { display: flex; }
@@ -312,22 +327,29 @@ body.big-font .ot-btn { font-size: 15px; padding: 10px 2px; }
 </head>
 <body>
 
-<header class="hdr">
-  <div class="hdr-title">
-    <h1 class="hdr-h1">⛳ 계룡시 신도안 파크골프팀</h1>
-    <div class="hdr-sub">계룡시파크골프장(신도안면) 36홀</div>
-  </div>
-  <div class="hdr-acts">
-    <button class="hbtn" id="btnBig" data-act="toggle-big">큰글씨</button>
-    <button class="hbtn" data-act="open-reset">초기화</button>
-    <button class="hbtn inst" id="btnInstall" data-act="install-app">📲 설치</button>
-    <button class="hbtn" data-act="open-share">📤 공유</button>
-  </div>
-</header>
-
-<nav class="tabs" id="tabBar"></nav>
+<div class="top-sticky">
+  <header class="hdr">
+    <div class="hdr-top">
+      <div class="hdr-title">
+        <h1 class="hdr-h1">⛳ 계룡시 신도안 파크골프팀</h1>
+      </div>
+      <div class="hdr-acts">
+        <button class="hbtn" id="btnBig" data-act="toggle-big">큰글씨</button>
+        <button class="hbtn" data-act="open-reset">초기화</button>
+        <button class="hbtn inst" id="btnInstall" data-act="install-app">📲 설치</button>
+        <button class="hbtn" data-act="open-share">📤 공유</button>
+      </div>
+    </div>
+    <div class="hdr-sub-row">
+      <span class="hdr-sub">계룡시파크골프장(신도안면) 36홀</span>
+      <span class="hdr-maker">만든이: 최박사</span>
+    </div>
+  </header>
+  <nav class="tabs" id="tabBar"></nav>
+</div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
+<footer class="app-foot">⛳ 계룡시 신도안 파크골프팀 스코어카드 · 만든이: <b>최박사</b></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -1013,6 +1035,8 @@ function formatRoundText(dateStr, entries) {
     if (cParts.length) lines.push('  코스: ' + cParts.join(' / '));
     lines.push('  기록: 파 ' + (e.par||0) + ' · 버디 ' + (e.brd||0) + ' · 이글 ' + (e.eag||0) + ' · 알바 ' + (e.alb||0) + ' · 홀인원 ' + (e.hio||0));
   });
+  lines.push('--------------------');
+  lines.push('만든이: 최박사');
   return lines.join('\n');
 }
 
@@ -1415,7 +1439,7 @@ function getAppUrl() {
 function openShareModal() {
   var url = getAppUrl();
   var isLive = (location.protocol === 'http:' || location.protocol === 'https:');
-  var msg = '⛳ 계룡시 신도안 파크골프팀 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)');
+  var msg = '⛳ 계룡시 신도안 파크골프팀 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: 최박사';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
@@ -1435,7 +1459,7 @@ function openShareModal() {
   html += '<div class="btn-grid" style="margin-top:8px;">';
   html += '<button class="abtn abtn-s" data-act="open-install-modal">📲 앱 설치 방법 보기</button>';
   html += '<button class="abtn abtn-s" data-act="goto-score-share">📊 스코어 결과 공유 →</button>';
-  html += '</div></div></div>';
+  html += '</div><div class="modal-maker">만든이: <b>최박사</b></div></div></div>';
   document.getElementById('shareModal').innerHTML = html;
   document.getElementById('shareModal').classList.add('open');
 }
@@ -1484,6 +1508,7 @@ function openInstallModal() {
   html += '</div>';
 
   html += '<button class="abtn abtn-y" style="width:100%;" data-act="open-share">📤 팀원에게 이 앱 공유하기 →</button>';
+  html += '<div class="modal-maker">만든이: <b>최박사</b></div>';
   html += '</div></div>';
   document.getElementById('installModal').innerHTML = html;
   document.getElementById('installModal').classList.add('open');
@@ -1703,7 +1728,7 @@ function renderResultImage(title, dateStr, entries, filename) {
   ctx.fillStyle = '#64748b';
   ctx.font = '700 14px "Malgun Gothic", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('계룡시 신도안 파크골프팀 스코어카드 앱으로 생성됨', W / 2, H - 20);
+  ctx.fillText('계룡시 신도안 파크골프팀 스코어카드  ·  만든이: 최박사', W / 2, H - 20);
 
   var dataUrl = cv.toDataURL('image/png');
   var html = '<div class="modal"><div class="m-hdr"><h2>🖼️ 결과 이미지 미리보기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body" style="text-align:center;">';
@@ -1991,6 +2016,8 @@ document.addEventListener('click', function(e) {
       lines.push(r._rank + '위 ' + r.name + ' : ' + r.total + '타 (' + fmtDiff(r.diff) + ') [' + r.holes + '홀]');
       lines.push('  파 ' + (r.par||0) + ' · 버디 ' + (r.brd||0) + ' · 이글 ' + (r.eag||0) + ' · 알바 ' + (r.alb||0) + ' · 홀인원 ' + (r.hio||0));
     });
+    lines.push('--------------------');
+    lines.push('만든이: 최박사');
     copyTextFallback(lines.join('\n'), '📋 종합순위가 복사되었습니다!');
   }
   else if (act === 'agg-img') {
