@@ -596,6 +596,47 @@ body.font-xl .foot-slogan { font-size: 16px; }
 .bp-txt small { display: block; font-size: 12px; color: var(--sub); font-weight: 700; margin-top: 2px; line-height: 1.35; }
 .bp-dl { display: inline-block; margin-top: 5px; font-size: 11px; font-weight: 800; color: var(--g-main); text-decoration: none; border: 1px solid #86efac; background: #fff; border-radius: 6px; padding: 2px 7px; }
 
+/* Personal Hole-by-Hole Analytics (📈분석) */
+.an-head { display: flex; flex-direction: column; gap: 8px; }
+.an-sel-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.an-sel { flex: 1; min-width: 170px; border: 1.5px solid var(--g-main); background: #fff; border-radius: 10px; padding: 9px 11px; font-size: 14px; font-weight: 900; color: var(--g-dark); }
+.an-flt-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.an-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.an-kpi { background: #f8fafc; border: 1.5px solid var(--bd); border-radius: 12px; padding: 8px 6px; text-align: center; }
+.an-kpi small { display: block; font-size: 10.5px; font-weight: 800; color: var(--sub); }
+.an-kpi b { display: block; font-size: 15px; font-weight: 900; color: var(--g-dark); margin-top: 2px; }
+.an-kpi.best b { color: #1d4ed8; }
+.an-kpi.worst b { color: #b91c1c; }
+.an-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.an-box { border-radius: 12px; padding: 9px 10px; border: 1.5px solid var(--bd); background: #fff; }
+.an-box.good { background: #eff6ff; border-color: #93c5fd; }
+.an-box.bad { background: #fef2f2; border-color: #fca5a5; }
+.an-box-t { font-size: 12px; font-weight: 900; margin-bottom: 5px; }
+.an-box.good .an-box-t { color: #1d4ed8; }
+.an-box.bad .an-box-t { color: #b91c1c; }
+.an-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid rgba(0,0,0,.1); border-radius: 8px; padding: 4px 7px; margin: 2px 3px 2px 0; font-size: 12px; font-weight: 800; }
+.an-tbl { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+.an-tbl th { background: #14532d; color: #fff; padding: 7px 3px; font-weight: 800; border: 1px solid #166534; }
+.an-tbl td { padding: 6px 3px; border: 1px solid #cbd5e1; font-weight: 800; }
+.an-tbl tr:nth-child(even) td { background: #f8fafc; }
+.an-bar-wrap { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.an-bar { height: 100%; border-radius: 999px; }
+.an-trend { display: flex; flex-direction: column; gap: 6px; }
+.an-tr-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f8fafc; border: 1px solid var(--bd); border-radius: 10px; padding: 7px 10px; font-size: 12.5px; font-weight: 800; }
+.an-tr-diff.under { color: #1d4ed8; }
+.an-tr-diff.even { color: #15803d; }
+.an-tr-diff.over { color: #b91c1c; }
+body.font-lg .an-kpi b { font-size: 17px; }
+body.font-lg .an-tbl { font-size: 13.5px; }
+body.font-xl .an-kpis { grid-template-columns: repeat(2, 1fr); }
+body.font-xl .an-two { grid-template-columns: 1fr; }
+body.font-xl .an-kpi b { font-size: 19px; }
+body.font-xl .an-tbl { font-size: 15px; }
+@media (max-width: 480px) {
+  .an-kpis { grid-template-columns: repeat(2, 1fr); }
+  .an-two { grid-template-columns: 1fr; }
+}
+
 /* Toast */
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 200; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 92vw; }
 .toast.show { display: flex; }
@@ -922,6 +963,7 @@ var S = {
   customSign: safeStore.get(KEY_SIGN, ''),
   savedUrl: safeStore.get(KEY_URL, ''),
   pm: { slot:0, q:'', cho:'전체', delMode:false },
+  an: { player:'', course:'ALL' },
   hg: { c:'A', h:0, editing:false },
   aggEditIdx: -1
 };
@@ -1102,6 +1144,7 @@ function renderAll() {
     document.getElementById('dockWrap').innerHTML = '';
     if (S.tab === 'ALL') renderSummaryView();
     else if (S.tab === 'AGG') renderAggView();
+    else if (S.tab === 'AN') renderAnalyticsView();
     else if (S.tab === 'MAP') renderMapView();
   }
 }
@@ -1125,6 +1168,7 @@ function renderTabs() {
     {id:'D', lbl:'<span class="flag flag-D"></span>D'},
     {id:'ALL', lbl:'전체'},
     {id:'AGG', lbl:'🏆종합'},
+    {id:'AN', lbl:'📈분석'},
     {id:'MAP', lbl:'코스표'}
   ];
   document.getElementById('tabBar').innerHTML = items.map(function(it){
@@ -1434,6 +1478,238 @@ function renderSummaryView() {
     });
   }
   html += '</div>';
+  document.getElementById('mainView').innerHTML = html;
+}
+
+/* ===== 10b. Personal Hole-by-Hole Analytics Tab (📈분석) ===== */
+function collectPlayerRoundSnapshots() {
+  var snaps = [];
+  (S.history || []).forEach(function(hItem, idx){
+    if (!hItem || !hItem.scores) return;
+    var pCnt = hItem.pCount || 4;
+    var names = hItem.players || [];
+    for (var p = 0; p < pCnt; p++) {
+      var nm = String(names[p] || '').trim();
+      if (!nm || /^플레이어\s*\d+$/.test(nm)) continue;
+      var holes = [];
+      CKEYS.forEach(function(ck){
+        var cs = hItem.scores[ck];
+        if (!cs) return;
+        for (var h = 0; h < 9; h++) {
+          var v = cs[h] && cs[h][p];
+          if (v != null && v > 0) {
+            holes.push({ c:ck, h:h, par:COURSES[ck].holes[h][1], v:v });
+          }
+        }
+      });
+      if (holes.length > 0) {
+        snaps.push({
+          source:'history',
+          id:hItem.id || idx,
+          date:hItem.date || '',
+          label:(hItem.date || '기록') + ' (저장)',
+          name:nm,
+          holes:holes
+        });
+      }
+    }
+  });
+  var curHas = false;
+  for (var p2 = 0; p2 < S.pCount; p2++) {
+    var nm2 = String(S.players[p2] || '').trim();
+    if (!nm2 || /^플레이어\s*\d+$/.test(nm2)) continue;
+    var holes2 = [];
+    CKEYS.forEach(function(ck){
+      var cs2 = S.scores[ck];
+      if (!cs2) return;
+      for (var h2 = 0; h2 < 9; h2++) {
+        var v2 = cs2[h2] && cs2[h2][p2];
+        if (v2 != null && v2 > 0) {
+          holes2.push({ c:ck, h:h2, par:COURSES[ck].holes[h2][1], v:v2 });
+          curHas = true;
+        }
+      }
+    });
+    if (holes2.length > 0) {
+      snaps.push({
+        source:'current',
+        id:'current',
+        date:S.date || todayStr(),
+        label:(S.date || todayStr()) + ' (현재판)',
+        name:nm2,
+        holes:holes2
+      });
+    }
+  }
+  return { snaps:snaps, hasCurrent:curHas };
+}
+
+function renderAnalyticsView() {
+  var data = collectPlayerRoundSnapshots();
+  var snaps = data.snaps;
+  var nameSet = {};
+  snaps.forEach(function(s){ nameSet[s.name] = (nameSet[s.name] || 0) + 1; });
+  var names = Object.keys(nameSet).sort(sortKo);
+
+  if (!names.length) {
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span></div>';
+    emptyHtml += '<div class="empty">아직 분석할 개인 스코어 기록이 없습니다.<br>A~D 코스에서 타수를 입력하거나 <b>[💾 경기결과 저장]</b>으로 기록을 쌓아 보세요.</div></div>';
+    document.getElementById('mainView').innerHTML = emptyHtml;
+    return;
+  }
+
+  var selName = S.an.player;
+  if (!selName || !nameSet[selName]) {
+    var picked = '';
+    for (var i = 0; i < S.pCount; i++) {
+      if (nameSet[S.players[i]]) { picked = S.players[i]; break; }
+    }
+    selName = picked || names[0];
+    S.an.player = selName;
+  }
+
+  var pSnaps = snaps.filter(function(s){ return s.name === selName; });
+  var fCourse = S.an.course || 'ALL';
+
+  var holeMap = {};
+  var courseStats = { A:{cnt:0,sum:0,par:0}, B:{cnt:0,sum:0,par:0}, C:{cnt:0,sum:0,par:0}, D:{cnt:0,sum:0,par:0} };
+  var totalHoles = 0, totalSum = 0, totalPar = 0;
+  var parCnt = 0, brdCnt = 0, eagCnt = 0, albCnt = 0, hioCnt = 0;
+
+  pSnaps.forEach(function(sn){
+    sn.holes.forEach(function(hd){
+      courseStats[hd.c].cnt++;
+      courseStats[hd.c].sum += hd.v;
+      courseStats[hd.c].par += hd.par;
+      if (fCourse !== 'ALL' && hd.c !== fCourse) return;
+      var key = hd.c + '-' + hd.h;
+      if (!holeMap[key]) holeMap[key] = { c:hd.c, h:hd.h, par:hd.par, cnt:0, sum:0, best:hd.v, worst:hd.v };
+      var hm = holeMap[key];
+      hm.cnt++;
+      hm.sum += hd.v;
+      if (hd.v < hm.best) hm.best = hd.v;
+      if (hd.v > hm.worst) hm.worst = hd.v;
+
+      totalHoles++;
+      totalSum += hd.v;
+      totalPar += hd.par;
+      var diff = hd.v - hd.par;
+      if (hd.v === 1) hioCnt++;
+      else if (diff <= -3) albCnt++;
+      else if (diff === -2) eagCnt++;
+      else if (diff === -1) brdCnt++;
+      else if (diff === 0) parCnt++;
+    });
+  });
+
+  var holeList = Object.keys(holeMap).map(function(k){
+    var x = holeMap[k];
+    x.avg = x.sum / x.cnt;
+    x.avgDiff = x.avg - x.par;
+    return x;
+  });
+
+  var bestHoles = holeList.slice().sort(function(a,b){ return a.avgDiff - b.avgDiff || a.avg - b.avg; }).slice(0, 3);
+  var worstHoles = holeList.slice().sort(function(a,b){ return b.avgDiff - a.avgDiff || b.avg - a.avg; }).slice(0, 3);
+  var tableHoles = holeList.slice().sort(function(a,b){
+    var ci = CKEYS.indexOf(a.c) - CKEYS.indexOf(b.c);
+    return ci !== 0 ? ci : (a.h - b.h);
+  });
+
+  var avgDiffAll = totalHoles ? (totalSum - totalPar) / totalHoles : 0;
+  var avg18Diff = avgDiffAll * 18;
+
+  var html = '';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--sub);">누적 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="an-head"><div class="an-sel-row">';
+  html += '<select class="an-sel" id="anPlayerSel">';
+  names.forEach(function(nm){
+    html += '<option value="' + esc(nm) + '"' + (nm === selName ? ' selected' : '') + '>' + esc(nm) + ' (' + nameSet[nm] + '회)</option>';
+  });
+  html += '</select></div>';
+  html += '<div class="an-flt-row">';
+  ['ALL','A','B','C','D'].forEach(function(ck){
+    var lbl = ck === 'ALL' ? '전체 36홀' : (ck + '코스');
+    html += '<button class="flt-btn' + (fCourse === ck ? ' on' : '') + '" data-act="an-flt" data-c="' + ck + '">' + lbl + '</button>';
+  });
+  html += '</div></div></div>';
+
+  html += '<div class="card"><div class="card-title"><span>' + esc(selName) + ' 누적 요약</span><span style="font-size:12px;color:var(--sub);">' + totalHoles + '홀 분석</span></div>';
+  html += '<div class="an-kpis">';
+  html += '<div class="an-kpi"><small>홀당 평균</small><b>' + (totalHoles ? (totalSum/totalHoles).toFixed(2) : '-') + '타</b></div>';
+  html += '<div class="an-kpi"><small>18홀 환산</small><b>' + (totalHoles ? fmtDiff(Math.round(avg18Diff*10)/10) : '-') + '</b></div>';
+  var bestTxt = bestHoles[0] ? (bestHoles[0].c + (bestHoles[0].h+1) + '홀 ' + fmtDiff(Math.round(bestHoles[0].avgDiff*10)/10)) : '-';
+  var worstTxt = worstHoles[0] ? (worstHoles[0].c + (worstHoles[0].h+1) + '홀 ' + fmtDiff(Math.round(worstHoles[0].avgDiff*10)/10)) : '-';
+  html += '<div class="an-kpi best"><small>최고 효자홀</small><b>' + esc(bestTxt) + '</b></div>';
+  html += '<div class="an-kpi worst"><small>최대 약점홀</small><b>' + esc(worstTxt) + '</b></div>';
+  html += '</div>';
+  html += '<div class="stat-badges" style="margin-bottom:0;">';
+  html += statBadgeHtml('파', parCnt, 'sb-par') + statBadgeHtml('버디', brdCnt, 'sb-brd') + statBadgeHtml('이글', eagCnt, 'sb-eag') + statBadgeHtml('알바', albCnt, 'sb-alb') + statBadgeHtml('홀인원', hioCnt, 'sb-hio');
+  html += '</div></div>';
+
+  if (holeList.length > 0) {
+    html += '<div class="card"><div class="an-two">';
+    html += '<div class="an-box good"><div class="an-box-t">👍 강점(효자) 홀 TOP 3</div>';
+    bestHoles.forEach(function(bh){
+      var dStr = (bh.avgDiff >= 0 ? '+' : '') + bh.avgDiff.toFixed(2);
+      html += '<span class="an-chip">' + bh.c + (bh.h+1) + '홀 (P' + bh.par + ') · <b>' + dStr + '</b> · 평균 ' + bh.avg.toFixed(1) + '타</span>';
+    });
+    html += '</div>';
+    html += '<div class="an-box bad"><div class="an-box-t">⚠️ 보완(약점) 홀 TOP 3</div>';
+    worstHoles.forEach(function(wh){
+      var dStr2 = (wh.avgDiff >= 0 ? '+' : '') + wh.avgDiff.toFixed(2);
+      html += '<span class="an-chip">' + wh.c + (wh.h+1) + '홀 (P' + wh.par + ') · <b>' + dStr2 + '</b> · 평균 ' + wh.avg.toFixed(1) + '타</span>';
+    });
+    html += '</div></div></div>';
+  }
+
+  html += '<div class="card"><div class="card-title"><span>⛳ 코스별 평균 비교</span></div>';
+  html += '<div class="an-kpis">';
+  CKEYS.forEach(function(ck){
+    var cs = courseStats[ck];
+    var cAvg = cs.cnt ? (cs.sum/cs.cnt).toFixed(2) : '-';
+    var cDiff = cs.cnt ? ((cs.sum-cs.par)/cs.cnt) : 0;
+    var cDiffStr = cs.cnt ? ((cDiff>=0?'+':'') + cDiff.toFixed(2) + '/홀') : '기록없음';
+    html += '<div class="an-kpi"><small>' + ck + '코스 (' + cs.cnt + '홀)</small><b>' + cAvg + '타</b><small style="margin-top:2px;">' + cDiffStr + '</small></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card"><div class="card-title"><span>📋 홀별 상세 경기력 (' + tableHoles.length + '개 홀)</span></div>';
+  if (!tableHoles.length) {
+    html += '<div class="empty">선택한 코스에 해당하는 기록이 없습니다.</div>';
+  } else {
+    html += '<div class="tbl-scroll"><table class="an-tbl"><thead><tr><th>홀</th><th>파</th><th>횟수</th><th>평균</th><th>대비</th><th>최고/최저</th><th style="width:24%;">성향 바</th></tr></thead><tbody>';
+    tableHoles.forEach(function(th){
+      var d = th.avgDiff;
+      var dTxt = (d >= 0 ? '+' : '') + d.toFixed(2);
+      var dCls = d < -0.05 ? 'under' : (d <= 0.05 ? 'even' : 'over');
+      var pct = Math.max(8, Math.min(100, Math.round(((d + 2) / 6) * 100)));
+      var barCol = d < -0.05 ? '#2563eb' : (d <= 0.05 ? '#16a34a' : (d <= 1.2 ? '#f59e0b' : '#dc2626'));
+      html += '<tr>';
+      html += '<td>' + th.c + (th.h+1) + '홀</td>';
+      html += '<td>' + th.par + '</td>';
+      html += '<td>' + th.cnt + '</td>';
+      html += '<td>' + th.avg.toFixed(1) + '</td>';
+      html += '<td class="an-tr-diff ' + dCls + '">' + dTxt + '</td>';
+      html += '<td>' + th.best + ' / ' + th.worst + '</td>';
+      html += '<td><div class="an-bar-wrap"><div class="an-bar" style="width:' + pct + '%;background:' + barCol + ';"></div></div></td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-title"><span>🗓️ 라운드별 추이 (' + pSnaps.length + '회)</span></div>';
+  html += '<div class="an-trend">';
+  pSnaps.slice().reverse().forEach(function(sn){
+    var sum = 0, parSum = 0;
+    sn.holes.forEach(function(hd){ sum += hd.v; parSum += hd.par; });
+    var diff = sum - parSum;
+    var cls = diff < 0 ? 'under' : (diff === 0 ? 'even' : 'over');
+    html += '<div class="an-tr-item"><span>' + esc(sn.label) + ' · ' + sn.holes.length + '홀</span><span><b>' + sum + '타</b> <span class="an-tr-diff ' + cls + '">(' + fmtDiff(diff) + ')</span></span></div>';
+  });
+  html += '</div></div>';
+
   document.getElementById('mainView').innerHTML = html;
 }
 
@@ -3182,6 +3458,7 @@ document.addEventListener('click', function(e) {
   }
   else if (act === 'agg-tie') { S.agg.tie = el.getAttribute('data-v'); saveAgg(); renderAll(); }
   else if (act === 'agg-flt') { S.agg.filter = el.getAttribute('data-v'); saveAgg(); renderAll(); }
+  else if (act === 'an-flt') { S.an.course = el.getAttribute('data-c'); renderAnalyticsView(); }
   else if (act === 'agg-del') {
     e.stopPropagation();
     S.agg.rows.splice(parseInt(el.getAttribute('data-i'), 10), 1);
@@ -3382,6 +3659,7 @@ document.addEventListener('input', function(e) {
 });
 
 document.addEventListener('change', function(e) {
+  if (e.target && e.target.id === 'anPlayerSel') { S.an.player = e.target.value; renderAnalyticsView(); return; }
   if (e.target.id === 'roundDate') {
     var td1 = todayStr();
     S.date = e.target.value || td1;
