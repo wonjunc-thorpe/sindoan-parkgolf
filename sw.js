@@ -1,10 +1,12 @@
-const CACHE_NAME = 'sindoan-parkgolf-v1.3.2';
+const CACHE_NAME = 'sindoan-parkgolf-v1.4.1';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo.png',
   './icon-192.png',
   './icon-512.png',
+  './apple-touch-icon.png',
   './course-map.jpg'
 ];
 
