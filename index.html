@@ -1237,7 +1237,10 @@ function parseKakaoResults(raw) {
   var cur = null;
 
   function flush() {
-    if (cur && cur.name && cur.total > 0) parsed.push(cur);
+    if (cur && cur.name && cur.total > 0) {
+      delete cur._holesExplicit;
+      parsed.push(cur);
+    }
     cur = null;
   }
 
@@ -1255,14 +1258,16 @@ function parseKakaoResults(raw) {
       var diffRaw = m[3];
       var diffVal = 0;
       if (diffRaw && diffRaw.toUpperCase() !== 'E') diffVal = parseInt(diffRaw, 10) || 0;
-      var holesVal = m[4] ? parseInt(m[4], 10) : 36;
-      if (!m[4] && parseInt(m[2],10) < 48) holesVal = 9;
-      else if (!m[4] && parseInt(m[2],10) < 88) holesVal = 18;
+      var holesExplicit = !!m[4];
+      var holesVal = holesExplicit ? parseInt(m[4], 10) : 36;
+      if (!holesExplicit && parseInt(m[2],10) < 48) holesVal = 9;
+      else if (!holesExplicit && parseInt(m[2],10) < 88) holesVal = 18;
       cur = {
         name: m[1].trim(),
         total: parseInt(m[2], 10),
         diff: diffVal,
         holes: holesVal,
+        _holesExplicit: holesExplicit,
         par: 0, brd: 0, eag: 0, alb: 0, hio: 0,
         courses: {A:null,B:null,C:null,D:null}
       };
@@ -1289,11 +1294,12 @@ function extractDetails(line, cur) {
   var me = line.match(/이글\s*[:：]?\s*(\d+)/); if (me) cur.eag = parseInt(me[1], 10);
   var ma = line.match(/알바(?:트로스)?\s*[:：]?\s*(\d+)/); if (ma) cur.alb = parseInt(ma[1], 10);
   var mh = line.match(/홀인원\s*[:：]?\s*(\d+)/); if (mh) cur.hio = parseInt(mh[1], 10);
-  // Recalculate holes from courses if present and holes wasn't explicit
-  var cCnt = CKEYS.filter(function(ck){ return cur.courses[ck] != null; }).length;
-  if (cCnt > 0 && cur.holes !== cCnt * 9) {
-    // Only adjust if total roughly matches
-    if (Math.abs(cur.holes - cCnt * 9) > 0 && (cur.total < 45 * cCnt)) cur.holes = cCnt * 9;
+  // Only estimate holes from course count when [N홀] was NOT explicitly provided
+  if (!cur._holesExplicit) {
+    var cCnt = CKEYS.filter(function(ck){ return cur.courses[ck] != null; }).length;
+    if (cCnt > 0 && cur.holes !== cCnt * 9) {
+      cur.holes = cCnt * 9;
+    }
   }
 }
 
