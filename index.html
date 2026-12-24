@@ -263,7 +263,18 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .today-btn:active { background: #bbf7d0; }
 
 /* Scorecard Table */
-.sc-wrap { background: #fff; border-radius: 14px; border: 1.5px solid var(--g-main); overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.sc-wrap { background: #fff; border-radius: 14px; border: 1.5px solid var(--g-main); overflow: visible; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.sc-sticky-names { position: sticky; top: var(--sticky-h, 134px); z-index: 40; display: grid; background: #14532d; color: #fff; border-radius: 12px 12px 0 0; border-bottom: 2px solid #fef08a; box-shadow: 0 3px 10px rgba(15,23,42,.22); overflow: hidden; }
+.sc-sn-meta { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #bbf7d0; background: #0f3d21; padding: 6px 2px; line-height: 1.15; border-right: 1px solid rgba(255,255,255,.18); }
+.sc-sn-meta small { font-size: 9.5px; color: #fef08a; font-weight: 800; }
+.sc-sn-p { border: none; border-right: 1px solid rgba(255,255,255,.18); background: #166534; color: #fff; padding: 8px 3px; font-size: 13px; font-weight: 900; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
+.sc-sn-p:last-child { border-right: none; }
+.sc-sn-p.on { background: #fef08a; color: #14532d; }
+.sc-sn-nm { display: block; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-sn-sub { font-size: 10px; font-weight: 800; opacity: .9; }
+body.font-lg .sc-sn-p { font-size: 15px; padding: 9px 3px; }
+body.font-xl .sc-sn-p { font-size: 16.5px; padding: 10px 2px; }
+body.font-xl .sc-table.p-few .sc-sn-p { font-size: 18px; }
 .sc-table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
 .sc-table th { background: #14532d; color: #fff; font-size: 12px; font-weight: 800; padding: 8px 2px; border: 1px solid #166534; }
 .sc-table th.p-hdr { cursor: pointer; background: #166534; }
@@ -560,7 +571,7 @@ body.font-xl .hbtn { font-size: 13.5px; padding: 8px 2px; }
 body.font-lg .foot-slogan { font-size: 14.5px; }
 body.font-xl .foot-slogan { font-size: 16px; }
 @media print {
-  .top-sticky { position: static; box-shadow: none; }
+  .top-sticky, .sc-sticky-names { position: static; box-shadow: none; }
   .hdr-acts, .tabs, .inst-banner, #dockWrap, .btn-grid, .toast, .today-btn { display: none !important; }
   body, body.font-lg, body.font-xl { background: #fff; padding-bottom: 0 !important; }
   .foot-slogan { border-color: #14532d; }
@@ -1069,6 +1080,7 @@ function renderAll() {
 
   renderTabs();
   renderInstallUi();
+  syncStickyMetrics();
   if (isCourse) {
     if (S.focus.c !== S.tab) S.focus = { c:S.tab, h:0, p:0 };
     if (S.focus.p >= S.pCount) S.focus.p = 0;
@@ -1080,6 +1092,17 @@ function renderAll() {
     else if (S.tab === 'AGG') renderAggView();
     else if (S.tab === 'MAP') renderMapView();
   }
+}
+
+function syncStickyMetrics() {
+  var ts = document.querySelector('.top-sticky');
+  var ib = document.getElementById('installBanner');
+  var h = ts ? ts.offsetHeight : 104;
+  if (ib && ib.firstElementChild) {
+    var ibRect = ib.getBoundingClientRect();
+    if (ibRect.height > 0 && ibRect.bottom > h) h = Math.round(ibRect.bottom);
+  }
+  document.documentElement.style.setProperty('--sticky-h', h + 'px');
 }
 
 function renderTabs() {
@@ -1113,7 +1136,20 @@ function renderCourseView(c) {
 
   // Scorecard table
   var pColW = Math.floor(66 / S.pCount);
-  html += '<div class="sc-wrap"><table class="sc-table' + (S.pCount <= 3 ? ' p-few' : '') + '"><colgroup>';
+  var metaCols = '12% 12% 10%';
+  var pTrack = Array.from({length: S.pCount}, function(){ return '1fr'; }).join(' ');
+  html += '<div class="sc-wrap">';
+  html += '<div class="sc-sticky-names" style="grid-template-columns:' + metaCols + ' ' + pTrack + ';">';
+  html += '<div class="sc-sn-meta" style="grid-column:span 3;">' + c + '코스<small>' + (S.focus.h + 1) + '홀 입력</small></div>';
+  for (var sp = 0; sp < S.pCount; sp++) {
+    var scp = calcCoursePlayer(S.scores, c, sp);
+    var isF = (S.focus.p === sp);
+    html += '<button type="button" class="sc-sn-p' + (isF ? ' on' : '') + '" data-act="open-pm" data-slot="' + sp + '">';
+    html += '<span class="sc-sn-nm">' + esc(S.players[sp]) + '</span>';
+    html += '<span class="sc-sn-sub">' + (scp.cnt > 0 ? (scp.sum + '타') : ((sp+1) + '번')) + '</span></button>';
+  }
+  html += '</div>';
+  html += '<table class="sc-table' + (S.pCount <= 3 ? ' p-few' : '') + '"><colgroup>';
   html += '<col style="width:12%"><col style="width:12%"><col style="width:10%">';
   for (var p = 0; p < S.pCount; p++) html += '<col style="width:' + pColW + '%">';
   html += '</colgroup><thead><tr><th>홀</th><th>거리</th><th>파</th>';
@@ -1227,7 +1263,7 @@ function renderDock() {
     if (S.voice.msg) {
       html += '<div class="voice-msg' + (S.voice.msgType === 'err' ? ' err' : '') + '">' + esc(S.voice.msg) + '</div>';
     }
-    html += '<div class="voice-tips">예: <b>"파 보기 보기 더블"</b>, <b>"3 4 5 4"</b>, <b>"정재민 파 이은희 버디"</b>, <b>"되돌리기"</b></div>';
+    html += '<div class="voice-tips">예: <b>"김병연 파 이은희 버디"</b>, <b>"파 김병연 버디 이은희"</b>, <b>"파 보기 보기 더블"</b>, <b>"되돌리기"</b></div>';
     html += '<div class="voice-acts">';
     if (S.voice.listening) {
       html += '<button class="vbtn primary stop" data-act="voice-stop">⏹ 중지</button>';
@@ -2333,9 +2369,85 @@ function parseSingleScoreVoice(seg, par) {
   return resolveScoreToken(toks[0], par);
 }
 
+/* Korean phonetic similarity helper (handles ㅂ/ㅍ/ㅃ, ㄷ/ㅌ/ㄸ, ㄱ/ㅋ/ㄲ, ㅈ/ㅊ/ㅉ, ㅅ/ㅆ, ㅎ/ㅇ, ㅓ/ㅕ, ㅐ/ㅔ, etc.) */
+var KO_CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var KO_JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+var KO_JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','Lb','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+var CHO_GRP = { 'ㄱ':'G','ㄲ':'G','ㅋ':'G', 'ㄷ':'D','ㄸ':'D','ㅌ':'D', 'ㅂ':'B','ㅃ':'B','ㅍ':'B', 'ㅈ':'J','ㅉ':'J','ㅊ':'J', 'ㅅ':'S','ㅆ':'S', 'ㅇ':'H','ㅎ':'H', 'ㄴ':'N','ㄹ':'R','ㅁ':'M' };
+var JUNG_GRP = { 'ㅏ':'A','ㅐ':'E','ㅔ':'E','ㅒ':'E','ㅖ':'E', 'ㅑ':'YA','ㅓ':'EO','ㅕ':'EO','ㅗ':'O','ㅛ':'YO','ㅜ':'U','ㅠ':'YU','ㅡ':'EU','ㅣ':'I', 'ㅘ':'WA','ㅙ':'WE','ㅚ':'WE','ㅝ':'WO','ㅞ':'WE','ㅟ':'WI','ㅢ':'EU' };
+var JONG_GRP = { '':'','ㄱ':'K','ㄲ':'K','ㄳ':'K','ㅋ':'K', 'ㄴ':'N','ㄵ':'N','ㄶ':'N', 'ㄷ':'T','ㅌ':'T','ㅅ':'T','ㅆ':'T','ㅈ':'T','ㅊ':'T','ㅎ':'T', 'ㄹ':'L','ㄺ':'L','ㄻ':'L','Lb':'L','ㄽ':'L','ㄾ':'L','ㄿ':'L','ㅀ':'L', 'ㅁ':'M','ㅂ':'P','ㅄ':'P','ㅍ':'P', 'ㅇ':'NG' };
+
+function koPhoneticSig(str) {
+  var s = String(str || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
+  var out = '';
+  for (var i = 0; i < s.length; i++) {
+    var code = s.charCodeAt(i) - 0xAC00;
+    if (code >= 0 && code <= 11171) {
+      var cho = KO_CHO[Math.floor(code / 588)];
+      var jung = KO_JUNG[Math.floor((code % 588) / 28)];
+      var jong = KO_JONG[code % 28];
+      out += (CHO_GRP[cho] || cho) + (JUNG_GRP[jung] || jung) + (JONG_GRP[jong] || jong) + '|';
+    } else {
+      out += s[i].toLowerCase() + '|';
+    }
+  }
+  return out;
+}
+
+function koSyllableDist(a, b) {
+  var pa = koPhoneticSig(a).split('|').filter(Boolean);
+  var pb = koPhoneticSig(b).split('|').filter(Boolean);
+  if (!pa.length || !pb.length) return 99;
+  var m = pa.length, n = pb.length;
+  var dp = Array.from({length: m + 1}, function(){ return new Array(n + 1); });
+  for (var i = 0; i <= m; i++) dp[i][0] = i;
+  for (var j = 0; j <= n; j++) dp[0][j] = j;
+  for (var i2 = 1; i2 <= m; i2++) {
+    for (var j2 = 1; j2 <= n; j2++) {
+      var cost = 1;
+      if (pa[i2 - 1] === pb[j2 - 1]) cost = 0;
+      else if (pa[i2 - 1][0] === pb[j2 - 1][0]) cost = 0.45;
+      var sub = dp[i2 - 1][j2 - 1] + cost;
+      var del = dp[i2 - 1][j2] + 1;
+      var ins = dp[i2][j2 - 1] + 1;
+      dp[i2][j2] = Math.min(sub, del, ins);
+    }
+  }
+  return dp[m][n];
+}
+
+function matchFuzzyPlayer(chunk, players, pCount) {
+  var clean = String(chunk || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '').trim();
+  if (!clean) return -1;
+  // Exact or slot number match first
+  for (var p = 0; p < pCount; p++) {
+    var pn = String(players[p] || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
+    if (pn === clean) return p;
+    if (clean === (p + 1) + '번') return p;
+  }
+  var bestP = -1, bestDist = 99, tie = false;
+  for (var p2 = 0; p2 < pCount; p2++) {
+    var pn2 = String(players[p2] || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, '');
+    if (!pn2 || /^플레이어/.test(pn2)) continue;
+    var dFull = koSyllableDist(clean, pn2);
+    var d = dFull;
+    // Also allow 2-syllable given name match when full name is 3 syllables (e.g. "병현" vs "김병연")
+    if (pn2.length >= 3 && clean.length === 2) {
+      var dGiven = koSyllableDist(clean, pn2.slice(1)) + 0.2;
+      if (dGiven < d) d = dGiven;
+    }
+    var maxAllow = (pn2.length <= 2) ? 0.95 : 1.35;
+    if (d <= maxAllow) {
+      if (d < bestDist - 0.05) { bestDist = d; bestP = p2; tie = false; }
+      else if (Math.abs(d - bestDist) <= 0.05) { tie = true; }
+    }
+  }
+  return tie ? -1 : bestP;
+}
+
 function buildPlayerMatchers() {
   var list = [];
-  var golfStop = { '이글':1,'버디':1,'보기':1,'더블':1,'트리':1,'홀인':1,'알바':1,'이전':1,'다음':1,'취소':1,'삭제':1 };
+  var golfStop = { '이글':1,'버디':1,'보기':1,'더블':1,'트리':1,'쿼드':1,'홀인':1,'알바':1,'이전':1,'다음':1,'취소':1,'삭제':1 };
   for (var p = 0; p < S.pCount; p++) {
     var nm = String(S.players[p] || '').trim();
     if (!nm) continue;
@@ -2361,6 +2473,11 @@ function buildPlayerMatchers() {
   }
   list.sort(function(a, b){ return b.clean.length - a.clean.length; });
   return list;
+}
+
+function isScoreWordOnly(w) {
+  var c = String(w || '').replace(/\s+/g, '');
+  return /^(홀인원|에이스|일원|알바트로스|더블이글|알바|투언더|2언더|이언더|이글|원언더|1언더|일언더|버디|바디|이븐파|이븐|쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버|트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버|더블보기|더블|다블|투오버|2오버|이오버|원오버|1오버|일오버|보기|파입니다|파요|파야|파아|파|빠|\d{1,2}(?:타|다|개|점)?|열둘|열두|십이|열하나|열한|십일|열타|열다|열|십타|십|아홉|구타|구다|여덟|여덜|팔타|팔다|일곱|칠타|칠다|여섯|육타|육다|다섯|오타|오다|넷|네타|네다|사타|사다|셋|세타|세다|삼타|삼다|둘|두타|두다|이타|이다|하나|한타|한다|일타|일다|일|이|삼|사|오|육|칠|팔|구)$/.test(c);
 }
 
 function parseVoiceCommand(rawText) {
@@ -2393,7 +2510,9 @@ function parseVoiceCommand(rawText) {
     }
   }
 
-  // Scan for player names / slot numbers (only if not matching 'N번 홀')
+  var par = COURSES[S.focus.c].holes[S.focus.h][1];
+
+  // Scan for exact player names / slot numbers first
   var matchers = buildPlayerMatchers();
   var hits = [];
   var used = new Array(text.length);
@@ -2415,25 +2534,68 @@ function parseVoiceCommand(rawText) {
     }
   }
 
-  var par = COURSES[S.focus.c].holes[S.focus.h][1];
-  if (hits.length > 0) {
-    hits.sort(function(a, b){ return a.start - b.start; });
-    // If only 1 player named and multiple scores spoken after (e.g. "정재민 파 보기 보기 더블")
-    if (hits.length === 1) {
-      var tailSeg = text.slice(hits[0].end).trim();
-      var tailToks = parseScoreTokens(tailSeg);
-      if (tailToks.length >= 2) {
-        return { type:'seq', startP: hits[0].p, tokens: tailToks };
+  // Phonetic fuzzy fallback for unrecognized words (e.g. "김병현" -> "김병연")
+  var words = text.split(' ');
+  var pos = 0;
+  for (var wi = 0; wi < words.length; wi++) {
+    var w = words[wi];
+    var wStart = text.indexOf(w, pos);
+    var wEnd = wStart + w.length;
+    pos = wEnd;
+    var overlaps = false;
+    for (var uk = wStart; uk < wEnd; uk++) if (used[uk]) { overlaps = true; break; }
+    if (!overlaps && w.length >= 2 && !isScoreWordOnly(w)) {
+      var fp = matchFuzzyPlayer(w, S.players, S.pCount);
+      if (fp >= 0) {
+        for (var uk2 = wStart; uk2 < wEnd; uk2++) used[uk2] = true;
+        hits.push({ p:fp, start:wStart, end:wEnd, key:w });
       }
     }
+  }
+
+  if (hits.length > 0) {
+    hits.sort(function(a, b){ return a.start - b.start; });
     var entries = [];
+    var pendingPlayers = [];
+    var leadingToks = parseScoreTokens(text.slice(0, hits[0].start).trim());
+
     for (var i = 0; i < hits.length; i++) {
       var segStart = hits[i].end;
       var segEnd = (i + 1 < hits.length) ? hits[i+1].start : text.length;
       var seg = text.slice(segStart, segEnd).trim();
-      var sc = parseSingleScoreVoice(seg, par);
-      if (sc) entries.push({ p:hits[i].p, v:sc.v, lbl:sc.lbl });
+      var toks = parseScoreTokens(seg);
+      if (toks.length > 0) {
+        // Flush any players that had scores spoken BEFORE them (e.g. "김병연 이은희 파 버디")
+        if (pendingPlayers.length > 0 && toks.length >= pendingPlayers.length) {
+          var offset = toks.length - pendingPlayers.length;
+          for (var pp = 0; pp < pendingPlayers.length; pp++) {
+            var resP = resolveScoreToken(toks[offset + pp], par);
+            entries.push({ p:pendingPlayers[pp], v:resP.v, lbl:resP.lbl });
+          }
+          pendingPlayers = [];
+          var resCur = resolveScoreToken(toks[0], par);
+          entries.push({ p:hits[i].p, v:resCur.v, lbl:resCur.lbl });
+        } else {
+          var res1 = resolveScoreToken(toks[0], par);
+          entries.push({ p:hits[i].p, v:res1.v, lbl:res1.lbl });
+          if (i === hits.length - 1 && toks.length >= 2) {
+            return { type:'seq', startP:hits[i].p, tokens:toks };
+          }
+        }
+      } else {
+        pendingPlayers.push(hits[i].p);
+      }
     }
+
+    // Handle score-first order: e.g. "파 김병연 버디 이은희" or "파 버디 김병연 이은희"
+    if (leadingToks.length > 0 && pendingPlayers.length > 0 && entries.length === 0) {
+      var nPair = Math.min(leadingToks.length, pendingPlayers.length);
+      for (var k3 = 0; k3 < nPair; k3++) {
+        var rL = resolveScoreToken(leadingToks[k3], par);
+        entries.push({ p:pendingPlayers[k3], v:rL.v, lbl:rL.lbl });
+      }
+    }
+
     if (entries.length > 0) return { type:'scores', entries:entries };
     if (hits.length === 1 && text.replace(hits[0].key,'').trim() === '') {
       return { type:'slot', p:hits[0].p };
@@ -2465,7 +2627,6 @@ function pickBestVoiceText(resultObj) {
     else if (cmd.type === 'scores') sc = 100 + cmd.entries.length * 10;
     else if (cmd.type === 'score') sc = 50;
     else if (cmd.type !== 'unknown' && cmd.type !== 'none') sc = 40;
-    // Small preference for earlier (higher-confidence) alternative on ties
     if (sc > bestScore) { bestScore = sc; bestText = t; }
   }
   return bestText;
@@ -2581,7 +2742,7 @@ function applyVoiceResult(rawText) {
     return true;
   }
 
-  S.voice.msg = '❓ 인식 못함: "' + rawText + '" (예: 파 보기 보기 더블, 3 4 5 4)';
+  S.voice.msg = '❓ 인식 못함: "' + rawText + '" (예: 김병연 파 이은희 버디, 파 보기 보기 더블)';
   S.voice.msgType = 'err';
   renderDock();
   return false;
@@ -3259,6 +3420,9 @@ document.addEventListener('visibilitychange', function() {
 });
 window.addEventListener('pageshow', syncTodayIfNewDay);
 window.addEventListener('focus', syncTodayIfNewDay);
+
+window.addEventListener('resize', syncStickyMetrics);
+window.addEventListener('scroll', syncStickyMetrics, { passive: true });
 
 /* ===== 18. Init ===== */
 renderAll();
