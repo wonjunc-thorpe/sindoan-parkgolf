@@ -237,8 +237,8 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .hbtn.on { background: #fef08a; color: #14532d; border-color: #fde047; }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(7, 1fr); background: #fff; border-bottom: 2px solid var(--g-main); }
-.tab { border: none; background: transparent; padding: 10px 2px; font-size: 13px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; border-bottom: 3px solid transparent; }
+.tabs { display: grid; grid-template-columns: repeat(8, 1fr); background: #fff; border-bottom: 2px solid var(--g-main); }
+.tab { border: none; background: transparent; padding: 10px 1px; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tab.on { color: var(--g-dark); background: #f0fdf4; border-bottom-color: var(--g-main); }
 .flag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); }
 .flag-A { background: var(--a-col); }
@@ -1572,7 +1572,8 @@ function renderAnalyticsView() {
 
   if (!names.length) {
     var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span></div>';
-    emptyHtml += '<div class="empty">아직 분석할 개인 스코어 기록이 없습니다.<br>A~D 코스에서 타수를 입력하거나 <b>[💾 경기결과 저장]</b>으로 기록을 쌓아 보세요.</div></div>';
+    var aggHint = (S.agg && S.agg.rows && S.agg.rows.length) ? '<br><span style="font-size:12px;color:#b45309;">※ 종합순위표(' + S.agg.rows.length + '명)는 합계 텍스트만 있어 홀별 분석에는 포함되지 않습니다.</span>' : '';
+emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록이 없습니다.<br>A~D 코스에서 타수를 입력하거나 <b>[💾 경기결과 저장]</b>으로 기록을 쌓아 보세요.' + aggHint + '</div></div>';
     document.getElementById('mainView').innerHTML = emptyHtml;
     return;
   }
@@ -1663,7 +1664,7 @@ function renderAnalyticsView() {
   html += '<div class="an-kpi worst"><small>최대 약점홀</small><b>' + esc(worstTxt) + '</b></div>';
   html += '</div>';
   html += '<div class="stat-badges" style="margin-bottom:0;">';
-  html += statBadgeHtml('파', parCnt, 'sb-par') + statBadgeHtml('버디', brdCnt, 'sb-brd') + statBadgeHtml('이글', eagCnt, 'sb-eag') + statBadgeHtml('알바', albCnt, 'sb-alb') + statBadgeHtml('홀인원', hioCnt, 'sb-hio');
+  html += '<span class="an-chip">파 ' + statBadgeHtml(parCnt, 'st-par') + '</span>' + '<span class="an-chip">버디 ' + statBadgeHtml(brdCnt, 'st-brd') + '</span>' + '<span class="an-chip">이글 ' + statBadgeHtml(eagCnt, 'st-eag') + '</span>' + '<span class="an-chip">알바 ' + statBadgeHtml(albCnt, 'st-alb') + '</span>' + '<span class="an-chip">홀인원 ' + statBadgeHtml(hioCnt, 'st-hio') + '</span>';
   html += '</div></div>';
 
   if (holeList.length > 0) {
