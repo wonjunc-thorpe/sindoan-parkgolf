@@ -1411,7 +1411,7 @@ function renderDock() {
 function renderSummaryView() {
   var html = '';
   // 36-hole course breakdown
-  html += '<div class="card"><div class="card-title"><span>📊 36홀 코스별 집계 (' + esc(S.date) + ')</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📊 36홀 코스별 집계 (' + esc(S.date) + ' ' + esc(nowTimeKstStr()) + ')</span></div>';
   html += '<div class="tbl-scroll"><table class="sum-table"><thead><tr><th>구분</th><th>파</th>';
   for (var p = 0; p < S.pCount; p++) html += '<th>' + esc(S.players[p]) + '</th>';
   html += '</tr></thead><tbody>';
@@ -1640,7 +1640,7 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--sub);">누적 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.9 · 누적 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
@@ -1735,7 +1735,7 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
 
 /* ===== 11. Multi-Team Aggregator Tab (🏆종합) ===== */
 function formatRoundText(dateStr, entries) {
-  var lines = ['⛳ [계룡 신도안파크골프클럽 경기결과]', '📅 날짜: ' + dateStr, '📍 계룡시파크골프장(신도안면)', '--------------------'];
+  var lines = ['⛳ [계룡 신도안파크골프클럽 경기결과]', '📅 날짜: ' + dateStr + ' ' + nowTimeKstStr(), '📍 계룡시파크골프장(신도안면)', '--------------------'];
   entries.forEach(function(e){
     var cParts = [];
     CKEYS.forEach(function(ck){ if (e.courses && e.courses[ck] != null) cParts.push(ck + ':' + e.courses[ck]); });
@@ -2374,7 +2374,7 @@ function renderResultImage(title, dateStr, entries, filename) {
   ctx.fillText(title, txX, 60, W - txX - 24);
   ctx.fillStyle = '#bbf7d0';
   ctx.font = '700 20px "Malgun Gothic", sans-serif';
-  ctx.fillText('계룡시파크골프장(신도안면) 36홀  ·  ' + dateStr, txX, 96, W - txX - 24);
+  ctx.fillText('계룡시파크골프장(신도안면) 36홀  ·  ' + dateStr + ' ' + nowTimeKstStr(), txX, 96, W - txX - 24);
 
   // Legend
   var legs = [
@@ -3422,13 +3422,13 @@ document.addEventListener('click', function(e) {
     var hi2 = S.history[parseInt(el.getAttribute('data-i'), 10)];
     if (!hi2) return;
     var entsH = hi2.entries || buildCurrentEntries(hi2.scores, hi2.players, hi2.pCount);
-    copyTextFallback(formatRoundText(hi2.date, entsH), '📋 기록이 복사되었습니다!');
+    copyTextFallback(formatRoundText(formatSavedStamp(hi2), entsH), '📋 기록이 복사되었습니다!');
   }
   else if (act === 'img-hist') {
     var hi3 = S.history[parseInt(el.getAttribute('data-i'), 10)];
     if (!hi3) return;
     var entsI = hi3.entries || buildCurrentEntries(hi3.scores, hi3.players, hi3.pCount);
-    renderResultImage('계룡 신도안파크골프클럽 경기결과', hi3.date, entsI, '신도안파크골프_' + hi3.date + '.png');
+    renderResultImage('계룡 신도안파크골프클럽 경기결과', formatSavedStamp(hi3), entsI, '신도안파크골프_' + hi3.date + '.png');
   }
   else if (act === 'del-hist') {
     var di = parseInt(el.getAttribute('data-i'), 10);
