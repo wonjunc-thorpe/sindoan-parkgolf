@@ -841,6 +841,25 @@ var KEY_GUIDES = 'sindoan_pg_guides_v6';
 var KEY_URL = 'sindoan_pg_url_v6';
 var KEY_SIGN = 'sindoan_pg_sign_v6';
 
+function nowTimeKstStr() {
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  var hh = String(d.getUTCHours()).padStart(2, '0');
+  var mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return hh + ':' + mm;
+}
+
+function formatSavedStamp(hItem) {
+  var dt = (hItem && hItem.date) || '';
+  var tm = (hItem && hItem.savedTime) || '';
+  if (!tm && hItem && hItem.savedAt) {
+    var d = new Date(Number(hItem.savedAt) + 9 * 3600 * 1000);
+    if (!isNaN(d.getTime())) {
+      tm = String(d.getUTCHours()).padStart(2,'0') + ':' + String(d.getUTCMinutes()).padStart(2,'0');
+    }
+  }
+  return tm ? (dt + ' ' + tm) : dt;
+}
+
 function todayStr() {
   // Always use Korea Standard Time (KST, UTC+9; no DST) to avoid UTC previous-day offset
   var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -1462,7 +1481,7 @@ function renderSummaryView() {
   } else {
     S.history.forEach(function(hItem, idx){
       var ents = hItem.entries || buildCurrentEntries(hItem.scores, hItem.players, hItem.pCount);
-      html += '<div class="hist-item"><div class="hist-top"><span class="hist-date">📅 ' + esc(hItem.date) + ' (' + hItem.pCount + '명)</span><div class="hist-acts">';
+      html += '<div class="hist-item"><div class="hist-top"><span class="hist-date">📅 ' + esc(formatSavedStamp(hItem)) + ' (' + hItem.pCount + '명)</span><div class="hist-acts">';
       html += '<button class="sbtn" data-act="load-hist" data-i="' + idx + '">불러오기</button>';
       html += '<button class="sbtn" data-act="img-hist" data-i="' + idx + '">🖼️ 이미지</button>';
       html += '<button class="sbtn" data-act="copy-hist" data-i="' + idx + '">📋 복사</button>';
@@ -1507,7 +1526,7 @@ function collectPlayerRoundSnapshots() {
           source:'history',
           id:hItem.id || idx,
           date:hItem.date || '',
-          label:(hItem.date || '기록') + ' (저장)',
+          label:formatSavedStamp(hItem) + ' (저장)',
           name:nm,
           holes:holes
         });
@@ -1842,7 +1861,7 @@ function renderAggView() {
     html += '<div class="agg-hist-row"><select class="txt-in" id="aggHistSel">';
     S.history.forEach(function(h, idx){
       var names = h.players.slice(0, h.pCount).join(', ');
-      html += '<option value="' + idx + '">' + esc(h.date) + ' (' + esc(names) + ')</option>';
+      html += '<option value="' + idx + '">' + esc(formatSavedStamp(h)) + ' (' + esc(names) + ')</option>';
     });
     html += '</select><button class="abtn abtn-y" style="padding:9px 12px;" data-act="agg-add-hist">📂 기록함 추가</button></div>';
   }
@@ -3368,8 +3387,9 @@ document.addEventListener('click', function(e) {
   else if (act === 'save-round') {
     var ents = buildCurrentEntries(S.scores, S.players, S.pCount);
     if (!ents.length) { showToast('저장할 점수가 없습니다.'); return; }
+    var nowMs = Date.now();
     S.history.unshift({
-      id: Date.now(), date: S.date, pCount: S.pCount,
+      id: nowMs, savedAt: nowMs, savedTime: nowTimeKstStr(), date: S.date, pCount: S.pCount,
       players: S.players.slice(), scores: JSON.parse(JSON.stringify(S.scores)), entries: ents
     });
     if (S.history.length > 40) S.history.pop();
