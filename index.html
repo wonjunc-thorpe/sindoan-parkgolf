@@ -34,8 +34,8 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--txt); }
-body { padding-bottom: 245px; }
-body.dock-tall { padding-bottom: 430px; }
+body { padding-bottom: 295px; }
+body.dock-tall { padding-bottom: 480px; }
 body.no-pad { padding-bottom: 32px; }
 /* ===== 3-Step Font Size System: 보통(0) / 큰글씨(1: .font-lg) / 특대글씨(2: .font-xl) ===== */
 .hbtn.on-xl { background: #fb923c; color: #fff; border-color: #fed7aa; }
@@ -45,8 +45,8 @@ body.no-pad { padding-bottom: 32px; }
 .mitem.long-nm { letter-spacing: -0.3px; }
 
 /* Level 1: 큰글씨 (.font-lg) */
-body.font-lg { font-size: 17px; padding-bottom: 335px; }
-body.font-lg.dock-tall { padding-bottom: 510px; }
+body.font-lg { font-size: 17px; padding-bottom: 385px; }
+body.font-lg.dock-tall { padding-bottom: 560px; }
 body.font-lg.no-pad { padding-bottom: 36px; }
 body.font-lg .tab { font-size: 14px; padding: 11px 1px; }
 body.font-lg .cnt-btn { font-size: 13.5px; padding: 6px 9px; }
@@ -67,6 +67,7 @@ body.font-lg .dock-pill, body.font-lg .dock-who { font-size: 13.5px; padding: 3p
 body.font-lg .mchip { font-size: 12.5px; padding: 5px 8px; }
 body.font-lg .ot-btn { font-size: 13.5px; padding: 10px 1px; }
 body.font-lg .ot-row.ot-n7 .ot-btn { font-size: 12.5px; }
+body.font-lg .ot-row.ot-n8 .ot-btn { font-size: 14px; padding: 9px 1px; }
 body.font-lg .ot-btn small { font-size: 12px; }
 body.font-lg .ctrl-row { grid-template-columns: repeat(3, 1fr); gap: 5px; }
 body.font-lg .cbtn { font-size: 13.5px; padding: 9px 3px; }
@@ -120,8 +121,8 @@ body.font-lg .mitem-del { width: 24px; height: 24px; font-size: 14px; top: -7px;
 body.font-lg .guest-btns .abtn { font-size: 14.5px; padding: 12px 6px; }
 
 /* Level 2: 특대글씨 (.font-xl) */
-body.font-xl { font-size: 20px; padding-bottom: 430px; }
-body.font-xl.dock-tall { padding-bottom: 610px; }
+body.font-xl { font-size: 20px; padding-bottom: 450px; }
+body.font-xl.dock-tall { padding-bottom: 630px; }
 body.font-xl.no-pad { padding-bottom: 42px; }
 body.font-xl .tab { font-size: 14.5px; padding: 12px 1px; }
 body.font-xl .pbar { padding: 9px; gap: 7px; }
@@ -146,6 +147,8 @@ body.font-xl .dock-pill, body.font-xl .dock-who { font-size: 15px; padding: 4px 
 body.font-xl .mchip { font-size: 13.5px; padding: 6px 9px; }
 body.font-xl .ot-row.ot-n6 { grid-template-columns: repeat(3, 1fr) !important; gap: 6px; }
 body.font-xl .ot-row.ot-n7 { grid-template-columns: repeat(4, 1fr) !important; gap: 6px; }
+body.font-xl .ot-row.ot-n8 { grid-template-columns: repeat(4, 1fr) !important; gap: 6px; }
+body.font-xl .ot-row.ot-n8 .ot-btn { font-size: 15.5px; padding: 10px 1px; }
 body.font-xl .ot-btn { font-size: 16.5px; padding: 11px 2px; }
 body.font-xl .ot-btn small { font-size: 13.5px; }
 body.font-xl .ctrl-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -215,6 +218,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
   body.font-xl .cbtn { font-size: 13.5px; }
   body.font-xl .sc-table th.p-hdr { font-size: 12.5px; }
   body.font-xl .sc-score { font-size: 23px; min-width: 31px; }
+  body.font-xl .ot-row.ot-n8 .ot-btn { font-size: 14px; }
 }
 
 /* Top Sticky Header + Tabs */
@@ -314,6 +318,10 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .ot-par { background: #dcfce7; color: #14532d; border-color: #16a34a; }
 .ot-bog { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
 .ot-ov2 { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+.ot-ov3 { background: #fecaca; color: #7f1d1d; border-color: #ef4444; }
+.ot-ov4 { background: #fca5a5; color: #450a0a; border-color: #dc2626; }
+.ot-row.ot-n8 { grid-template-columns: repeat(4, 1fr) !important; gap: 5px; }
+.ot-row.ot-n8 .ot-btn { font-size: 12.5px; padding: 8px 2px; }
 .ot-direct { background: #eef2ff; color: #3730a3; border-color: #818cf8; }
 .ot-direct.on { background: #4338ca; color: #fff; border-color: #312e81; }
 
@@ -1171,7 +1179,7 @@ function renderDock() {
       {lbl:'파', v:3, cls:'ot-par'},
       {lbl:'보기', v:4, cls:'ot-bog'},
       {lbl:'더블', v:5, cls:'ot-ov2'},
-      {lbl:'트리플', v:6, cls:'ot-ov2'}
+      {lbl:'트리플', v:6, cls:'ot-ov3'}
     ];
   } else if (par === 4) {
     btns = [
@@ -1180,6 +1188,8 @@ function renderDock() {
       {lbl:'파', v:4, cls:'ot-par'},
       {lbl:'보기', v:5, cls:'ot-bog'},
       {lbl:'더블', v:6, cls:'ot-ov2'},
+      {lbl:'트리플', v:7, cls:'ot-ov3'},
+      {lbl:'쿼드', v:8, cls:'ot-ov4'},
       {lbl:'직접입력', sub:'1타 등', act:'open-direct', cls:'ot-direct' + (S.numpadOpen?' on':'')}
     ];
   } else {
@@ -1189,6 +1199,8 @@ function renderDock() {
       {lbl:'파', v:5, cls:'ot-par'},
       {lbl:'보기', v:6, cls:'ot-bog'},
       {lbl:'더블', v:7, cls:'ot-ov2'},
+      {lbl:'트리플', v:8, cls:'ot-ov3'},
+      {lbl:'쿼드', v:9, cls:'ot-ov4'},
       {lbl:'직접입력', sub:'1~2타', act:'open-direct', cls:'ot-direct' + (S.numpadOpen?' on':'')}
     ];
   }
@@ -1215,7 +1227,7 @@ function renderDock() {
     if (S.voice.msg) {
       html += '<div class="voice-msg' + (S.voice.msgType === 'err' ? ' err' : '') + '">' + esc(S.voice.msg) + '</div>';
     }
-    html += '<div class="voice-tips">예: <b>"버디"</b>, <b>"파"</b>, <b>"이글"</b>, <b>"1타"</b>, <b>"정재민 파 이은희 버디"</b>, <b>"다음"</b>, <b>"되돌리기"</b></div>';
+    html += '<div class="voice-tips">예: <b>"파 보기 보기 더블"</b>, <b>"3 4 5 4"</b>, <b>"정재민 파 이은희 버디"</b>, <b>"되돌리기"</b></div>';
     html += '<div class="voice-acts">';
     if (S.voice.listening) {
       html += '<button class="vbtn primary stop" data-act="voice-stop">⏹ 중지</button>';
@@ -1253,7 +1265,8 @@ function renderDock() {
   html += '<button class="mchip" data-act="toggle-dock">▼ 접기</button>';
   html += '</div></div>';
 
-  html += '<div class="ot-row ot-n' + btns.length + '" style="grid-template-columns:repeat(' + btns.length + ',1fr);">';
+  var otCols = (btns.length === 8) ? 4 : btns.length;
+  html += '<div class="ot-row ot-n' + btns.length + '" style="grid-template-columns:repeat(' + otCols + ',1fr);">';
   btns.forEach(function(b){
     if (b.act) {
       html += '<button class="ot-btn ' + b.cls + '" data-act="' + b.act + '">' + b.lbl + '<small>' + b.sub + '</small></button>';
@@ -2253,29 +2266,71 @@ function parseKoreanInt(str) {
   return null;
 }
 
-function parseSingleScoreVoice(seg, par) {
-  var raw = String(seg || '').replace(/[,.!?~·:;()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!raw) return null;
+function resolveScoreToken(tok, par) {
+  if (tok.kind === 'abs') return { v: tok.v, lbl: tok.lbl };
+  return { v: Math.max(1, par + tok.off), lbl: tok.lbl };
+}
+
+function parseScoreTokens(seg) {
+  var raw = String(seg || '').replace(/[,.!?~·:;()\[\]\/]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return [];
   var compact = raw.replace(/\s+/g, '');
 
-  // Golf terms checked first (most specific to least specific)
-  if (/홀인원|에이스|일원/.test(compact)) return { v:1, lbl:'홀인원' };
-  if (/알바트로스|알바|더블이글/.test(compact)) return { v:Math.max(1, par - 3), lbl:'알바' };
-  if (/이글/.test(compact)) return { v:Math.max(1, par - 2), lbl:'이글' };
-  if (/투언더|2언더|이언더/.test(compact)) return { v:Math.max(1, par - 2), lbl:'투언더' };
-  if (/원언더|1언더|일언더/.test(compact)) return { v:Math.max(1, par - 1), lbl:'원언더' };
-  if (/버디|바디/.test(compact)) return { v:Math.max(1, par - 1), lbl:'버디' };
-  if (/이븐파|이븐/.test(compact)) return { v:par, lbl:'이븐' };
-  if (/쿼드러플|쿼드/.test(compact)) return { v:par + 4, lbl:'쿼드' };
-  if (/트리플|쓰리보기|쓰리오버|3오버|삼오버/.test(compact)) return { v:par + 3, lbl:'트리플' };
-  if (/더블보기|더블|투오버|2오버|이오버|다블/.test(compact)) return { v:par + 2, lbl:'더블' };
-  if (/보기|원오버|1오버|일오버/.test(compact)) return { v:par + 1, lbl:'보기' };
-  if (/(?:^|\s)(?:파|파아|파요|파입니다|파야|빠)(?:\s|$)/.test(raw) || /^파(?:입니다|요|야|했)/.test(compact)) {
-    return { v:par, lbl:'파' };
+  // If STT merged 3~4 single-digit strokes like "4556" -> [4, 5, 5, 6]
+  if (/^[1-9]{3,4}$/.test(compact)) {
+    var dList = [];
+    for (var di = 0; di < compact.length; di++) {
+      var dv = parseInt(compact[di], 10);
+      dList.push({ kind:'abs', v:dv, lbl:dv + '타' });
+    }
+    return dList;
   }
-  var num = parseKoreanInt(raw);
-  if (num != null) return { v:num, lbl:num + '타' };
-  return null;
+
+  // Ordered longest-first token regex so compound terms (더블보기, 트리플보기, 이븐파, 더블이글...) stay intact
+  var tokRe = /(홀인원|에이스|일원|알바트로스|더블이글|알바|투언더|2언더|이언더|이글|원언더|1언더|일언더|버디|바디|이븐파|이븐|쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버|트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버|더블보기|더블|다블|투오버|2오버|이오버|원오버|1오버|일오버|보기|파입니다|파요|파야|파아|파|빠|\d{1,2}\s*(?:타|다|개|점)?|열둘|열두|십이|열하나|열한|십일|열타|열다|열|십타|십|아홉|구타|구다|여덟|여덜|팔타|팔다|일곱|칠타|칠다|여섯|육타|육다|다섯|오타|오다|넷|네타|네다|사타|사다|셋|세타|세다|삼타|삼다|둘|두타|두다|이타|이다|하나|한타|한다|일타|일다|(?:^|\s)[일이삼사오육칠팔구](?=\s|$))/g;
+
+  var tokens = [];
+  var matchedChars = 0;
+  var m;
+  while ((m = tokRe.exec(raw)) !== null) {
+    var w = m[1].replace(/\s+/g, '');
+    if (!w) continue;
+    var tok = null;
+    if (/^(홀인원|에이스|일원)$/.test(w)) tok = { kind:'abs', v:1, lbl:'홀인원' };
+    else if (/^(알바트로스|더블이글|알바)$/.test(w)) tok = { kind:'rel', off:-3, lbl:'알바' };
+    else if (w === '이글') tok = { kind:'rel', off:-2, lbl:'이글' };
+    else if (/^(투언더|2언더|이언더)$/.test(w)) tok = { kind:'rel', off:-2, lbl:'투언더' };
+    else if (/^(원언더|1언더|일언더)$/.test(w)) tok = { kind:'rel', off:-1, lbl:'원언더' };
+    else if (/^(버디|바디)$/.test(w)) tok = { kind:'rel', off:-1, lbl:'버디' };
+    else if (/^(이븐파|이븐)$/.test(w)) tok = { kind:'rel', off:0, lbl:'이븐' };
+    else if (/^(쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버)$/.test(w)) tok = { kind:'rel', off:4, lbl:'쿼드' };
+    else if (/^(트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버)$/.test(w)) tok = { kind:'rel', off:3, lbl:'트리플' };
+    else if (/^(더블보기|더블|다블|투오버|2오버|이오버)$/.test(w)) tok = { kind:'rel', off:2, lbl:'더블' };
+    else if (/^(원오버|1오버|일오버|보기)$/.test(w)) tok = { kind:'rel', off:1, lbl:'보기' };
+    else if (/^(파입니다|파요|파야|파아|파|빠)$/.test(w)) tok = { kind:'rel', off:0, lbl:'파' };
+    else {
+      var num = parseKoreanInt(w);
+      if (num != null) tok = { kind:'abs', v:num, lbl:num + '타' };
+    }
+    if (tok) {
+      tokens.push(tok);
+      matchedChars += w.length;
+    }
+  }
+
+  // Guard against false positive on unrelated words like "파인애플"
+  if (tokens.length === 1 && tokens[0].lbl === '파') {
+    var leftover = compact.replace(/파입니다|파요|파야|파아|파|빠|그리고|하고|요|야|입니다|은|는|이|가/g, '');
+    if (leftover.length >= 2) return [];
+  }
+  if (tokens.length > 0 && matchedChars === 0) return [];
+  return tokens;
+}
+
+function parseSingleScoreVoice(seg, par) {
+  var toks = parseScoreTokens(seg);
+  if (!toks.length) return null;
+  return resolveScoreToken(toks[0], par);
 }
 
 function buildPlayerMatchers() {
@@ -2349,9 +2404,7 @@ function parseVoiceCommand(rawText) {
       var idx = text.indexOf(mk.key, from);
       if (idx < 0) break;
       var end = idx + mk.key.length;
-      // Avoid matching 'N번' when followed by '홀'
       if (/\d번/.test(mk.key) && /^\s*홀/.test(text.slice(end))) { from = end; continue; }
-      // Avoid matching inside Korean word if 2-char suffix overlaps used region
       var busy = false;
       for (var k = idx; k < end; k++) if (used[k]) { busy = true; break; }
       if (!busy) {
@@ -2365,6 +2418,14 @@ function parseVoiceCommand(rawText) {
   var par = COURSES[S.focus.c].holes[S.focus.h][1];
   if (hits.length > 0) {
     hits.sort(function(a, b){ return a.start - b.start; });
+    // If only 1 player named and multiple scores spoken after (e.g. "정재민 파 보기 보기 더블")
+    if (hits.length === 1) {
+      var tailSeg = text.slice(hits[0].end).trim();
+      var tailToks = parseScoreTokens(tailSeg);
+      if (tailToks.length >= 2) {
+        return { type:'seq', startP: hits[0].p, tokens: tailToks };
+      }
+    }
     var entries = [];
     for (var i = 0; i < hits.length; i++) {
       var segStart = hits[i].end;
@@ -2374,16 +2435,40 @@ function parseVoiceCommand(rawText) {
       if (sc) entries.push({ p:hits[i].p, v:sc.v, lbl:sc.lbl });
     }
     if (entries.length > 0) return { type:'scores', entries:entries };
-    // If only a standalone slot/player name was spoken (e.g. "2번" or "정재민")
     if (hits.length === 1 && text.replace(hits[0].key,'').trim() === '') {
       return { type:'slot', p:hits[0].p };
     }
   }
 
-  // Fallback: single score for currently focused cell
-  var single = parseSingleScoreVoice(text, par);
-  if (single) return { type:'score', v:single.v, lbl:single.lbl };
+  // Sequential or single score(s) without player names (e.g. "파 보기 보기 더블" or "버디")
+  var seqToks = parseScoreTokens(text);
+  if (seqToks.length >= 2) {
+    return { type:'seq', startP: S.focus.p, tokens: seqToks };
+  }
+  if (seqToks.length === 1) {
+    var one = resolveScoreToken(seqToks[0], par);
+    return { type:'score', v:one.v, lbl:one.lbl };
+  }
   return { type:'unknown', raw:text };
+}
+
+function pickBestVoiceText(resultObj) {
+  var bestText = (resultObj && resultObj[0] && resultObj[0].transcript) ? resultObj[0].transcript.trim() : '';
+  var bestScore = -1;
+  if (!resultObj) return bestText;
+  for (var a = 0; a < resultObj.length; a++) {
+    var t = resultObj[a] && resultObj[a].transcript ? resultObj[a].transcript.trim() : '';
+    if (!t) continue;
+    var cmd = parseVoiceCommand(t);
+    var sc = 0;
+    if (cmd.type === 'seq') sc = 100 + cmd.tokens.length * 10;
+    else if (cmd.type === 'scores') sc = 100 + cmd.entries.length * 10;
+    else if (cmd.type === 'score') sc = 50;
+    else if (cmd.type !== 'unknown' && cmd.type !== 'none') sc = 40;
+    // Small preference for earlier (higher-confidence) alternative on ties
+    if (sc > bestScore) { bestScore = sc; bestText = t; }
+  }
+  return bestText;
 }
 
 function applyVoiceResult(rawText) {
@@ -2399,6 +2484,37 @@ function applyVoiceResult(rawText) {
     playBeep(1100, 80);
     speakFeedback(who + ' ' + cmd.lbl);
     return true;
+  }
+  if (cmd.type === 'seq') {
+    var startP = (typeof cmd.startP === 'number') ? cmd.startP : p;
+    var curIdx = h * S.pCount + startP;
+    var maxIdx = 9 * S.pCount - 1;
+    var grpS = [];
+    var partsS = [];
+    for (var ti = 0; ti < cmd.tokens.length; ti++) {
+      if (curIdx > maxIdx) break;
+      var th = Math.floor(curIdx / S.pCount);
+      var tp = curIdx % S.pCount;
+      var tPar = COURSES[c].holes[th][1];
+      var resolved = resolveScoreToken(cmd.tokens[ti], tPar);
+      grpS.push({ c:c, h:th, p:tp, prev:S.scores[c][th][tp] });
+      S.scores[c][th][tp] = resolved.v;
+      partsS.push((th !== h ? ((th+1) + '홀 ') : '') + S.players[tp] + ' ' + resolved.lbl + '(' + resolved.v + ')');
+      curIdx++;
+    }
+    if (grpS.length > 0) {
+      S.undoStack.push({ group:grpS });
+      if (S.undoStack.length > 60) S.undoStack.shift();
+      var endIdx = S.autoNext ? Math.min(curIdx, maxIdx) : Math.min(curIdx - 1, maxIdx);
+      S.focus.h = Math.floor(endIdx / S.pCount);
+      S.focus.p = endIdx % S.pCount;
+      S.voice.msg = '✅ ' + (h+1) + '홀 연속입력(' + grpS.length + '칸) · ' + partsS.join(' / ');
+      S.voice.msgType = 'ok';
+      saveState(); renderAll();
+      playBeep(1100, 90);
+      speakFeedback(grpS.length + '명 연속 입력 완료');
+      return true;
+    }
   }
   if (cmd.type === 'scores') {
     var grp = [];
@@ -2465,7 +2581,7 @@ function applyVoiceResult(rawText) {
     return true;
   }
 
-  S.voice.msg = '❓ 인식 못함: "' + rawText + '" (예: 버디, 파, 3타, 정재민 파)';
+  S.voice.msg = '❓ 인식 못함: "' + rawText + '" (예: 파 보기 보기 더블, 3 4 5 4)';
   S.voice.msgType = 'err';
   renderDock();
   return false;
@@ -2481,7 +2597,7 @@ function performUndo() {
     }
     if (u.group[0]) { S.tab = u.group[0].c; S.focus = { c:u.group[0].c, h:u.group[0].h, p:u.group[0].p }; }
     saveState(); renderAll();
-    showToast('음성 묶음 입력(' + u.group.length + '명)을 되돌렸습니다.');
+    showToast('음성 묶음 입력(' + u.group.length + '칸)을 되돌렸습니다.');
   } else {
     S.scores[u.c][u.h][u.p] = u.prev;
     S.tab = u.c; S.focus = { c:u.c, h:u.h, p:u.p };
@@ -2507,13 +2623,13 @@ function startVoiceRecognition() {
     rec.lang = 'ko-KR';
     rec.interimResults = true;
     rec.maxAlternatives = 3;
-    rec.continuous = false;
+    rec.continuous = !!S.voice.continuous;
     voiceRec = rec;
 
     S.voice.listening = true;
     S.voice.msg = '';
     S.voice.msgType = 'listen';
-    S.voice.transcript = '말씀해 주세요… (예: 버디, 파, 1타)';
+    S.voice.transcript = '말씀해 주세요… (예: 파 보기 보기 더블)';
     renderDock();
 
     rec.onstart = function() {
@@ -2522,17 +2638,22 @@ function startVoiceRecognition() {
     };
     rec.onresult = function(ev) {
       var interim = '';
-      var finalStr = '';
+      var finals = [];
       for (var i = ev.resultIndex; i < ev.results.length; i++) {
-        var tr = ev.results[i][0] ? ev.results[i][0].transcript : '';
-        if (ev.results[i].isFinal) finalStr += tr;
-        else interim += tr;
+        if (ev.results[i].isFinal) {
+          var best = pickBestVoiceText(ev.results[i]);
+          if (best) finals.push(best);
+        } else {
+          interim += (ev.results[i][0] ? ev.results[i][0].transcript : '');
+        }
       }
       var elT = document.getElementById('voiceTranscript');
       if (interim && elT) elT.textContent = interim;
-      if (finalStr.trim()) {
-        S.voice.listening = false;
-        applyVoiceResult(finalStr.trim());
+      if (finals.length > 0) {
+        if (!rec.continuous) S.voice.listening = false;
+        for (var f = 0; f < finals.length; f++) {
+          applyVoiceResult(finals[f]);
+        }
       }
     };
     rec.onerror = function(ev) {
@@ -2672,7 +2793,11 @@ document.addEventListener('click', function(e) {
   }
   else if (act === 'voice-start') { S.numpadOpen = false; startVoiceRecognition(); }
   else if (act === 'voice-stop') { stopVoiceRecognition(false); }
-  else if (act === 'voice-toggle-cont') { S.voice.continuous = !S.voice.continuous; renderDock(); }
+  else if (act === 'voice-toggle-cont') {
+    S.voice.continuous = !S.voice.continuous;
+    if (S.voice.listening) startVoiceRecognition();
+    else renderDock();
+  }
   else if (act === 'voice-toggle-tts') { S.voice.tts = !S.voice.tts; saveState(); renderDock(); }
   else if (act === 'voice-close') { S.voice.open = false; stopVoiceRecognition(false); }
   else if (act === 'close-modals') { closeModals(); }
