@@ -1503,30 +1503,34 @@ function renderSummaryView() {
 /* ===== 10b. Personal Hole-by-Hole Analytics Tab (📈분석) ===== */
 function collectPlayerRoundSnapshots() {
   var snaps = [];
-  (S.history || []).forEach(function(hItem, idx){
+  var histList = Array.isArray(S.history) ? S.history : [];
+  histList.forEach(function(hItem, idx){
     if (!hItem || !hItem.scores || typeof hItem.scores !== 'object') return;
-    var pCnt = hItem.pCount || 4;
-    var names = hItem.players || [];
+    var pCnt = Math.min(4, Math.max(1, parseInt(hItem.pCount, 10) || 4));
+    var names = Array.isArray(hItem.players) ? hItem.players : [];
     for (var p = 0; p < pCnt; p++) {
       var nm = String(names[p] || '').trim();
       if (!nm || /^플레이어\s*\d+$/.test(nm)) continue;
       var holes = [];
       CKEYS.forEach(function(ck){
         var cs = hItem.scores[ck];
-        if (!cs) return;
+        if (!Array.isArray(cs) || !COURSES[ck]) return;
         for (var h = 0; h < 9; h++) {
-          var v = cs[h] && cs[h][p];
-          if (v != null && v > 0) {
-            holes.push({ c:ck, h:h, par:COURSES[ck].holes[h][1], v:v });
+          var row = cs[h];
+          var v = Array.isArray(row) ? row[p] : null;
+          var numV = (typeof v === 'number') ? v : parseInt(v, 10);
+          if (!isNaN(numV) && numV > 0 && COURSES[ck].holes[h]) {
+            holes.push({ c:ck, h:h, par:COURSES[ck].holes[h][1], v:numV });
           }
         }
       });
       if (holes.length > 0) {
+        var stamp = (typeof formatSavedStamp === 'function') ? formatSavedStamp(hItem) : (hItem.date || '기록');
         snaps.push({
           source:'history',
           id:hItem.id || idx,
           date:hItem.date || '',
-          label:formatSavedStamp(hItem) + ' (저장)',
+          label:stamp + ' (저장)',
           name:nm,
           holes:holes
         });
@@ -1534,17 +1538,21 @@ function collectPlayerRoundSnapshots() {
     }
   });
   var curHas = false;
-  for (var p2 = 0; p2 < S.pCount; p2++) {
-    var nm2 = String(S.players[p2] || '').trim();
+  var curCnt = Math.min(4, Math.max(1, parseInt(S.pCount, 10) || 4));
+  var curPlayers = Array.isArray(S.players) ? S.players : [];
+  for (var p2 = 0; p2 < curCnt; p2++) {
+    var nm2 = String(curPlayers[p2] || '').trim();
     if (!nm2 || /^플레이어\s*\d+$/.test(nm2)) continue;
     var holes2 = [];
     CKEYS.forEach(function(ck){
-      var cs2 = S.scores[ck];
-      if (!cs2) return;
+      var cs2 = S.scores && S.scores[ck];
+      if (!Array.isArray(cs2) || !COURSES[ck]) return;
       for (var h2 = 0; h2 < 9; h2++) {
-        var v2 = cs2[h2] && cs2[h2][p2];
-        if (v2 != null && v2 > 0) {
-          holes2.push({ c:ck, h:h2, par:COURSES[ck].holes[h2][1], v:v2 });
+        var row2 = cs2[h2];
+        var v2 = Array.isArray(row2) ? row2[p2] : null;
+        var numV2 = (typeof v2 === 'number') ? v2 : parseInt(v2, 10);
+        if (!isNaN(numV2) && numV2 > 0 && COURSES[ck].holes[h2]) {
+          holes2.push({ c:ck, h:h2, par:COURSES[ck].holes[h2][1], v:numV2 });
           curHas = true;
         }
       }
@@ -1569,7 +1577,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.10</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.11</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1578,7 +1586,7 @@ function _renderAnalyticsViewInner() {
   var snaps = data.snaps;
   var nameSet = {};
   snaps.forEach(function(s){ nameSet[s.name] = (nameSet[s.name] || 0) + 1; });
-  var names = Object.keys(nameSet).sort(sortKo);
+  var names = sortKo(Object.keys(nameSet));
 
   if (!names.length) {
     var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span></div>';
@@ -1651,7 +1659,7 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.10 · 누적 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.11 · 누적 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
