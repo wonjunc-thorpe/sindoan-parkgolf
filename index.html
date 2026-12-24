@@ -34,7 +34,8 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--txt); }
-body { padding-bottom: 230px; }
+body { padding-bottom: 245px; }
+body.dock-tall { padding-bottom: 430px; }
 body.no-pad { padding-bottom: 32px; }
 /* ===== 3-Step Font Size System: 보통(0) / 큰글씨(1: .font-lg) / 특대글씨(2: .font-xl) ===== */
 .hbtn.on-xl { background: #fb923c; color: #fff; border-color: #fed7aa; }
@@ -44,7 +45,8 @@ body.no-pad { padding-bottom: 32px; }
 .mitem.long-nm { letter-spacing: -0.3px; }
 
 /* Level 1: 큰글씨 (.font-lg) */
-body.font-lg { font-size: 17px; padding-bottom: 275px; }
+body.font-lg { font-size: 17px; padding-bottom: 335px; }
+body.font-lg.dock-tall { padding-bottom: 510px; }
 body.font-lg.no-pad { padding-bottom: 36px; }
 body.font-lg .tab { font-size: 14px; padding: 11px 1px; }
 body.font-lg .cnt-btn { font-size: 13.5px; padding: 6px 9px; }
@@ -66,7 +68,16 @@ body.font-lg .mchip { font-size: 12.5px; padding: 5px 8px; }
 body.font-lg .ot-btn { font-size: 13.5px; padding: 10px 1px; }
 body.font-lg .ot-row.ot-n7 .ot-btn { font-size: 12.5px; }
 body.font-lg .ot-btn small { font-size: 12px; }
-body.font-lg .cbtn { font-size: 13px; padding: 9px 2px; }
+body.font-lg .ctrl-row { grid-template-columns: repeat(3, 1fr); gap: 5px; }
+body.font-lg .cbtn { font-size: 13.5px; padding: 9px 3px; }
+body.font-lg .low-lbl { font-size: 12.5px; }
+body.font-lg .low-btn { font-size: 13.5px; padding: 6px 11px; }
+body.font-lg .direct-in { font-size: 16.5px; }
+body.font-lg .direct-go { font-size: 14.5px; }
+body.font-lg .voice-state { font-size: 13.5px; }
+body.font-lg .voice-trans { font-size: 15px; }
+body.font-lg .voice-acts { grid-template-columns: 1fr 1fr; }
+body.font-lg .vbtn { font-size: 13px; padding: 8px 6px; }
 body.font-lg .nbtn { font-size: 19px; padding: 10px 0; }
 body.font-lg .next-banner { font-size: 13.5px; }
 body.font-lg .next-banner button { font-size: 13px; }
@@ -109,7 +120,8 @@ body.font-lg .mitem-del { width: 24px; height: 24px; font-size: 14px; top: -7px;
 body.font-lg .guest-btns .abtn { font-size: 14.5px; padding: 12px 6px; }
 
 /* Level 2: 특대글씨 (.font-xl) */
-body.font-xl { font-size: 20px; padding-bottom: 360px; }
+body.font-xl { font-size: 20px; padding-bottom: 430px; }
+body.font-xl.dock-tall { padding-bottom: 610px; }
 body.font-xl.no-pad { padding-bottom: 42px; }
 body.font-xl .tab { font-size: 14.5px; padding: 12px 1px; }
 body.font-xl .pbar { padding: 9px; gap: 7px; }
@@ -136,7 +148,17 @@ body.font-xl .ot-row.ot-n6 { grid-template-columns: repeat(3, 1fr) !important; g
 body.font-xl .ot-row.ot-n7 { grid-template-columns: repeat(4, 1fr) !important; gap: 6px; }
 body.font-xl .ot-btn { font-size: 16.5px; padding: 11px 2px; }
 body.font-xl .ot-btn small { font-size: 13.5px; }
-body.font-xl .cbtn { font-size: 13px; padding: 10px 1px; white-space: nowrap; }
+body.font-xl .ctrl-row { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+body.font-xl .cbtn { font-size: 14.5px; padding: 10px 2px; white-space: nowrap; }
+body.font-xl .low-lbl { font-size: 14px; }
+body.font-xl .low-btn { font-size: 15px; padding: 7px 12px; }
+body.font-xl .direct-in { font-size: 18px; padding: 9px 10px; }
+body.font-xl .direct-go { font-size: 16px; padding: 9px 15px; }
+body.font-xl .voice-state { font-size: 15px; }
+body.font-xl .voice-trans { font-size: 17px; }
+body.font-xl .voice-tips { font-size: 12.5px; }
+body.font-xl .voice-acts { grid-template-columns: 1fr 1fr; gap: 6px; }
+body.font-xl .vbtn { font-size: 14.5px; padding: 10px 6px; }
 body.font-xl .nbtn { font-size: 22px; padding: 12px 0; }
 body.font-xl .next-banner { font-size: 15px; flex-wrap: wrap; }
 body.font-xl .next-banner button { font-size: 14.5px; padding: 8px 12px; }
@@ -190,7 +212,7 @@ body.font-xl .mitem-del { width: 28px; height: 28px; font-size: 16px; top: -8px;
 body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 @media (max-width: 400px) {
   body.font-xl .tab { font-size: 13px; }
-  body.font-xl .cbtn { font-size: 12px; }
+  body.font-xl .cbtn { font-size: 13.5px; }
   body.font-xl .sc-table th.p-hdr { font-size: 12.5px; }
   body.font-xl .sc-score { font-size: 23px; min-width: 31px; }
 }
@@ -292,18 +314,54 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .ot-par { background: #dcfce7; color: #14532d; border-color: #16a34a; }
 .ot-bog { background: #f1f5f9; color: #334155; border-color: #94a3b8; }
 .ot-ov2 { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+.ot-direct { background: #eef2ff; color: #3730a3; border-color: #818cf8; }
+.ot-direct.on { background: #4338ca; color: #fff; border-color: #312e81; }
 
-.ctrl-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-.cbtn { border: 1.5px solid var(--bd); background: #f8fafc; color: var(--txt); border-radius: 9px; padding: 8px 4px; font-size: 12px; font-weight: 900; cursor: pointer; }
+.ctrl-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.cbtn { border: 1.5px solid var(--bd); background: #f8fafc; color: var(--txt); border-radius: 9px; padding: 8px 1px; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
 .cbtn:active { background: #e2e8f0; }
 .cbtn.on { background: #1e293b; color: #fff; border-color: #0f172a; }
 .cbtn.del { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+.cbtn.voice { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+.cbtn.voice.on { background: #dc2626; color: #fff; border-color: #991b1b; }
+.cbtn.voice.panel-open { background: #1d4ed8; color: #fff; border-color: #1e40af; }
 
 .numpad { background: #f8fafc; border: 1.5px solid var(--bd); border-radius: 12px; padding: 8px; margin-bottom: 7px; }
+.low-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 7px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 9px; padding: 5px 8px; }
+.low-lbl { font-size: 11.5px; font-weight: 900; color: #92400e; white-space: nowrap; }
+.low-btn { border: 1.5px solid #f59e0b; background: #fef3c7; color: #78350f; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 900; cursor: pointer; }
+.low-btn.alb { border-color: #a855f7; background: #f3e8ff; color: #581c87; }
+.direct-row { display: flex; gap: 5px; margin-bottom: 7px; }
+.direct-in { flex: 1; min-width: 0; border: 1.5px solid #818cf8; background: #fff; border-radius: 8px; padding: 7px 10px; font-size: 15px; font-weight: 900; color: var(--txt); }
+.direct-go { border: none; background: #4338ca; color: #fff; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; }
 .num-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 5px; }
 .nbtn { border: 1.5px solid var(--bd); background: #fff; border-radius: 8px; padding: 9px 0; font-size: 16px; font-weight: 900; color: var(--txt); cursor: pointer; }
 .nbtn:active { background: #dcfce7; border-color: var(--g-main); }
-.num-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.num-foot { display: grid; grid-template-columns: 1fr 1fr auto; gap: 5px; }
+
+/* Voice Input Panel */
+.voice-panel { background: #eff6ff; border: 1.5px solid #60a5fa; border-radius: 12px; padding: 8px 9px; margin-bottom: 7px; }
+.voice-panel.listening { background: #fef2f2; border-color: #ef4444; }
+.voice-panel.err { background: #fffbeb; border-color: #f59e0b; }
+.voice-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+.voice-state { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #1e3a8a; }
+.voice-panel.listening .voice-state { color: #b91c1c; }
+.voice-panel.err .voice-state { color: #92400e; }
+.vdot { width: 10px; height: 10px; border-radius: 50%; background: #3b82f6; flex-shrink: 0; }
+.voice-panel.listening .vdot { background: #dc2626; animation: vpulse 1s infinite; }
+.voice-panel.err .vdot { background: #f59e0b; }
+@keyframes vpulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: .55; } }
+.voice-trans { background: #fff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 6px 9px; font-size: 13.5px; font-weight: 800; color: var(--txt); min-height: 32px; line-height: 1.35; margin-bottom: 5px; word-break: keep-all; }
+.voice-panel.listening .voice-trans { border-color: #fca5a5; }
+.voice-msg { font-size: 12px; font-weight: 800; color: #14532d; margin-bottom: 5px; }
+.voice-msg.err { color: #b45309; }
+.voice-tips { font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 6px; line-height: 1.4; }
+.voice-acts { display: grid; grid-template-columns: 1.25fr 1fr 1fr auto; gap: 5px; }
+.vbtn { border: 1.5px solid #93c5fd; background: #fff; color: #1e40af; border-radius: 8px; padding: 7px 4px; font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap; text-align: center; }
+.vbtn.primary { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+.vbtn.primary.stop { background: #dc2626; border-color: #991b1b; }
+.vbtn.on { background: #166534; color: #fff; border-color: #14532d; }
+.vbtn.close { background: #f1f5f9; color: #334155; border-color: var(--bd); padding: 7px 9px; }
 
 .next-banner { background: #fef9c3; border: 1.5px solid #eab308; border-radius: 10px; padding: 7px 10px; margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: #713f12; }
 .next-banner button { border: none; background: var(--g-main); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap; }
@@ -810,6 +868,16 @@ var S = {
   focus: { c:'A', h:0, p:0 },
   dockOpen: true,
   numpadOpen: false,
+  voice: {
+    open: false,
+    listening: false,
+    continuous: false,
+    tts: !!(savedState && savedState.voiceTts),
+    transcript: '',
+    msg: '',
+    msgType: '',
+    lastErr: ''
+  },
   undoStack: [],
   resetBackup: null,
   resetStep: false,
@@ -837,7 +905,7 @@ if (!Array.isArray(S.members) || S.members.length === 0) {
 function saveState() {
   safeStore.set(KEY_STATE, {
     tab: S.tab, pCount: S.pCount, players: S.players, date: S.date,
-    scores: S.scores, fontLevel: S.fontLevel, bigFont: S.fontLevel > 0, autoNext: S.autoNext
+    scores: S.scores, fontLevel: S.fontLevel, bigFont: S.fontLevel > 0, autoNext: S.autoNext, voiceTts: !!(S.voice && S.voice.tts)
   });
 }
 function saveMembers() { safeStore.set(KEY_MEMBERS, S.members); }
@@ -988,6 +1056,8 @@ function renderAll() {
   }
   var isCourse = CKEYS.indexOf(S.tab) >= 0;
   document.body.classList.toggle('no-pad', !isCourse || !S.dockOpen);
+  document.body.classList.toggle('dock-tall', isCourse && S.dockOpen && (S.numpadOpen || S.voice.open));
+  if (!isCourse && S.voice.listening) stopVoiceRecognition(true);
 
   renderTabs();
   renderInstallUi();
@@ -1083,6 +1153,7 @@ function renderCourseView(c) {
 /* ===== 9. Bottom One-Touch Dock ===== */
 function renderDock() {
   var wrap = document.getElementById('dockWrap');
+  document.body.classList.toggle('dock-tall', CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && (S.numpadOpen || S.voice.open));
   if (!S.dockOpen) {
     wrap.innerHTML = '<div class="dock-collapsed"><button class="dock-open-btn" data-act="toggle-dock">▲ 원터치 입력 열기</button></div>';
     return;
@@ -1104,22 +1175,21 @@ function renderDock() {
     ];
   } else if (par === 4) {
     btns = [
-      {lbl:'홀인원', v:1, cls:'ot-hio'},
       {lbl:'이글', v:2, cls:'ot-eag'},
       {lbl:'버디', v:3, cls:'ot-brd'},
       {lbl:'파', v:4, cls:'ot-par'},
       {lbl:'보기', v:5, cls:'ot-bog'},
-      {lbl:'더블', v:6, cls:'ot-ov2'}
+      {lbl:'더블', v:6, cls:'ot-ov2'},
+      {lbl:'직접입력', sub:'1타 등', act:'open-direct', cls:'ot-direct' + (S.numpadOpen?' on':'')}
     ];
   } else {
     btns = [
-      {lbl:'홀인원', v:1, cls:'ot-hio'},
-      {lbl:'알바', v:2, cls:'ot-alb'},
       {lbl:'이글', v:3, cls:'ot-eag'},
       {lbl:'버디', v:4, cls:'ot-brd'},
       {lbl:'파', v:5, cls:'ot-par'},
       {lbl:'보기', v:6, cls:'ot-bog'},
-      {lbl:'더블', v:7, cls:'ot-ov2'}
+      {lbl:'더블', v:7, cls:'ot-ov2'},
+      {lbl:'직접입력', sub:'1~2타', act:'open-direct', cls:'ot-direct' + (S.numpadOpen?' on':'')}
     ];
   }
 
@@ -1133,13 +1203,45 @@ function renderDock() {
     html += '<div class="next-banner"><span>✅ ' + COURSES[c].name + ' 9홀 입력 완료!</span><button data-act="tab" data-id="' + nextTab + '">' + nextLbl + '</button></div>';
   }
 
-  // Optional numpad
+  // Voice Input Panel
+  if (S.voice.open) {
+    var vpCls = 'voice-panel' + (S.voice.listening ? ' listening' : (S.voice.msgType === 'err' ? ' err' : ''));
+    var vStateTxt = S.voice.listening
+      ? '듣고 있어요… 말씀해 주세요 (' + esc(pName) + ')'
+      : (S.voice.msgType === 'err' ? '음성 입력 안내' : '음성 입력 대기 중');
+    html += '<div class="' + vpCls + '">';
+    html += '<div class="voice-top"><div class="voice-state"><span class="vdot"></span><span id="voiceStateTxt">' + vStateTxt + '</span></div></div>';
+    html += '<div class="voice-trans" id="voiceTranscript">' + esc(S.voice.transcript || '여기에 인식된 말이 표시됩니다.') + '</div>';
+    if (S.voice.msg) {
+      html += '<div class="voice-msg' + (S.voice.msgType === 'err' ? ' err' : '') + '">' + esc(S.voice.msg) + '</div>';
+    }
+    html += '<div class="voice-tips">예: <b>"버디"</b>, <b>"파"</b>, <b>"이글"</b>, <b>"1타"</b>, <b>"정재민 파 이은희 버디"</b>, <b>"다음"</b>, <b>"되돌리기"</b></div>';
+    html += '<div class="voice-acts">';
+    if (S.voice.listening) {
+      html += '<button class="vbtn primary stop" data-act="voice-stop">⏹ 중지</button>';
+    } else {
+      html += '<button class="vbtn primary" data-act="voice-start">🎤 말하기</button>';
+    }
+    html += '<button class="vbtn' + (S.voice.continuous?' on':'') + '" data-act="voice-toggle-cont">연속 ' + (S.voice.continuous?'ON':'OFF') + '</button>';
+    html += '<button class="vbtn' + (S.voice.tts?' on':'') + '" data-act="voice-toggle-tts">🔊 ' + (S.voice.tts?'켜짐':'꺼짐') + '</button>';
+    html += '<button class="vbtn close" data-act="voice-close">닫기</button>';
+    html += '</div></div>';
+  }
+
+  // Optional Direct Input & Numpad
   if (S.numpadOpen) {
-    html += '<div class="numpad"><div class="num-grid">';
+    html += '<div class="numpad">';
+    if (par === 4) {
+      html += '<div class="low-row"><span class="low-lbl">이글보다 낮은 타수:</span><button class="low-btn" data-act="input-score" data-v="1">홀인원 1타</button></div>';
+    } else if (par === 5) {
+      html += '<div class="low-row"><span class="low-lbl">이글보다 낮은 타수:</span><button class="low-btn" data-act="input-score" data-v="1">홀인원 1타</button><button class="low-btn alb" data-act="input-score" data-v="2">알바 2타</button></div>';
+    }
+    html += '<div class="direct-row"><input type="number" inputmode="numeric" min="1" max="30" class="direct-in" id="directScoreIn" placeholder="타수 직접 입력 (1~30)"><button class="direct-go" data-act="submit-direct">입력</button></div>';
+    html += '<div class="num-grid">';
     for (var k = 1; k <= 12; k++) {
       html += '<button class="nbtn" data-act="input-score" data-v="' + k + '">' + k + '</button>';
     }
-    html += '</div><div class="num-foot"><button class="cbtn" data-act="plus-one">+1타 추가</button><button class="cbtn del" data-act="clear-cell">현재 칸 지우기</button></div></div>';
+    html += '</div><div class="num-foot"><button class="cbtn" data-act="plus-one">+1타 추가</button><button class="cbtn del" data-act="clear-cell">현재 칸 지우기</button><button class="cbtn" data-act="toggle-numpad" style="padding:8px 10px;">닫기</button></div></div>';
   }
 
   html += '<div class="dock-top"><div class="dock-ctx">';
@@ -1153,16 +1255,25 @@ function renderDock() {
 
   html += '<div class="ot-row ot-n' + btns.length + '" style="grid-template-columns:repeat(' + btns.length + ',1fr);">';
   btns.forEach(function(b){
-    html += '<button class="ot-btn ' + b.cls + '" data-act="input-score" data-v="' + b.v + '">' + b.lbl + '<small>' + b.v + '타</small></button>';
+    if (b.act) {
+      html += '<button class="ot-btn ' + b.cls + '" data-act="' + b.act + '">' + b.lbl + '<small>' + b.sub + '</small></button>';
+    } else {
+      html += '<button class="ot-btn ' + b.cls + '" data-act="input-score" data-v="' + b.v + '">' + b.lbl + '<small>' + b.v + '타</small></button>';
+    }
   });
   html += '</div>';
 
+  var undoLbl = (S.fontLevel === 0) ? '↩ 되돌림' : '↩ 되돌리기';
+  var numLbl = (S.fontLevel === 0) ? '🔢 숫자' : '🔢 숫자·직접';
+  var voiceLbl = S.voice.listening ? '🔴 듣는중' : ((S.fontLevel === 0) ? '🎤 음성' : '🎤 음성입력');
+  var voiceCls = 'cbtn voice' + (S.voice.listening ? ' on' : (S.voice.open ? ' panel-open' : ''));
   html += '<div class="ctrl-row">';
   html += '<button class="cbtn" data-act="move-cell" data-dir="-1">◀ 이전</button>';
   html += '<button class="cbtn" data-act="move-cell" data-dir="1">▶ 다음</button>';
-  html += '<button class="cbtn" data-act="undo-score">↩ 되돌리기</button>';
+  html += '<button class="cbtn" data-act="undo-score">' + undoLbl + '</button>';
   html += '<button class="cbtn del" data-act="clear-cell">지우기</button>';
-  html += '<button class="cbtn' + (S.numpadOpen?' on':'') + '" data-act="toggle-numpad">🔢 숫자</button>';
+  html += '<button class="cbtn' + (S.numpadOpen?' on':'') + '" data-act="toggle-numpad">' + numLbl + '</button>';
+  html += '<button class="' + voiceCls + '" data-act="toggle-voice">' + voiceLbl + '</button>';
   html += '</div></div></div>';
   wrap.innerHTML = html;
 }
@@ -2069,6 +2180,412 @@ function setScore(val) {
   renderAll();
 }
 
+/* ===== 15b. Korean Voice Input Engine (Web Speech API) ===== */
+var voiceRec = null;
+var voiceRestartTimer = null;
+var voiceManualStop = false;
+
+function getVoiceSupport() {
+  var env = getEnv();
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  if (env.isKakao) return { ok:false, reason:'카카오톡 화면에서는 마이크 사용이 제한됩니다. 크롬(갤럭시) 또는 Safari(아이폰)로 열어 주세요.' };
+  if (!env.isHttps) return { ok:false, reason:'음성 입력은 보안 주소(https:// 깃허브 페이지)에서 열어야 작동합니다.' };
+  if (!Rec) return { ok:false, reason:'현재 브라우저는 음성 인식을 지원하지 않습니다. 크롬(Chrome) 또는 Safari 최신 버전을 이용해 주세요.' };
+  return { ok:true, Rec:Rec };
+}
+
+function playBeep(freq, dur) {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ctx = new AC();
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(function(){
+      try { osc.stop(); ctx.close(); } catch (e) {}
+    }, dur || 90);
+  } catch (e) {}
+}
+
+function speakFeedback(text) {
+  if (!S.voice.tts || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    u.rate = 1.05;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function parseKoreanInt(str) {
+  var t = String(str || '').replace(/\s+/g, '');
+  if (!t) return null;
+  var dm = t.match(/(\d{1,2})\s*(?:타|다|개|점)?/);
+  if (dm) {
+    var dv = parseInt(dm[1], 10);
+    if (dv >= 1 && dv <= 30) return dv;
+  }
+  var map = [
+    ['열둘',12],['열두',12],['십이',12],
+    ['열하나',11],['열한',11],['십일',11],
+    ['열',10],['십',10],
+    ['아홉',9],['구타',9],['구다',9],
+    ['여덟',8],['여덜',8],['팔타',8],['팔다',8],
+    ['일곱',7],['칠타',7],['칠다',7],
+    ['여섯',6],['육타',6],['육다',6],
+    ['다섯',5],['오타',5],['오다',5],
+    ['넷',4],['네타',4],['네다',4],['사타',4],['사다',4],
+    ['셋',3],['세타',3],['세다',3],['삼타',3],['삼다',3],
+    ['둘',2],['두타',2],['두다',2],['이타',2],['이다',2],
+    ['하나',1],['한타',1],['한다',1],['일타',1],['일다',1]
+  ];
+  for (var i = 0; i < map.length; i++) {
+    if (t.indexOf(map[i][0]) >= 0) return map[i][1];
+  }
+  var exactOne = { '일':1, '이':2, '삼':3, '사':4, '오':5, '육':6, '칠':7, '팔':8, '구':9 };
+  if (exactOne[t]) return exactOne[t];
+  return null;
+}
+
+function parseSingleScoreVoice(seg, par) {
+  var raw = String(seg || '').replace(/[,.!?~·:;()\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!raw) return null;
+  var compact = raw.replace(/\s+/g, '');
+
+  // Golf terms checked first (most specific to least specific)
+  if (/홀인원|에이스|일원/.test(compact)) return { v:1, lbl:'홀인원' };
+  if (/알바트로스|알바|더블이글/.test(compact)) return { v:Math.max(1, par - 3), lbl:'알바' };
+  if (/이글/.test(compact)) return { v:Math.max(1, par - 2), lbl:'이글' };
+  if (/투언더|2언더|이언더/.test(compact)) return { v:Math.max(1, par - 2), lbl:'투언더' };
+  if (/원언더|1언더|일언더/.test(compact)) return { v:Math.max(1, par - 1), lbl:'원언더' };
+  if (/버디|바디/.test(compact)) return { v:Math.max(1, par - 1), lbl:'버디' };
+  if (/이븐파|이븐/.test(compact)) return { v:par, lbl:'이븐' };
+  if (/쿼드러플|쿼드/.test(compact)) return { v:par + 4, lbl:'쿼드' };
+  if (/트리플|쓰리보기|쓰리오버|3오버|삼오버/.test(compact)) return { v:par + 3, lbl:'트리플' };
+  if (/더블보기|더블|투오버|2오버|이오버|다블/.test(compact)) return { v:par + 2, lbl:'더블' };
+  if (/보기|원오버|1오버|일오버/.test(compact)) return { v:par + 1, lbl:'보기' };
+  if (/(?:^|\s)(?:파|파아|파요|파입니다|파야|빠)(?:\s|$)/.test(raw) || /^파(?:입니다|요|야|했)/.test(compact)) {
+    return { v:par, lbl:'파' };
+  }
+  var num = parseKoreanInt(raw);
+  if (num != null) return { v:num, lbl:num + '타' };
+  return null;
+}
+
+function buildPlayerMatchers() {
+  var list = [];
+  var golfStop = { '이글':1,'버디':1,'보기':1,'더블':1,'트리':1,'홀인':1,'알바':1,'이전':1,'다음':1,'취소':1,'삭제':1 };
+  for (var p = 0; p < S.pCount; p++) {
+    var nm = String(S.players[p] || '').trim();
+    if (!nm) continue;
+    list.push({ p:p, key:nm, clean:nm.replace(/\s+/g,'') });
+    var noParen = nm.replace(/\([^)]*\)/g, '').trim();
+    if (noParen && noParen !== nm) list.push({ p:p, key:noParen, clean:noParen.replace(/\s+/g,'') });
+    var cleanFull = noParen.replace(/\s+/g, '');
+    if (cleanFull.length === 3 && !/^플레이어/.test(cleanFull)) {
+      var suf = cleanFull.slice(1);
+      var dup = false;
+      for (var q = 0; q < S.pCount; q++) {
+        if (q === p) continue;
+        var qClean = String(S.players[q] || '').replace(/\([^)]*\)/g,'').replace(/\s+/g,'');
+        if (qClean.indexOf(suf) >= 0) { dup = true; break; }
+      }
+      if (!dup && !golfStop[suf]) list.push({ p:p, key:suf, clean:suf });
+    }
+    list.push({ p:p, key:(p+1)+'번', clean:(p+1)+'번' });
+    if (p === 0) { list.push({ p:0, key:'일번', clean:'일번' }); list.push({ p:0, key:'첫째', clean:'첫째' }); }
+    if (p === 1) { list.push({ p:1, key:'둘째', clean:'둘째' }); list.push({ p:1, key:'이번선수', clean:'이번선수' }); }
+    if (p === 2) { list.push({ p:2, key:'삼번', clean:'삼번' }); list.push({ p:2, key:'셋째', clean:'셋째' }); }
+    if (p === 3) { list.push({ p:3, key:'사번', clean:'사번' }); list.push({ p:3, key:'넷째', clean:'넷째' }); }
+  }
+  list.sort(function(a, b){ return b.clean.length - a.clean.length; });
+  return list;
+}
+
+function parseVoiceCommand(rawText) {
+  var text = String(rawText || '').replace(/[,.!?~·:;]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) return { type:'none' };
+  var compact = text.replace(/\s+/g, '');
+
+  // Action commands
+  if (/^(이전|이전칸|뒤로|앞칸)$/.test(compact)) return { type:'move', dir:-1 };
+  if (/^(다음|다음칸|넘어가|넘겨)$/.test(compact)) return { type:'move', dir:1 };
+  if (/^(되돌리기|되돌려|되돌림|방금취소|취소|언두)$/.test(compact)) return { type:'undo' };
+  if (/^(지우기|지워|지워줘|삭제|비워)$/.test(compact)) return { type:'clear' };
+
+  // Course jump (e.g. "A코스", "에이코스")
+  var cm = compact.match(/^(?:(A|에이)|(B|비)|(C|씨|시)|(D|디))코스(?:(\d|[일이삼사오육칠팔구])(?:번)?홀)?$/i);
+  if (cm) {
+    var tgtC = cm[1] ? 'A' : (cm[2] ? 'B' : (cm[3] ? 'C' : 'D'));
+    var hMap = { '일':1,'이':2,'삼':3,'사':4,'오':5,'육':6,'칠':7,'팔':8,'구':9 };
+    var tgtH = cm[5] ? (parseInt(cm[5],10) || hMap[cm[5]] || 1) - 1 : 0;
+    return { type:'goto', c:tgtC, h:Math.max(0, Math.min(8, tgtH)) };
+  }
+
+  // Hole jump (avoid matching 홀인원!)
+  if (!/홀인원/.test(compact)) {
+    var hm = text.match(/^(?:(\d)|([일이삼사오육칠팔구한두세네])|(다섯|여섯|일곱|여덟|아홉))\s*(?:번\s*)?홀$/);
+    if (hm) {
+      var hMap2 = { '일':1,'이':2,'삼':3,'사':4,'오':5,'육':6,'칠':7,'팔':8,'구':9,'한':1,'두':2,'세':3,'네':4 };
+      var hVal = hm[1] ? parseInt(hm[1],10) : (hm[2] ? hMap2[hm[2]] : parseKoreanInt(hm[3]));
+      if (hVal >= 1 && hVal <= 9) return { type:'goto', c:S.focus.c, h:hVal - 1 };
+    }
+  }
+
+  // Scan for player names / slot numbers (only if not matching 'N번 홀')
+  var matchers = buildPlayerMatchers();
+  var hits = [];
+  var used = new Array(text.length);
+  for (var m = 0; m < matchers.length; m++) {
+    var mk = matchers[m];
+    var from = 0;
+    while (from < text.length) {
+      var idx = text.indexOf(mk.key, from);
+      if (idx < 0) break;
+      var end = idx + mk.key.length;
+      // Avoid matching 'N번' when followed by '홀'
+      if (/\d번/.test(mk.key) && /^\s*홀/.test(text.slice(end))) { from = end; continue; }
+      // Avoid matching inside Korean word if 2-char suffix overlaps used region
+      var busy = false;
+      for (var k = idx; k < end; k++) if (used[k]) { busy = true; break; }
+      if (!busy) {
+        for (var k2 = idx; k2 < end; k2++) used[k2] = true;
+        hits.push({ p:mk.p, start:idx, end:end, key:mk.key });
+      }
+      from = end;
+    }
+  }
+
+  var par = COURSES[S.focus.c].holes[S.focus.h][1];
+  if (hits.length > 0) {
+    hits.sort(function(a, b){ return a.start - b.start; });
+    var entries = [];
+    for (var i = 0; i < hits.length; i++) {
+      var segStart = hits[i].end;
+      var segEnd = (i + 1 < hits.length) ? hits[i+1].start : text.length;
+      var seg = text.slice(segStart, segEnd).trim();
+      var sc = parseSingleScoreVoice(seg, par);
+      if (sc) entries.push({ p:hits[i].p, v:sc.v, lbl:sc.lbl });
+    }
+    if (entries.length > 0) return { type:'scores', entries:entries };
+    // If only a standalone slot/player name was spoken (e.g. "2번" or "정재민")
+    if (hits.length === 1 && text.replace(hits[0].key,'').trim() === '') {
+      return { type:'slot', p:hits[0].p };
+    }
+  }
+
+  // Fallback: single score for currently focused cell
+  var single = parseSingleScoreVoice(text, par);
+  if (single) return { type:'score', v:single.v, lbl:single.lbl };
+  return { type:'unknown', raw:text };
+}
+
+function applyVoiceResult(rawText) {
+  var c = S.focus.c, h = S.focus.h, p = S.focus.p;
+  var cmd = parseVoiceCommand(rawText);
+  S.voice.transcript = rawText;
+
+  if (cmd.type === 'score') {
+    var who = S.players[p];
+    S.voice.msg = '✅ ' + (h+1) + '홀 · ' + who + ': ' + cmd.lbl + ' (' + cmd.v + '타) 입력됨';
+    S.voice.msgType = 'ok';
+    setScore(cmd.v);
+    playBeep(1100, 80);
+    speakFeedback(who + ' ' + cmd.lbl);
+    return true;
+  }
+  if (cmd.type === 'scores') {
+    var grp = [];
+    var parts = [];
+    cmd.entries.forEach(function(en){
+      grp.push({ c:c, h:h, p:en.p, prev:S.scores[c][h][en.p] });
+      S.scores[c][h][en.p] = en.v;
+      parts.push(S.players[en.p] + ' ' + en.lbl + '(' + en.v + ')');
+    });
+    S.undoStack.push({ group:grp });
+    if (S.undoStack.length > 60) S.undoStack.shift();
+    if (S.autoNext) {
+      var allDone = S.scores[c][h].slice(0, S.pCount).every(function(v){ return v != null; });
+      if (allDone && h < 8) {
+        S.focus.h = h + 1; S.focus.p = 0;
+      } else {
+        var nextEmpty = -1;
+        for (var q = 0; q < S.pCount; q++) {
+          if (S.scores[c][h][q] == null) { nextEmpty = q; break; }
+        }
+        if (nextEmpty >= 0) S.focus.p = nextEmpty;
+      }
+    }
+    S.voice.msg = '✅ ' + (h+1) + '홀 · ' + parts.join(' / ');
+    S.voice.msgType = 'ok';
+    saveState(); renderAll();
+    playBeep(1100, 90);
+    speakFeedback(cmd.entries.length + '명 입력 완료');
+    return true;
+  }
+  if (cmd.type === 'move') {
+    moveFocus(cmd.dir);
+    S.voice.msg = '➡️ ' + (S.focus.h+1) + '홀 · ' + S.players[S.focus.p] + ' 칸으로 이동';
+    S.voice.msgType = 'ok';
+    renderAll();
+    return true;
+  }
+  if (cmd.type === 'goto') {
+    S.tab = cmd.c;
+    S.focus = { c:cmd.c, h:cmd.h, p:0 };
+    S.voice.msg = '⛳ ' + cmd.c + '코스 ' + (cmd.h+1) + '홀로 이동';
+    S.voice.msgType = 'ok';
+    saveState(); renderAll();
+    return true;
+  }
+  if (cmd.type === 'slot') {
+    S.focus.p = cmd.p;
+    S.voice.msg = '▶ ' + S.players[cmd.p] + ' 선택됨';
+    S.voice.msgType = 'ok';
+    renderAll();
+    return true;
+  }
+  if (cmd.type === 'undo') {
+    performUndo();
+    S.voice.msg = '↩ 직전 입력을 되돌렸습니다.';
+    S.voice.msgType = 'ok';
+    renderDock();
+    return true;
+  }
+  if (cmd.type === 'clear') {
+    S.voice.msg = '🧹 현재 칸(' + S.players[p] + ')을 지웠습니다.';
+    S.voice.msgType = 'ok';
+    setScore(null);
+    return true;
+  }
+
+  S.voice.msg = '❓ 인식 못함: "' + rawText + '" (예: 버디, 파, 3타, 정재민 파)';
+  S.voice.msgType = 'err';
+  renderDock();
+  return false;
+}
+
+function performUndo() {
+  if (!S.undoStack.length) { showToast('되돌릴 입력이 없습니다.'); return; }
+  var u = S.undoStack.pop();
+  if (u.group && Array.isArray(u.group)) {
+    for (var i = u.group.length - 1; i >= 0; i--) {
+      var g = u.group[i];
+      S.scores[g.c][g.h][g.p] = g.prev;
+    }
+    if (u.group[0]) { S.tab = u.group[0].c; S.focus = { c:u.group[0].c, h:u.group[0].h, p:u.group[0].p }; }
+    saveState(); renderAll();
+    showToast('음성 묶음 입력(' + u.group.length + '명)을 되돌렸습니다.');
+  } else {
+    S.scores[u.c][u.h][u.p] = u.prev;
+    S.tab = u.c; S.focus = { c:u.c, h:u.h, p:u.p };
+    saveState(); renderAll();
+    showToast('직전 입력을 되돌렸습니다.');
+  }
+}
+
+function startVoiceRecognition() {
+  var sup = getVoiceSupport();
+  S.voice.open = true;
+  if (!sup.ok) {
+    S.voice.listening = false;
+    S.voice.msg = sup.reason;
+    S.voice.msgType = 'err';
+    renderDock();
+    return;
+  }
+  stopVoiceRecognition(true);
+  voiceManualStop = false;
+  try {
+    var rec = new sup.Rec();
+    rec.lang = 'ko-KR';
+    rec.interimResults = true;
+    rec.maxAlternatives = 3;
+    rec.continuous = false;
+    voiceRec = rec;
+
+    S.voice.listening = true;
+    S.voice.msg = '';
+    S.voice.msgType = 'listen';
+    S.voice.transcript = '말씀해 주세요… (예: 버디, 파, 1타)';
+    renderDock();
+
+    rec.onstart = function() {
+      S.voice.listening = true;
+      playBeep(880, 60);
+    };
+    rec.onresult = function(ev) {
+      var interim = '';
+      var finalStr = '';
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var tr = ev.results[i][0] ? ev.results[i][0].transcript : '';
+        if (ev.results[i].isFinal) finalStr += tr;
+        else interim += tr;
+      }
+      var elT = document.getElementById('voiceTranscript');
+      if (interim && elT) elT.textContent = interim;
+      if (finalStr.trim()) {
+        S.voice.listening = false;
+        applyVoiceResult(finalStr.trim());
+      }
+    };
+    rec.onerror = function(ev) {
+      S.voice.listening = false;
+      var code = (ev && ev.error) || '';
+      if (code === 'aborted') return;
+      var errMap = {
+        'not-allowed': '마이크 권한이 차단되었습니다. 브라우저 설정에서 마이크 권한을 허용해 주세요.',
+        'service-not-allowed': '마이크 음성 인식 서비스가 허용되지 않았습니다. 크롬 또는 Safari에서 열어 주세요.',
+        'no-speech': '목소리가 들리지 않았습니다. [🎤 말하기]를 눌러 다시 말씀해 주세요.',
+        'audio-capture': '마이크를 찾을 수 없습니다. 기기 마이크 상태를 확인해 주세요.',
+        'network': '음성 인식은 인터넷 연결이 필요합니다. 통신 상태를 확인해 주세요.'
+      };
+      S.voice.msg = errMap[code] || ('음성 인식 오류(' + code + '). 다시 시도해 주세요.');
+      S.voice.msgType = 'err';
+      if (code === 'not-allowed' || code === 'service-not-allowed') voiceManualStop = true;
+      renderDock();
+    };
+    rec.onend = function() {
+      var wasListening = S.voice.listening;
+      S.voice.listening = false;
+      voiceRec = null;
+      if (!voiceManualStop && S.voice.open && S.voice.continuous && CKEYS.indexOf(S.tab) >= 0) {
+        if (voiceRestartTimer) clearTimeout(voiceRestartTimer);
+        voiceRestartTimer = setTimeout(function(){
+          if (!voiceManualStop && S.voice.open && S.voice.continuous && CKEYS.indexOf(S.tab) >= 0) {
+            startVoiceRecognition();
+          }
+        }, S.voice.tts ? 1200 : 450);
+      } else if (wasListening) {
+        renderDock();
+      }
+    };
+    rec.start();
+  } catch (err) {
+    S.voice.listening = false;
+    S.voice.msg = '음성 인식을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    S.voice.msgType = 'err';
+    renderDock();
+  }
+}
+
+function stopVoiceRecognition(silent) {
+  voiceManualStop = true;
+  if (voiceRestartTimer) { clearTimeout(voiceRestartTimer); voiceRestartTimer = null; }
+  if (voiceRec) {
+    try { voiceRec.abort(); } catch (e) { try { voiceRec.stop(); } catch (e2) {} }
+    voiceRec = null;
+  }
+  S.voice.listening = false;
+  if (!silent) renderDock();
+}
+
 /* ===== 16. Global Event Delegation ===== */
 document.addEventListener('click', function(e) {
   // Close modal when clicking backdrop
@@ -2113,17 +2630,51 @@ document.addEventListener('click', function(e) {
   }
   else if (act === 'clear-cell') { setScore(null); }
   else if (act === 'move-cell') { moveFocus(parseInt(el.getAttribute('data-dir'), 10)); renderAll(); }
-  else if (act === 'undo-score') {
-    if (!S.undoStack.length) { showToast('되돌릴 입력이 없습니다.'); return; }
-    var u = S.undoStack.pop();
-    S.scores[u.c][u.h][u.p] = u.prev;
-    S.tab = u.c; S.focus = { c:u.c, h:u.h, p:u.p };
-    saveState(); renderAll();
-    showToast('직전 입력을 되돌렸습니다.');
-  }
+  else if (act === 'undo-score') { performUndo(); }
   else if (act === 'toggle-auto') { S.autoNext = !S.autoNext; saveState(); renderDock(); }
-  else if (act === 'toggle-dock') { S.dockOpen = !S.dockOpen; renderAll(); }
-  else if (act === 'toggle-numpad') { S.numpadOpen = !S.numpadOpen; renderDock(); }
+  else if (act === 'toggle-dock') {
+    if (S.dockOpen && S.voice.listening) stopVoiceRecognition(true);
+    S.dockOpen = !S.dockOpen; renderAll();
+  }
+  else if (act === 'toggle-numpad') {
+    S.numpadOpen = !S.numpadOpen;
+    if (S.numpadOpen) S.voice.open = false;
+    if (S.voice.listening) stopVoiceRecognition(true);
+    renderDock();
+  }
+  else if (act === 'open-direct') {
+    S.numpadOpen = true;
+    S.voice.open = false;
+    if (S.voice.listening) stopVoiceRecognition(true);
+    renderDock();
+    var di = document.getElementById('directScoreIn');
+    if (di) di.focus();
+  }
+  else if (act === 'submit-direct') {
+    var dIn = document.getElementById('directScoreIn');
+    var dv = dIn ? parseInt(dIn.value, 10) : NaN;
+    if (isNaN(dv) || dv < 1 || dv > 30) {
+      showToast('1~30 사이의 타수를 입력해 주세요.');
+      if (dIn) dIn.focus();
+      return;
+    }
+    if (dIn) dIn.value = '';
+    setScore(dv);
+  }
+  else if (act === 'toggle-voice') {
+    if (S.voice.listening) {
+      stopVoiceRecognition(false);
+    } else {
+      S.numpadOpen = false;
+      S.voice.open = true;
+      startVoiceRecognition();
+    }
+  }
+  else if (act === 'voice-start') { S.numpadOpen = false; startVoiceRecognition(); }
+  else if (act === 'voice-stop') { stopVoiceRecognition(false); }
+  else if (act === 'voice-toggle-cont') { S.voice.continuous = !S.voice.continuous; renderDock(); }
+  else if (act === 'voice-toggle-tts') { S.voice.tts = !S.voice.tts; saveState(); renderDock(); }
+  else if (act === 'voice-close') { S.voice.open = false; stopVoiceRecognition(false); }
   else if (act === 'close-modals') { closeModals(); }
   else if (act === 'set-today') {
     var td = todayStr();
@@ -2469,6 +3020,17 @@ document.addEventListener('click', function(e) {
   }
 });
 
+// Enter key support for direct score input
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && e.target && e.target.id === 'directScoreIn') {
+    e.preventDefault();
+    var dv = parseInt(e.target.value, 10);
+    if (isNaN(dv) || dv < 1 || dv > 30) { showToast('1~30 사이의 타수를 입력해 주세요.'); return; }
+    e.target.value = '';
+    setScore(dv);
+  }
+});
+
 // Input & Change listeners
 document.addEventListener('input', function(e) {
   if (e.target.id === 'pmSearch') {
@@ -2566,6 +3128,8 @@ document.addEventListener('visibilitychange', function() {
   if (document.visibilityState === 'visible') {
     syncTodayIfNewDay();
     if (swReg && swReg.update) swReg.update().catch(function(){});
+  } else if (S.voice && S.voice.listening) {
+    stopVoiceRecognition(true);
   }
 });
 window.addEventListener('pageshow', syncTodayIfNewDay);
