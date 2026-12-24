@@ -360,6 +360,16 @@ body.font-xl .sc-table.p-few .sc-sn-p { font-size: 18px; }
 
 /* Voice Input Panel */
 .voice-panel { background: #eff6ff; border: 1.5px solid #60a5fa; border-radius: 12px; padding: 8px 9px; margin-bottom: 7px; }
+body.voice-mode .ot-row, body.voice-mode .numpad { display: none !important; }
+body.voice-mode .dock { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+body.voice-mode .dock-top { margin-bottom: 4px; }
+body.voice-mode .voice-panel { margin-bottom: 5px; padding: 7px 9px; }
+body.voice-mode .voice-trans { min-height: 26px; padding: 5px 8px; font-size: 13px; }
+body.voice-mode .voice-tips { display: none; }
+body.voice-mode { padding-bottom: 245px !important; }
+body.font-lg.voice-mode { padding-bottom: 285px !important; }
+body.font-xl.voice-mode { padding-bottom: 330px !important; }
+body.voice-mode.no-pad { padding-bottom: 32px !important; }
 .voice-panel.listening { background: #fef2f2; border-color: #ef4444; }
 .voice-panel.err { background: #fffbeb; border-color: #f59e0b; }
 .voice-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
@@ -1076,7 +1086,7 @@ function renderAll() {
   var isCourse = CKEYS.indexOf(S.tab) >= 0;
   document.body.classList.toggle('no-pad', !isCourse || !S.dockOpen);
   document.body.classList.toggle('dock-tall', isCourse && S.dockOpen && (S.numpadOpen || S.voice.open));
-  if (!isCourse && S.voice.listening) stopVoiceRecognition(true);
+  if (!isCourse) { document.body.classList.remove('voice-mode'); if (S.voice.listening) stopVoiceRecognition(true); }
 
   renderTabs();
   renderInstallUi();
@@ -1197,7 +1207,9 @@ function renderCourseView(c) {
 /* ===== 9. Bottom One-Touch Dock ===== */
 function renderDock() {
   var wrap = document.getElementById('dockWrap');
-  document.body.classList.toggle('dock-tall', CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && (S.numpadOpen || S.voice.open));
+  var isVoiceActive = (CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && S.voice.open);
+  document.body.classList.toggle('voice-mode', isVoiceActive);
+  document.body.classList.toggle('dock-tall', CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && (S.numpadOpen || S.voice.open) && !isVoiceActive);
   if (!S.dockOpen) {
     wrap.innerHTML = '<div class="dock-collapsed"><button class="dock-open-btn" data-act="toggle-dock">▲ 원터치 입력 열기</button></div>';
     return;
@@ -2209,6 +2221,25 @@ function closeModals() {
 }
 
 /* ===== 15. Movement & Score Entry ===== */
+function scrollFocusedCellIntoView() {
+  if (CKEYS.indexOf(S.tab) < 0) return;
+  setTimeout(function(){
+    var cell = document.querySelector('.sc-cell.active');
+    if (!cell) return;
+    var rect = cell.getBoundingClientRect();
+    var stickyH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-h')) || 120;
+    var dockEl = document.querySelector('.dock');
+    var dockH = dockEl ? dockEl.getBoundingClientRect().height : 230;
+    var safeTop = stickyH + 46;
+    var safeBottom = window.innerHeight - dockH - 12;
+    if (rect.top < safeTop) {
+      window.scrollBy({ top: rect.top - safeTop, behavior: 'smooth' });
+    } else if (rect.bottom > safeBottom) {
+      window.scrollBy({ top: rect.bottom - safeBottom, behavior: 'smooth' });
+    }
+  }, 60);
+}
+
 function moveFocus(dir) {
   var idx = S.focus.h * S.pCount + S.focus.p + dir;
   var max = 9 * S.pCount - 1;
@@ -2671,7 +2702,7 @@ function applyVoiceResult(rawText) {
       S.focus.p = endIdx % S.pCount;
       S.voice.msg = '✅ ' + (h+1) + '홀 연속입력(' + grpS.length + '칸) · ' + partsS.join(' / ');
       S.voice.msgType = 'ok';
-      saveState(); renderAll();
+      saveState(); renderAll(); scrollFocusedCellIntoView();
       playBeep(1100, 90);
       speakFeedback(grpS.length + '명 연속 입력 완료');
       return true;
@@ -2701,7 +2732,7 @@ function applyVoiceResult(rawText) {
     }
     S.voice.msg = '✅ ' + (h+1) + '홀 · ' + parts.join(' / ');
     S.voice.msgType = 'ok';
-    saveState(); renderAll();
+    saveState(); renderAll(); scrollFocusedCellIntoView();
     playBeep(1100, 90);
     speakFeedback(cmd.entries.length + '명 입력 완료');
     return true;
@@ -2792,6 +2823,7 @@ function startVoiceRecognition() {
     S.voice.msgType = 'listen';
     S.voice.transcript = '말씀해 주세요… (예: 파 보기 보기 더블)';
     renderDock();
+    scrollFocusedCellIntoView();
 
     rec.onstart = function() {
       S.voice.listening = true;
