@@ -49,6 +49,7 @@ body.font-lg .tab { font-size: 14px; padding: 11px 1px; }
 body.font-lg .cnt-btn { font-size: 13.5px; padding: 6px 9px; }
 body.font-lg .pbtn { font-size: 13.5px; padding: 6px 11px; }
 body.font-lg .date-in { font-size: 13.5px; padding: 5px 8px; }
+body.font-lg .today-btn { font-size: 12.5px; padding: 5px 8px; }
 body.font-lg .sc-table th { font-size: 13.5px; padding: 9px 2px; }
 body.font-lg .sc-table td { font-size: 17px; height: 52px; padding: 5px 2px; }
 body.font-lg .sc-hole-num { font-size: 18px; }
@@ -114,6 +115,7 @@ body.font-xl .pbar { padding: 9px; gap: 7px; }
 body.font-xl .cnt-btn { font-size: 15px; padding: 7px 10px; }
 body.font-xl .pbtn { font-size: 15.5px; padding: 7px 12px; }
 body.font-xl .date-in { font-size: 15px; padding: 6px 8px; }
+body.font-xl .today-btn { font-size: 14px; padding: 6px 9px; }
 body.font-xl .sc-table th { font-size: 14.5px; padding: 10px 1px; }
 body.font-xl .sc-table th.p-hdr { font-size: 13.5px; }
 body.font-xl .sc-table.p-few th.p-hdr { font-size: 16px; }
@@ -228,6 +230,9 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .cnt-btn.on { background: var(--g-main); color: #fff; border-color: var(--g-dark); }
 .pbtn { border: 1.5px solid var(--g-main); background: #f0fdf4; color: var(--g-dark); border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 900; cursor: pointer; }
 .date-in { border: 1.5px solid var(--bd); border-radius: 8px; padding: 4px 7px; font-size: 12px; font-weight: 700; color: var(--txt); background: #fff; }
+.date-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.today-btn { border: 1.5px solid var(--g-main); background: #dcfce7; color: var(--g-dark); border-radius: 7px; padding: 4px 7px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+.today-btn:active { background: #bbf7d0; }
 
 /* Scorecard Table */
 .sc-wrap { background: #fff; border-radius: 14px; border: 1.5px solid var(--g-main); overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
@@ -352,6 +357,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 
 /* Multi-team Aggregator Tab */
 .agg-head { display: grid; grid-template-columns: 1fr auto; gap: 7px; margin-bottom: 8px; }
+@media (max-width: 440px) { .agg-head { grid-template-columns: 1fr; } }
 .txt-in { width: 100%; border: 1.5px solid var(--bd); border-radius: 10px; padding: 9px 10px; font-size: 13px; font-weight: 700; color: var(--txt); background: #fff; }
 .ta-in { width: 100%; min-height: 110px; border: 1.5px solid var(--bd); border-radius: 10px; padding: 10px; font-size: 13px; line-height: 1.45; resize: vertical; background: #fff; }
 .agg-btns3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
@@ -663,10 +669,12 @@ var KEY_URL = 'sindoan_pg_url_v6';
 var KEY_SIGN = 'sindoan_pg_sign_v6';
 
 function todayStr() {
-  var d = new Date();
-  var m = String(d.getMonth() + 1).padStart(2, '0');
-  var day = String(d.getDate()).padStart(2, '0');
-  return d.getFullYear() + '-' + m + '-' + day;
+  // Always use Korea Standard Time (KST, UTC+9; no DST) to avoid UTC previous-day offset
+  var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  var y = kst.getUTCFullYear();
+  var m = String(kst.getUTCMonth() + 1).padStart(2, '0');
+  var day = String(kst.getUTCDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
 }
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -727,12 +735,24 @@ function getDefaultGuide(c, hIdx) {
 }
 
 /* ===== 4. App State ===== */
+var INIT_TODAY = todayStr();
 var savedState = safeStore.get(KEY_STATE, null);
+var savedAgg = safeStore.get(KEY_AGG, null);
+var initAgg = (savedAgg && typeof savedAgg === 'object')
+  ? {
+      title: savedAgg.title || '계룡시 신도안 파크골프팀 종합순위',
+      date: INIT_TODAY,
+      tie: savedAgg.tie || 'back',
+      filter: savedAgg.filter || 'all',
+      rows: Array.isArray(savedAgg.rows) ? savedAgg.rows : []
+    }
+  : { title:'계룡시 신도안 파크골프팀 종합순위', date:INIT_TODAY, tie:'back', filter:'all', rows:[] };
+
 var S = {
   tab: (savedState && savedState.tab) || 'A',
   pCount: (savedState && savedState.pCount) || 4,
   players: (savedState && savedState.players && savedState.players.length === 4) ? savedState.players : ['플레이어 1','플레이어 2','플레이어 3','플레이어 4'],
-  date: (savedState && savedState.date) || todayStr(),
+  date: INIT_TODAY,
   scores: (savedState && savedState.scores) ? savedState.scores : emptyScores(),
   fontLevel: (savedState && typeof savedState.fontLevel === 'number')
     ? Math.max(0, Math.min(2, savedState.fontLevel))
@@ -748,7 +768,9 @@ var S = {
   members: safeStore.get(KEY_MEMBERS, null),
   history: safeStore.get(KEY_HIST, []),
   guides: safeStore.get(KEY_GUIDES, {}),
-  agg: safeStore.get(KEY_AGG, { title:'계룡시 신도안 파크골프팀 종합순위', date:todayStr(), tie:'back', filter:'all', rows:[] }),
+  agg: initAgg,
+  dateEdited: false,
+  aggDateEdited: false,
   customSign: safeStore.get(KEY_SIGN, ''),
   savedUrl: safeStore.get(KEY_URL, ''),
   pm: { slot:0, q:'', cho:'전체', delMode:false },
@@ -773,6 +795,8 @@ function saveMembers() { safeStore.set(KEY_MEMBERS, S.members); }
 function saveHistory() { safeStore.set(KEY_HIST, S.history); }
 function saveAgg() { safeStore.set(KEY_AGG, S.agg); }
 function saveGuides() { safeStore.set(KEY_GUIDES, S.guides); }
+if (savedState && savedState.date !== INIT_TODAY) saveState();
+if (savedAgg && savedAgg.date !== INIT_TODAY) saveAgg();
 
 /* ===== 5. Stats & Calculations ===== */
 function fmtDiff(diff) {
@@ -956,7 +980,9 @@ function renderCourseView(c) {
     html += '<button class="cnt-btn' + (S.pCount===n?' on':'') + '" data-act="set-pcount" data-n="' + n + '">' + n + '명</button>';
   }
   html += '<button class="pbtn" data-act="open-pm" data-slot="0">👥 플레이어</button></div>';
-  html += '<input type="date" class="date-in" id="roundDate" value="' + esc(S.date) + '"></div>';
+  var isRoundToday = (S.date === todayStr());
+  html += '<div class="date-wrap"><input type="date" class="date-in" id="roundDate" value="' + esc(S.date) + '">';
+  html += '<button class="today-btn" id="roundTodayBtn" data-act="set-today" data-t="round"' + (isRoundToday ? ' style="display:none;"' : '') + '>오늘</button></div></div>';
 
   // Scorecard table
   var pColW = Math.floor(66 / S.pCount);
@@ -1292,7 +1318,9 @@ function renderAggView() {
 
   html += '<div class="card">';
   html += '<div class="agg-head"><input type="text" class="txt-in" id="aggTitle" value="' + esc(S.agg.title) + '" placeholder="대회/모임 제목">';
-  html += '<input type="date" class="date-in" id="aggDate" value="' + esc(S.agg.date) + '"></div>';
+  var isAggToday = (S.agg.date === todayStr());
+  html += '<div class="date-wrap"><input type="date" class="date-in" id="aggDate" value="' + esc(S.agg.date) + '">';
+  html += '<button class="today-btn" id="aggTodayBtn" data-act="set-today" data-t="agg"' + (isAggToday ? ' style="display:none;"' : '') + '>오늘</button></div></div>';
   html += '<div style="font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px;background:#f0fdf4;padding:8px 10px;border-radius:9px;border:1px solid #bbf7d0;">💬 각 조가 카톡방에 올린 경기결과 메시지를 복사해 아래에 붙여넣고 <b>[📥 종합 집계하기]</b>를 누르세요. 여러 조 결과를 한꺼번에 붙여넣어도 자동 분리·집계됩니다.</div>';
   html += '<textarea class="ta-in" id="aggPaste" placeholder="여기에 카톡 경기결과 텍스트를 붙여넣으세요...\n예) 1위 홍길동 : 118타 (-14) [36홀]"></textarea>';
   html += '<div class="agg-btns3">';
@@ -2006,6 +2034,24 @@ document.addEventListener('click', function(e) {
   else if (act === 'toggle-dock') { S.dockOpen = !S.dockOpen; renderAll(); }
   else if (act === 'toggle-numpad') { S.numpadOpen = !S.numpadOpen; renderDock(); }
   else if (act === 'close-modals') { closeModals(); }
+  else if (act === 'set-today') {
+    var td = todayStr();
+    var tgt = el.getAttribute('data-t');
+    if (tgt === 'agg') {
+      S.agg.date = td; S.aggDateEdited = false; saveAgg();
+      var aIn = document.getElementById('aggDate');
+      var aBtn = document.getElementById('aggTodayBtn');
+      if (aIn) aIn.value = td;
+      if (aBtn) aBtn.style.display = 'none';
+    } else {
+      S.date = td; S.dateEdited = false; saveState();
+      var rIn = document.getElementById('roundDate');
+      var rBtn = document.getElementById('roundTodayBtn');
+      if (rIn) rIn.value = td;
+      if (rBtn) rBtn.style.display = 'none';
+    }
+    showToast('오늘 날짜(' + td + ')로 변경했습니다.');
+  }
 
   // Player Modal
   else if (act === 'open-pm') { openPlayerModal(parseInt(el.getAttribute('data-slot'), 10)); }
@@ -2089,7 +2135,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'load-hist') {
     var hi = S.history[parseInt(el.getAttribute('data-i'), 10)];
     if (!hi) return;
-    S.date = hi.date; S.pCount = hi.pCount; S.players = hi.players.slice();
+    S.date = hi.date; S.dateEdited = (S.date !== todayStr()); S.pCount = hi.pCount; S.players = hi.players.slice();
     S.scores = JSON.parse(JSON.stringify(hi.scores));
     S.tab = 'A'; S.focus = {c:'A',h:0,p:0};
     saveState(); renderAll();
@@ -2254,6 +2300,7 @@ document.addEventListener('click', function(e) {
     S.resetBackup = { scores: JSON.parse(JSON.stringify(S.scores)), players: S.players.slice(), date: S.date, history: JSON.parse(JSON.stringify(S.history)) };
     S.scores = emptyScores();
     S.date = todayStr();
+    S.dateEdited = false;
     if (!keep) S.players = ['플레이어 1','플레이어 2','플레이어 3','플레이어 4'];
     S.focus = { c: CKEYS.indexOf(S.tab)>=0 ? S.tab : 'A', h:0, p:0 };
     saveState(); closeModals(); renderAll();
@@ -2343,8 +2390,22 @@ document.addEventListener('input', function(e) {
 });
 
 document.addEventListener('change', function(e) {
-  if (e.target.id === 'roundDate') { S.date = e.target.value || todayStr(); saveState(); }
-  else if (e.target.id === 'aggDate') { S.agg.date = e.target.value || todayStr(); saveAgg(); }
+  if (e.target.id === 'roundDate') {
+    var td1 = todayStr();
+    S.date = e.target.value || td1;
+    S.dateEdited = (S.date !== td1);
+    saveState();
+    var rBtn = document.getElementById('roundTodayBtn');
+    if (rBtn) rBtn.style.display = (S.date === td1) ? 'none' : 'inline-block';
+  }
+  else if (e.target.id === 'aggDate') {
+    var td2 = todayStr();
+    S.agg.date = e.target.value || td2;
+    S.aggDateEdited = (S.agg.date !== td2);
+    saveAgg();
+    var aBtn = document.getElementById('aggTodayBtn');
+    if (aBtn) aBtn.style.display = (S.agg.date === td2) ? 'none' : 'inline-block';
+  }
   else if (e.target.id === 'signPhotoIn' && e.target.files && e.target.files[0]) {
     compressImage(e.target.files[0], 1400, function(dataUrl){
       S.customSign = dataUrl; safeStore.set(KEY_SIGN, dataUrl); renderMapView(); showToast('안내판 사진을 등록했습니다.');
@@ -2380,11 +2441,43 @@ function compressImage(file, maxW, cb) {
 }
 
 /* ===== 17. Register Service Worker (GitHub Pages HTTPS) ===== */
+var swReg = null;
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
+    navigator.serviceWorker.register('./sw.js').then(function(r){ swReg = r; }).catch(function(){});
   });
 }
+
+/* ===== 17b. Sync Today's Date on Day Rollover / PWA Resume ===== */
+var lastActiveDay = INIT_TODAY;
+function syncTodayIfNewDay() {
+  var nowDay = todayStr();
+  if (nowDay === lastActiveDay) return;
+  lastActiveDay = nowDay;
+  S.date = nowDay;
+  S.dateEdited = false;
+  S.agg.date = nowDay;
+  S.aggDateEdited = false;
+  saveState();
+  saveAgg();
+  var rIn = document.getElementById('roundDate');
+  var rBtn = document.getElementById('roundTodayBtn');
+  if (rIn) rIn.value = nowDay;
+  if (rBtn) rBtn.style.display = 'none';
+  var aIn = document.getElementById('aggDate');
+  var aBtn = document.getElementById('aggTodayBtn');
+  if (aIn) aIn.value = nowDay;
+  if (aBtn) aBtn.style.display = 'none';
+  if (S.tab === 'ALL') renderSummaryView();
+}
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') {
+    syncTodayIfNewDay();
+    if (swReg && swReg.update) swReg.update().catch(function(){});
+  }
+});
+window.addEventListener('pageshow', syncTodayIfNewDay);
+window.addEventListener('focus', syncTodayIfNewDay);
 
 /* ===== 18. Init ===== */
 renderAll();
