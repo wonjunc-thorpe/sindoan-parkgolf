@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>계룡시 신도안 파크골프팀 스코어카드</title>
+<title>계룡 신도안파크골프클럽 스코어카드</title>
 <style>
 :root {
   --g-dark: #14532d;
@@ -489,7 +489,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
   <header class="hdr">
     <div class="hdr-top">
       <div class="hdr-title">
-        <h1 class="hdr-h1">⛳ 계룡시 신도안 파크골프팀</h1>
+        <h1 class="hdr-h1">⛳ 계룡 신도안파크골프클럽</h1>
       </div>
       <div class="hdr-acts">
         <button class="hbtn" id="btnBig" data-act="toggle-big">큰글씨</button>
@@ -507,7 +507,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 </div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
-<footer class="app-foot">⛳ 계룡시 신도안 파크골프팀 스코어카드 · 만든이: <b>최박사</b></footer>
+<footer class="app-foot">⛳ 계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>최박사</b></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -738,15 +738,20 @@ function getDefaultGuide(c, hIdx) {
 var INIT_TODAY = todayStr();
 var savedState = safeStore.get(KEY_STATE, null);
 var savedAgg = safeStore.get(KEY_AGG, null);
+var OLD_AGG_TITLE = '계룡시 신도안 파크골프팀 종합순위';
+var NEW_AGG_TITLE = '계룡 신도안파크골프클럽 종합순위';
+var initAggTitle = (savedAgg && savedAgg.title) ? savedAgg.title : NEW_AGG_TITLE;
+var aggTitleMigrated = (initAggTitle === OLD_AGG_TITLE);
+if (aggTitleMigrated) initAggTitle = NEW_AGG_TITLE;
 var initAgg = (savedAgg && typeof savedAgg === 'object')
   ? {
-      title: savedAgg.title || '계룡시 신도안 파크골프팀 종합순위',
+      title: initAggTitle,
       date: INIT_TODAY,
       tie: savedAgg.tie || 'back',
       filter: savedAgg.filter || 'all',
       rows: Array.isArray(savedAgg.rows) ? savedAgg.rows : []
     }
-  : { title:'계룡시 신도안 파크골프팀 종합순위', date:INIT_TODAY, tie:'back', filter:'all', rows:[] };
+  : { title:NEW_AGG_TITLE, date:INIT_TODAY, tie:'back', filter:'all', rows:[] };
 
 var S = {
   tab: (savedState && savedState.tab) || 'A',
@@ -796,7 +801,7 @@ function saveHistory() { safeStore.set(KEY_HIST, S.history); }
 function saveAgg() { safeStore.set(KEY_AGG, S.agg); }
 function saveGuides() { safeStore.set(KEY_GUIDES, S.guides); }
 if (savedState && savedState.date !== INIT_TODAY) saveState();
-if (savedAgg && savedAgg.date !== INIT_TODAY) saveAgg();
+if (savedAgg && (savedAgg.date !== INIT_TODAY || aggTitleMigrated)) saveAgg();
 
 /* ===== 5. Stats & Calculations ===== */
 function fmtDiff(diff) {
@@ -1213,7 +1218,7 @@ function renderSummaryView() {
 
 /* ===== 11. Multi-Team Aggregator Tab (🏆종합) ===== */
 function formatRoundText(dateStr, entries) {
-  var lines = ['⛳ [계룡시 신도안 파크골프팀 경기결과]', '📅 날짜: ' + dateStr, '📍 계룡시파크골프장(신도안면)', '--------------------'];
+  var lines = ['⛳ [계룡 신도안파크골프클럽 경기결과]', '📅 날짜: ' + dateStr, '📍 계룡시파크골프장(신도안면)', '--------------------'];
   entries.forEach(function(e){
     var cParts = [];
     CKEYS.forEach(function(ck){ if (e.courses && e.courses[ck] != null) cParts.push(ck + ':' + e.courses[ck]); });
@@ -1633,7 +1638,7 @@ function getAppUrl() {
 function openShareModal() {
   var url = getAppUrl();
   var isLive = (location.protocol === 'http:' || location.protocol === 'https:');
-  var msg = '⛳ 계룡시 신도안 파크골프팀 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: 최박사';
+  var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: 최박사';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
@@ -1922,7 +1927,7 @@ function renderResultImage(title, dateStr, entries, filename) {
   ctx.fillStyle = '#64748b';
   ctx.font = '700 14px "Malgun Gothic", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('계룡시 신도안 파크골프팀 스코어카드  ·  만든이: 최박사', W / 2, H - 20);
+  ctx.fillText('계룡 신도안파크골프클럽 스코어카드  ·  만든이: 최박사', W / 2, H - 20);
 
   var dataUrl = cv.toDataURL('image/png');
   var html = '<div class="modal"><div class="m-hdr"><h2>🖼️ 결과 이미지 미리보기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body" style="text-align:center;">';
@@ -2130,7 +2135,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'img-round') {
     var ents3 = buildCurrentEntries(S.scores, S.players, S.pCount);
     if (!ents3.length) { showToast('이미지로 만들 점수가 없습니다.'); return; }
-    renderResultImage('계룡시 신도안 파크골프팀 경기결과', S.date, ents3, '신도안파크골프_' + S.date + '.png');
+    renderResultImage('계룡 신도안파크골프클럽 경기결과', S.date, ents3, '신도안파크골프_' + S.date + '.png');
   }
   else if (act === 'load-hist') {
     var hi = S.history[parseInt(el.getAttribute('data-i'), 10)];
@@ -2151,7 +2156,7 @@ document.addEventListener('click', function(e) {
     var hi3 = S.history[parseInt(el.getAttribute('data-i'), 10)];
     if (!hi3) return;
     var entsI = hi3.entries || buildCurrentEntries(hi3.scores, hi3.players, hi3.pCount);
-    renderResultImage('계룡시 신도안 파크골프팀 경기결과', hi3.date, entsI, '신도안파크골프_' + hi3.date + '.png');
+    renderResultImage('계룡 신도안파크골프클럽 경기결과', hi3.date, entsI, '신도안파크골프_' + hi3.date + '.png');
   }
   else if (act === 'del-hist') {
     var di = parseInt(el.getAttribute('data-i'), 10);
@@ -2358,7 +2363,7 @@ document.addEventListener('click', function(e) {
     var sMsg = document.getElementById('shareMsgIn').value;
     var sUrl = document.getElementById('shareUrlIn').value.trim();
     if (navigator.share) {
-      navigator.share({ title:'계룡시 신도안 파크골프팀 스코어카드', text:sMsg, url: sUrl || undefined }).catch(function(){
+      navigator.share({ title:'계룡 신도안파크골프클럽 스코어카드', text:sMsg, url: sUrl || undefined }).catch(function(){
         copyTextFallback(sMsg, '초대 문구를 복사했습니다. 카톡에 붙여넣기 하세요!');
       });
     } else {
