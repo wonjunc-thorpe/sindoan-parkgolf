@@ -1582,7 +1582,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.14</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.15</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1666,7 +1666,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.14 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.15 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
@@ -2153,7 +2153,7 @@ function renderPlayerModal() {
 
   var html = '<div class="modal"><div class="m-hdr"><h2>👥 플레이어 선택 (' + S.members.length + '명)</h2><div class="m-acts">';
   html += '<button class="m-hbtn' + (S.pm.delMode?' del-on':'') + '" data-act="pm-delmode">명단 삭제</button>';
-  html += '<button class="m-hbtn rst" data-act="pm-restore">69명 복원</button>';
+  html += '';
   html += '<button class="m-close" data-act="close-modals">×</button></div></div><div class="m-body">';
 
   // Slots
@@ -3407,11 +3407,6 @@ document.addEventListener('click', function(e) {
   else if (act === 'pm-clear-slot') {
     S.players[S.pm.slot] = '플레이어 ' + (S.pm.slot + 1);
     saveState(); renderPlayerModal(); renderAll();
-  }
-  else if (act === 'pm-restore') {
-    S.members = sortKo(DEFAULT_MEMBERS);
-    saveMembers(); renderPlayerModal();
-    showToast('기본 명단 69명으로 복원했습니다.');
   }
   else if (act === 'pm-del-member') {
     e.stopPropagation();
