@@ -1555,38 +1555,7 @@ function collectPlayerRoundSnapshots() {
       }
     }
   });
-  var curHas = false;
-  var curCnt = Math.min(4, Math.max(1, parseInt(S.pCount, 10) || 4));
-  var curPlayers = Array.isArray(S.players) ? S.players : [];
-  for (var p2 = 0; p2 < curCnt; p2++) {
-    var nm2 = String(curPlayers[p2] || '').trim();
-    if (!nm2 || /^플레이어\s*\d+$/.test(nm2)) continue;
-    var holes2 = [];
-    CKEYS.forEach(function(ck){
-      var cs2 = S.scores && S.scores[ck];
-      if (!Array.isArray(cs2) || !COURSES[ck]) return;
-      for (var h2 = 0; h2 < 9; h2++) {
-        var row2 = cs2[h2];
-        var v2 = Array.isArray(row2) ? row2[p2] : null;
-        var numV2 = (typeof v2 === 'number') ? v2 : parseInt(v2, 10);
-        if (!isNaN(numV2) && numV2 > 0 && COURSES[ck].holes[h2]) {
-          holes2.push({ c:ck, h:h2, par:COURSES[ck].holes[h2][1], v:numV2 });
-          curHas = true;
-        }
-      }
-    });
-    if (holes2.length > 0) {
-      snaps.push({
-        source:'current',
-        id:'current',
-        date:S.date || todayStr(),
-        label:(S.date || todayStr()) + ' (현재판)',
-        name:nm2,
-        holes:holes2
-      });
-    }
-  }
-  return { snaps:snaps, hasCurrent:curHas };
+  return { snaps:snaps, hasCurrent:false };
 }
 
 function renderAnalyticsView() {
@@ -1595,7 +1564,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.12</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.13</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1609,7 +1578,7 @@ function _renderAnalyticsViewInner() {
   if (!names.length) {
     var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span></div>';
     var aggHint = (S.agg && S.agg.rows && S.agg.rows.length) ? '<br><span style="font-size:12px;color:#b45309;">※ 종합순위표(' + S.agg.rows.length + '명)는 합계 텍스트만 있어 홀별 분석에는 포함되지 않습니다.</span>' : '';
-emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록이 없습니다.<br>A~D 코스에서 타수를 입력하거나 <b>[💾 경기결과 저장]</b>으로 기록을 쌓아 보세요.' + aggHint + '</div></div>';
+emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록이 없습니다.<br><b>전체</b> 탭에서 <b>[💾 경기결과 저장]</b>을 누르면 이 기록만 집계해 분석됩니다.' + aggHint + '</div></div>';
     document.getElementById('mainView').innerHTML = emptyHtml;
     return;
   }
@@ -1679,7 +1648,7 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.12 · 누적 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.13 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
