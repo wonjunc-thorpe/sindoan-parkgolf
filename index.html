@@ -598,6 +598,24 @@ body.font-xl .foot-slogan { font-size: 16px; }
 
 /* Personal Hole-by-Hole Analytics (📈분석) */
 .an-head { display: flex; flex-direction: column; gap: 8px; }
+.an-donut-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px 12px; margin-bottom: 10px; }
+.an-donut-title { font-size: 16px; font-weight: 900; color: #0f172a; margin-bottom: 10px; }
+.an-donut-layout { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.an-donut-svg-wrap { position: relative; width: 176px; height: 176px; flex-shrink: 0; margin: 0 auto; }
+.an-donut-svg { width: 176px; height: 176px; display: block; }
+.an-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+.an-donut-center b { font-size: 18px; font-weight: 900; color: #0f172a; line-height: 1.15; }
+.an-donut-center small { font-size: 11px; font-weight: 800; color: #64748b; }
+.an-donut-list { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 9px; }
+.an-donut-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 800; color: #1e293b; }
+.an-donut-left { display: flex; align-items: center; gap: 9px; }
+.an-donut-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.an-donut-right { white-space: nowrap; font-weight: 900; color: #0f172a; }
+.an-donut-right small { font-size: 12.5px; color: #475569; font-weight: 800; margin-left: 2px; }
+body.font-lg .an-donut-title { font-size: 18px; }
+body.font-lg .an-donut-row { font-size: 15.5px; }
+body.font-xl .an-donut-title { font-size: 20px; }
+body.font-xl .an-donut-row { font-size: 17px; }
 .an-sel-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .an-sel { flex: 1; min-width: 170px; border: 1.5px solid var(--g-main); background: #fff; border-radius: 10px; padding: 9px 11px; font-size: 14px; font-weight: 900; color: var(--g-dark); }
 .an-flt-row { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -1577,7 +1595,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.11</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.12</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1613,7 +1631,7 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
   var holeMap = {};
   var courseStats = { A:{cnt:0,sum:0,par:0}, B:{cnt:0,sum:0,par:0}, C:{cnt:0,sum:0,par:0}, D:{cnt:0,sum:0,par:0} };
   var totalHoles = 0, totalSum = 0, totalPar = 0;
-  var parCnt = 0, brdCnt = 0, eagCnt = 0, albCnt = 0, hioCnt = 0;
+  var parCnt = 0, brdCnt = 0, eagCnt = 0, albCnt = 0, hioCnt = 0, bogCnt = 0, dblPlusCnt = 0;
 
   pSnaps.forEach(function(sn){
     sn.holes.forEach(function(hd){
@@ -1634,10 +1652,12 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
       totalPar += hd.par;
       var diff = hd.v - hd.par;
       if (hd.v === 1) hioCnt++;
-      else if (diff <= -3) albCnt++;
+      if (diff <= -3) albCnt++;
       else if (diff === -2) eagCnt++;
       else if (diff === -1) brdCnt++;
       else if (diff === 0) parCnt++;
+      else if (diff === 1) bogCnt++;
+      else dblPlusCnt++;
     });
   });
 
@@ -1659,7 +1679,7 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.11 · 누적 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.12 · 누적 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
@@ -1684,6 +1704,50 @@ emptyHtml += '<div class="empty">아직 분석할 개인 홀별 스코어 기록
   html += '</div>';
   html += '<div class="stat-badges" style="margin-bottom:0;">';
   html += '<span class="an-chip">파 ' + statBadgeHtml(parCnt, 'st-par') + '</span>' + '<span class="an-chip">버디 ' + statBadgeHtml(brdCnt, 'st-brd') + '</span>' + '<span class="an-chip">이글 ' + statBadgeHtml(eagCnt, 'st-eag') + '</span>' + '<span class="an-chip">알바 ' + statBadgeHtml(albCnt, 'st-alb') + '</span>' + '<span class="an-chip">홀인원 ' + statBadgeHtml(hioCnt, 'st-hio') + '</span>';
+  html += '</div></div>';
+
+    // Reference-style 경기분석 Donut Chart Card
+  var underParCnt = brdCnt + eagCnt + albCnt;
+  var segs = [
+    { lbl:'버디이하', cnt:underParCnt, col:'#f43f5e' },
+    { lbl:'파', cnt:parCnt, col:'#4f46e5' },
+    { lbl:'보기', cnt:bogCnt, col:'#06b6d4' },
+    { lbl:'더블이상', cnt:dblPlusCnt, col:'#84cc16' }
+  ];
+  var rCirc = 62, cx = 88, cy = 88, sw = 28;
+  var circLen = 2 * Math.PI * rCirc;
+  var offsetAcc = 0;
+  var svgArcs = '';
+  var svgLabels = '';
+  var legendHtml = '';
+
+  segs.forEach(function(sg){
+    var pct = totalHoles > 0 ? Math.round((sg.cnt / totalHoles) * 100) : 0;
+    var segLen = totalHoles > 0 ? (sg.cnt / totalHoles) * circLen : 0;
+    if (sg.cnt > 0) {
+      svgArcs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rCirc + '" fill="none" stroke="' + sg.col + '" stroke-width="' + sw + '" stroke-dasharray="' + segLen.toFixed(2) + ' ' + circLen.toFixed(2) + '" stroke-dashoffset="' + (-offsetAcc).toFixed(2) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')" />';
+      if (pct >= 5) {
+        var midDeg = -90 + ((offsetAcc + segLen / 2) / circLen) * 360;
+        var midRad = midDeg * Math.PI / 180;
+        var lx = cx + rCirc * Math.cos(midRad);
+        var ly = cy + rCirc * Math.sin(midRad);
+        svgLabels += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4).toFixed(1) + '" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="900">' + pct + '%</text>';
+      }
+      offsetAcc += segLen;
+    }
+    legendHtml += '<div class="an-donut-row"><div class="an-donut-left"><span class="an-donut-dot" style="background:' + sg.col + ';"></span><span>' + sg.lbl + '</span></div><div class="an-donut-right">' + pct + '%<small>(' + sg.cnt + ')</small></div></div>';
+  });
+
+  if (totalHoles === 0) {
+    svgArcs = '<circle cx="' + cx + '" cy="' + cy + '" r="' + rCirc + '" fill="none" stroke="#e2e8f0" stroke-width="' + sw + '" />';
+  }
+
+  html += '<div class="card an-donut-card">';
+  html += '<div class="an-donut-title">경기분석</div>';
+  html += '<div class="an-donut-layout">';
+  html += '<div class="an-donut-svg-wrap"><svg class="an-donut-svg" viewBox="0 0 176 176">' + svgArcs + svgLabels + '</svg>';
+  html += '<div class="an-donut-center"><b>' + totalHoles + '홀</b><small>' + esc(selName) + '</small></div></div>';
+  html += '<div class="an-donut-list">' + legendHtml + '</div>';
   html += '</div></div>';
 
   if (holeList.length > 0) {
