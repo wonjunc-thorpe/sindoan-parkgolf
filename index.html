@@ -836,16 +836,18 @@ var COURSES = {
 var CKEYS = ['A','B','C','D'];
 
 var DEFAULT_MEMBERS = [
-  '임강수','김병연','정재민','최원준','김영랑','이은영','양진영',
-  '신중교','문금홍','박이규','우서영','김병남','조은옥','김만숙',
-  '최승희','서보암','허현숙','박진학','김교민','최동욱','이인화',
-  '김봉자','이남규','어시홍','정나경','이은자','김은희','김태길',
-  '고현선','배정희','지주연','김순영','황인영','신민경','전해경',
-  '정지운','박정하','김임복','최경자','천해옥','김순례','장향숙',
-  '이은희','김미경','김명희','이지선','조우현','도병희','정은주',
-  '김소정','주호진','오명옥','송은경','최인순','홍성렬','조선희',
-  '이정하','한명순','남보현','전은주','권오영','정의진','이상옥(상아)',
-  '최윤원','윤재일','장찬경','오동숙','정태엽','육상길'
+  '강경숙', '고현선', '권오영', '김교민', '김만숙', '김명희',
+  '김미경', '김병남', '김병연', '김봉자', '김소정', '김순례',
+  '김순영', '김영랑', '김은희', '김임복', '김태길', '남보현',
+  '도병희', '문금홍', '박경숙', '박이규', '박진학', '배정희',
+  '서보암', '송은경', '신민경', '신중교', '신창대', '양진영',
+  '어시홍', '오동숙', '오명옥', '우서영', '육상길', '윤재일',
+  '이상옥(상아)', '이은영', '이은자', '이은희', '이인화', '이정하',
+  '이지선', '이현숙', '임강수', '장찬경', '장향숙', '전은주',
+  '전해경', '정나경', '정은주', '정재민', '정지운', '정태엽',
+  '조선희', '조우현', '조은옥', '주호진', '지주연', '천해옥',
+  '최경자', '최동욱', '최승희', '최원준', '최윤원', '최인순',
+  '한명순', '허현숙', '홍성렬', '황인영'
 ];
 
 var CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -991,7 +993,23 @@ var S = {
   resetBackup: null,
   resetStep: false,
   mapFilter: 'ALL',
-  members: safeStore.get(KEY_MEMBERS, null),
+  members: (function(){
+    var stored = safeStore.get(KEY_MEMBERS, null);
+    if (!Array.isArray(stored) || !stored.length) return DEFAULT_MEMBERS.slice();
+    var changed = false;
+    var next = stored.filter(function(n){
+      if (['이남규','박정하','정의진'].indexOf(n) >= 0) { changed = true; return false; }
+      return true;
+    });
+    ['박경숙','이현숙','신창대','강경숙'].forEach(function(n){
+      if (next.indexOf(n) < 0) { next.push(n); changed = true; }
+    });
+    if (changed) {
+      next = sortKo(next);
+      safeStore.set(KEY_MEMBERS, next);
+    }
+    return next;
+  })(),
   history: safeStore.get(KEY_HIST, []),
   guides: safeStore.get(KEY_GUIDES, {}),
   agg: initAgg,
@@ -1564,7 +1582,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.13</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.14</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1648,7 +1666,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.13 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.14 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
