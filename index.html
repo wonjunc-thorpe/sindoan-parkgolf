@@ -841,13 +841,13 @@ var DEFAULT_MEMBERS = [
   '김순영', '김영랑', '김은희', '김임복', '김태길', '남보현',
   '도병희', '문금홍', '박경숙', '박이규', '박진학', '배정희',
   '서보암', '송은경', '신민경', '신중교', '신창대', '양진영',
-  '어시홍', '오동숙', '오명옥', '우서영', '육상길', '윤재일',
-  '이상옥(상아)', '이은영', '이은자', '이은희', '이인화', '이정하',
-  '이지선', '이현숙', '임강수', '장찬경', '장향숙', '전은주',
-  '전해경', '정나경', '정은주', '정재민', '정지운', '정태엽',
-  '조선희', '조우현', '조은옥', '주호진', '지주연', '천해옥',
-  '최경자', '최동욱', '최승희', '최원준', '최윤원', '최인순',
-  '한명순', '허현숙', '홍성렬', '황인영'
+  '오동숙', '오명옥', '우서영', '육상길', '윤재일', '이상옥(상아)',
+  '이은영', '이은자', '이은희', '이인화', '이정하', '이지선',
+  '이현숙', '임강수', '장찬경', '장향숙', '전은주', '전해경',
+  '정나경', '정은주', '정재민', '정지운', '정태엽', '조선희',
+  '조우현', '조은옥', '주호진', '지주연', '천해옥', '최경자',
+  '최동욱', '최승희', '최원준', '최윤원', '한명순', '허현숙',
+  '홍성렬', '황인영'
 ];
 
 var CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
@@ -998,7 +998,7 @@ var S = {
     if (!Array.isArray(stored) || !stored.length) return DEFAULT_MEMBERS.slice();
     var changed = false;
     var next = stored.filter(function(n){
-      if (['이남규','박정하','정의진'].indexOf(n) >= 0) { changed = true; return false; }
+      if (['이남규','박정하','정의진','어시홍','최인순'].indexOf(n) >= 0) { changed = true; return false; }
       return true;
     });
     ['박경숙','이현숙','신창대','강경숙'].forEach(function(n){
@@ -1582,7 +1582,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.15</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.16</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1666,7 +1666,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.15 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.16 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
