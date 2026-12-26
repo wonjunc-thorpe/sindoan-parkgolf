@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
-<meta name="author" content="최박사">
+<meta name="author" content="Dr. Choi">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
@@ -715,7 +715,7 @@ body.font-xl .mn-list { font-size: 15.5px; }
           <div class="hdr-sub">계룡시파크골프장(신도안면) 36홀</div>
         </div>
       </div>
-      <span class="hdr-maker">만든이: 최박사</span>
+      <span class="hdr-maker">만든이: Dr. Choi</span>
     </div>
     <div class="hdr-acts">
       <button class="hbtn" id="btnBig" data-act="toggle-big">큰글씨</button>
@@ -729,7 +729,7 @@ body.font-xl .mn-list { font-size: 15.5px; }
 </div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
-<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png" alt="계룡 신도안파크골프클럽 로고"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>최박사</b></span></div></footer>
+<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png" alt="계룡 신도안파크골프클럽 로고"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -1700,7 +1700,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.30</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.31</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1803,7 +1803,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.30 · 불러온 경기' : ('v1.5.30 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.31 · 불러온 경기' : ('v1.5.31 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -1968,7 +1968,7 @@ function formatRoundText(dateStr, entries) {
   });
   lines.push('--------------------');
   lines.push('타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.');
-  lines.push('만든이: 최박사');
+  lines.push('만든이: Dr. Choi');
   return lines.join('\n');
 }
 
@@ -2458,7 +2458,7 @@ function getAppUrl() {
 function openShareModal() {
   var url = getAppUrl();
   var isLive = (location.protocol === 'http:' || location.protocol === 'https:');
-  var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: 최박사';
+  var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: Dr. Choi';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
@@ -2479,7 +2479,7 @@ function openShareModal() {
   html += '<div class="btn-grid" style="margin-top:8px;">';
   html += '<button class="abtn abtn-s" data-act="open-install-modal">📲 앱 설치 방법 보기</button>';
   html += '<button class="abtn abtn-s" data-act="goto-score-share">📊 스코어 결과 공유 →</button>';
-  html += '</div><div class="modal-maker">만든이: <b>최박사</b></div></div></div>';
+  html += '</div><div class="modal-maker">만든이: <b>Dr. Choi</b></div></div></div>';
   document.getElementById('shareModal').innerHTML = html;
   document.getElementById('shareModal').classList.add('open');
 }
@@ -2529,7 +2529,7 @@ function openInstallModal() {
   html += '</div>';
 
   html += '<button class="abtn abtn-y" style="width:100%;" data-act="open-share">📤 팀원에게 이 앱 공유하기 →</button>';
-  html += '<div class="modal-maker">만든이: <b>최박사</b></div>';
+  html += '<div class="modal-maker">만든이: <b>Dr. Choi</b></div>';
   html += '</div></div>';
   document.getElementById('installModal').innerHTML = html;
   document.getElementById('installModal').classList.add('open');
@@ -3114,7 +3114,7 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
 
   ctx.fillStyle = '#64748b';
   ctx.font = '700 14px "Malgun Gothic", sans-serif';
-  ctx.fillText('계룡 신도안파크골프클럽 스코어카드  ·  만든이: 최박사', W / 2, y + 66);
+  ctx.fillText('계룡 신도안파크골프클럽 스코어카드  ·  만든이: Dr. Choi', W / 2, y + 66);
 
   var dataUrl = embedJsonInPngDataUrl(cv.toDataURL('image/png'), payload);
   var html = '<div class="modal"><div class="m-hdr"><h2>🖼️ 결과 이미지 미리보기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body" style="text-align:center;">';
@@ -4310,7 +4310,7 @@ document.addEventListener('click', function(e) {
     });
     lines.push('--------------------');
     lines.push('타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.');
-    lines.push('만든이: 최박사');
+    lines.push('만든이: Dr. Choi');
     copyTextFallback(lines.join('\n'), '📋 종합순위가 복사되었습니다!');
   }
   else if (act === 'agg-img') {
