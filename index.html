@@ -1544,6 +1544,7 @@ function renderSummaryView() {
   html += '<button class="abtn abtn-y" data-act="copy-round">📋 카톡 결과 복사</button>';
   html += '<button class="abtn abtn-b" data-act="img-round">🖼️ 결과 이미지 저장</button>';
   html += '<button class="abtn abtn-s" data-act="open-reset">🔄 기록 초기화</button>';
+  html += '<button class="abtn" data-act="analyze-current" style="grid-column:span 2;background:#eff6ff;color:#1d4ed8;border:1.5px solid #93c5fd;">📈 불러온 경기 분석</button>';
   html += '</div></div>';
 
   // Saved Match History
@@ -1682,7 +1683,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.23</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.24</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1785,7 +1786,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.23 · 불러온 경기' : ('v1.5.23 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.24 · 불러온 경기' : ('v1.5.24 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3701,6 +3702,20 @@ document.addEventListener('click', function(e) {
     S.tab = 'A'; S.focus = {c:'A',h:0,p:0};
     saveState(); renderAll();
     showToast('📅 ' + formatSavedStamp(hi) + ' 기록을 불러왔습니다.');
+  }
+  else if (act === 'analyze-current') {
+    var curData = collectPlayerRoundSnapshots('loaded');
+    if (!curData.snaps || !curData.snaps.length) {
+      showToast('분석할 스코어 기록이 없습니다. 타수를 입력하거나 기록함에서 경기를 불러와 주세요.');
+      return;
+    }
+    if (!S.an) S.an = { player:'', course:'ALL', mode:'loaded', histId:'ALL' };
+    S.an.mode = 'loaded';
+    S.an.player = '';
+    S.tab = 'AN';
+    saveState(); renderAll();
+    window.scrollTo(0, 0);
+    showToast('📈 불러온(현재) 경기를 분석합니다.');
   }
   else if (act === 'analyze-hist') {
     var hiAn = S.history[parseInt(el.getAttribute('data-i'), 10)];
