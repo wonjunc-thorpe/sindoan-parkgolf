@@ -724,7 +724,7 @@ body.font-xl .mn-list { font-size: 15.5px; }
           <div class="hdr-sub">계룡시파크골프장(신도안면) 36홀</div>
         </div>
       </div>
-      <span class="hdr-maker">만든이: Dr. Choi</span>
+      <span class="hdr-maker" data-act="admin-tap" style="cursor:pointer;user-select:none;">만든이: Dr. Choi</span>
     </div>
     <div class="hdr-acts">
       <button class="hbtn" id="btnBig" data-act="toggle-big">큰글씨</button>
@@ -921,6 +921,9 @@ var KEY_SIGN = 'sindoan_pg_sign_v6';
 var KEY_SHEET_URL = 'sindoan_pg_sheet_url_v6';
 // ▼ 관리자용: 아래 따옴표 안에 구글 시트 주소(공유 링크 또는 웹에 게시 CSV 주소)를 넣고 깃허브에 올리면 모든 회원 앱에 자동 연동됩니다.
 var DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1sSDV1c7M7wjlKtPiD75q26Kjjp4-6X1TjrFqXJVxtNA/edit?gid=0#gid=0';
+var KEY_ADMIN = 'sindoan_pg_admin_v6';
+// ▼ 관리자 모드 비밀번호 (상단 '만든이: Dr. Choi'를 5번 연속 터치해 해제)
+var ADMIN_PIN = '2022';
 
 function nowTimeKstStr() {
   var d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -1082,6 +1085,7 @@ var S = {
   an: { player:'', course:'ALL', mode:'history', histId:'ALL' },
   histFilter: 'all',
   sheetUrl: safeStore.get(KEY_SHEET_URL, '') || DEFAULT_SHEET_CSV_URL,
+  isAdmin: !!safeStore.get(KEY_ADMIN, false),
   guideTab: 'overview',
   loadedFromHist: null,
   hg: { c:'A', h:0, editing:false },
@@ -1795,7 +1799,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.33</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.35</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1898,7 +1902,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.33 · 불러온 경기' : ('v1.5.33 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.35 · 불러온 경기' : ('v1.5.35 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2515,17 +2519,24 @@ function renderPlayerModal() {
   html += '<div class="guest-box"><input type="text" class="txt-in" id="pmGuestIn" placeholder="명단에 없는 이름 직접 입력">';
   html += '<div class="guest-btns"><button class="abtn abtn-s" data-act="pm-guest">이번만 적용(게스트)</button><button class="abtn abtn-g" data-act="pm-add-member">명단에 추가</button></div></div>';
 
-  // Google Sheets Roster Sync (Admin) - Always open for reliable mobile access
-  html += '<div class="sheet-box">';
-  html += '<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:900;color:var(--g-dark);margin-bottom:6px;"><span>☁️ 구글 시트 명단 연동 (관리자)</span><span style="font-size:11px;color:#15803d;">' + (S.sheetUrl ? '연동됨' : '미연동') + '</span></div>';
-  html += '<div class="sheet-body" style="margin-top:0;">';
-  html += '<input type="url" class="txt-in" id="pmSheetUrlIn" value="' + esc(S.sheetUrl || '') + '" placeholder="구글 시트 공유 링크 또는 웹에 게시(CSV) 주소">';
-  html += '<div class="sheet-btns">';
-  html += '<button type="button" class="abtn abtn-g" data-act="pm-sheet-sync">🔄 지금 동기화</button>';
-  html += '<button type="button" class="abtn abtn-s" data-act="pm-export-csv">📋 현재 명단 복사</button>';
-  html += '</div>';
-  html += '<div class="sheet-help">• 구글 시트 A열에 회원 이름을 한 줄씩 적고 <b>[공유 → 링크가 있는 모든 사용자(뷰어)]</b>로 설정한 뒤 주소를 붙여넣으세요.<br>• 모든 회원에게 자동 적용하려면 <code>index.html</code>의 <code>DEFAULT_SHEET_CSV_URL</code>에 주소를 넣어 배포하면 됩니다.</div>';
-  html += '</div></div>';
+  // Google Sheets Roster Sync (Admin Only)
+  if (S.isAdmin) {
+    html += '<div class="sheet-box">';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:900;color:var(--g-dark);margin-bottom:6px;">'
+      + '<span>☁️ 구글 시트 명단 연동 (관리자)</span>'
+      + '<div style="display:flex;align-items:center;gap:6px;">'
+      + '<span style="font-size:11px;color:#15803d;">' + (S.sheetUrl ? '연동됨' : '미연동') + '</span>'
+      + '<button type="button" data-act="admin-lock" style="border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;">🔒 숨기기</button>'
+      + '</div></div>';
+    html += '<div class="sheet-body" style="margin-top:0;">';
+    html += '<input type="url" class="txt-in" id="pmSheetUrlIn" value="' + esc(S.sheetUrl || '') + '" placeholder="구글 시트 공유 링크 또는 웹에 게시(CSV) 주소">';
+    html += '<div class="sheet-btns">';
+    html += '<button type="button" class="abtn abtn-g" data-act="pm-sheet-sync">🔄 지금 동기화</button>';
+    html += '<button type="button" class="abtn abtn-s" data-act="pm-export-csv">📋 현재 명단 복사</button>';
+    html += '</div>';
+    html += '<div class="sheet-help">• 구글 시트 A열에 회원 이름을 한 줄씩 적고 <b>[공유 → 링크가 있는 모든 사용자(뷰어)]</b>로 설정한 뒤 주소를 붙여넣으세요.<br>• 모든 회원에게 자동 적용하려면 <code>index.html</code>의 <code>DEFAULT_SHEET_CSV_URL</code>에 주소를 넣어 배포하면 됩니다.</div>';
+    html += '</div></div>';
+  }
 
   html += '</div></div>';
   document.getElementById('playerModal').innerHTML = html;
@@ -4216,6 +4227,39 @@ document.addEventListener('click', function(e) {
     var csvOut = '이름\n' + S.members.join('\n');
     copyTextFallback(csvOut, '📋 현재 명단(' + S.members.length + '명)을 복사했습니다! 구글 시트 A1 셀에 붙여넣으세요.');
   }
+  else if (act === 'admin-tap') {
+    var nowTap = Date.now();
+    if (!window._adminTapTime || (nowTap - window._adminTapTime) > 3000) {
+      window._adminTapCount = 0;
+    }
+    window._adminTapTime = nowTap;
+    window._adminTapCount = (window._adminTapCount || 0) + 1;
+    if (window._adminTapCount >= 5) {
+      window._adminTapCount = 0;
+      if (S.isAdmin) {
+        S.isAdmin = false;
+        safeStore.set(KEY_ADMIN, false);
+        if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
+        showToast('🔒 관리자 모드를 잠갔습니다.');
+      } else {
+        var pin = window.prompt('관리자 비밀번호를 입력하세요:');
+        if (pin !== null && String(pin).trim() === String(ADMIN_PIN)) {
+          S.isAdmin = true;
+          safeStore.set(KEY_ADMIN, true);
+          if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
+          showToast('🔓 관리자 모드가 활성화되었습니다. (선수 선택창 하단 확인)');
+        } else if (pin !== null) {
+          showToast('❌ 비밀번호가 올바르지 않습니다.');
+        }
+      }
+    }
+  }
+  else if (act === 'admin-lock') {
+    S.isAdmin = false;
+    safeStore.set(KEY_ADMIN, false);
+    if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
+    showToast('🔒 관리자 메뉴를 숨겼습니다.');
+  }
 
   // Summary & History
   else if (act === 'save-round') {
@@ -4813,6 +4857,21 @@ window.addEventListener('resize', syncStickyMetrics);
 window.addEventListener('scroll', syncStickyMetrics, { passive: true });
 
 /* ===== 18. Init ===== */
+(function(){
+  try {
+    var sp = new URLSearchParams(window.location.search || '');
+    var adm = sp.get('admin');
+    if (adm && String(adm) === String(ADMIN_PIN)) {
+      S.isAdmin = true;
+      safeStore.set(KEY_ADMIN, true);
+      if (window.history && window.history.replaceState) {
+        sp.delete('admin');
+        var cleanQ = sp.toString();
+        window.history.replaceState({}, '', window.location.pathname + (cleanQ ? ('?' + cleanQ) : '') + (window.location.hash || ''));
+      }
+    }
+  } catch (e) {}
+})();
 renderAll();
 if (S.sheetUrl) { setTimeout(function(){ syncMembersFromSheet(S.sheetUrl, true); }, 600); }
 })();
