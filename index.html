@@ -1684,7 +1684,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.25</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.26</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1787,7 +1787,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.25 · 불러온 경기' : ('v1.5.25 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.26 · 불러온 경기' : ('v1.5.26 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2888,7 +2888,7 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
   var html = '<div class="modal"><div class="m-hdr"><h2>🖼️ 결과 이미지 미리보기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body" style="text-align:center;">';
   html += '<img src="' + dataUrl + '" style="width:100%;border-radius:10px;border:1.5px solid var(--bd);margin-bottom:8px;">';
   html += '<a href="' + dataUrl + '" download="' + esc(filename) + '" class="abtn abtn-g" style="text-decoration:none;width:100%;">⬇ PNG 이미지 저장</a>';
-  html += '<p style="font-size:12px;color:var(--sub);margin:8px 0 0;">모바일에서 저장이 안 될 경우 위 이미지를 길게 눌러 [이미지 저장]을 선택하세요.<br><span style="color:#15803d;font-weight:800;">※ 이 PNG 원본 이미지에는 경기 데이터가 내장되어 앱에서 다시 불러올 수 있습니다. (카톡 전송 시 '원본' 권장)</span></p>';
+  html += '<p style="font-size:12px;color:var(--sub);margin:8px 0 0;">모바일에서 저장이 안 될 경우 위 이미지를 길게 눌러 [이미지 저장]을 선택하세요.<br><span style="color:#15803d;font-weight:800;">※ 이 PNG 원본 이미지에는 경기 데이터가 내장되어 앱에서 다시 불러올 수 있습니다. (카톡 전송 시 “원본” 권장)</span></p>';
   html += '</div></div>';
   document.getElementById('imgModal').innerHTML = html;
   document.getElementById('imgModal').classList.add('open');
@@ -4170,7 +4170,7 @@ document.addEventListener('change', function(e) {
     rd.onload = function(ev) {
       var payload = extractJsonFromPngBuffer(ev.target.result);
       if (!payload || !Array.isArray(payload.entries)) {
-        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.25 이상 PNG 원본 이미지를 선택해 주세요.');
+        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.26 이상 PNG 원본 이미지를 선택해 주세요.');
         return;
       }
       var nowMsI = Date.now();
