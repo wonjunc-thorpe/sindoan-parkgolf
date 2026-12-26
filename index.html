@@ -232,7 +232,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .hdr-h1 { margin: 0; font-size: 16.5px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
 .hdr-sub { font-size: 11px; color: #bbf7d0; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hdr-maker { font-size: 10.5px; font-weight: 800; color: #fef08a; background: rgba(255,255,255,.14); border: 1px solid rgba(254,240,138,.5); border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0; }
-.hdr-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px; }
+.hdr-acts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 7px; }
 .hbtn { border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.14); color: #fff; border-radius: 8px; padding: 6px 4px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; text-align: center; }
 .hbtn.on { background: #fef08a; color: #14532d; border-color: #fde047; }
 
@@ -687,6 +687,20 @@ body.font-xl .an-tbl { font-size: 15px; }
 body.font-lg .flt-btn { font-size: 14px; padding: 7px 11px; }
 body.font-xl .flt-btn { font-size: 15.5px; padding: 8px 12px; }
 
+
+/* User Manual Modal */
+.mn-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.mn-tab { border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.mn-tab.on { background: var(--g-dark); color: #fff; border-color: var(--g-dark); }
+.mn-sec { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 12px; margin-bottom: 9px; }
+.mn-sec h3 { margin: 0 0 7px; font-size: 14.5px; font-weight: 900; color: var(--g-dark); display: flex; align-items: center; gap: 5px; }
+.mn-list { margin: 0; padding-left: 17px; display: flex; flex-direction: column; gap: 5px; font-size: 12.8px; line-height: 1.5; color: #1e293b; font-weight: 700; }
+.mn-ex { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 9px; margin-top: 6px; font-size: 12.2px; color: #0f172a; line-height: 1.55; }
+.mn-ex b { color: #1d4ed8; }
+.mn-tip { margin-top: 7px; background: #fefce8; border: 1px solid #fde047; color: #854d0e; border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 800; line-height: 1.45; }
+body.font-lg .mn-list { font-size: 14px; }
+body.font-xl .mn-list { font-size: 15.5px; }
+
 </style>
 </head>
 <body>
@@ -708,6 +722,7 @@ body.font-xl .flt-btn { font-size: 15.5px; padding: 8px 12px; }
       <button class="hbtn" data-act="open-reset">초기화</button>
       <button class="hbtn inst" id="btnInstall" data-act="install-app">📲 설치</button>
       <button class="hbtn" data-act="open-share">📤 공유</button>
+      <button class="hbtn" data-act="open-manual" style="background:rgba(254,240,138,.22);border-color:rgba(254,240,138,.75);">📖 사용법</button>
     </div>
   </header>
   <nav class="tabs" id="tabBar"></nav>
@@ -726,6 +741,7 @@ body.font-xl .flt-btn { font-size: 15.5px; padding: 8px 12px; }
 <div class="modal-bg center" id="textModal"></div>
 <div class="modal-bg center" id="guideModal"></div>
 <div class="modal-bg center" id="aggEditModal"></div>
+<div class="modal-bg" id="manualModal"></div>
 
 <div class="toast" id="toastBox"><span id="toastMsg"></span><button id="toastUndo" data-act="undo-reset" style="display:none;">↩ 되돌리기</button></div>
 
@@ -1684,7 +1700,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.29</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.30</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1787,7 +1803,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.29 · 불러온 경기' : ('v1.5.29 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.30 · 불러온 경기' : ('v1.5.30 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3129,6 +3145,98 @@ function showTextCopyModal(text) {
   document.getElementById('textModal').classList.add('open');
 }
 
+
+var _manualTab = 'all';
+function openManualModal(tab) {
+  if (tab) _manualTab = tab;
+  var t = _manualTab || 'all';
+  var tabs = [
+    { id:'all', lbl:'전체보기' },
+    { id:'font', lbl:'글씨크기' },
+    { id:'voice', lbl:'음성입력' },
+    { id:'import', lbl:'타조불러오기' },
+    { id:'agg', lbl:'결과종합' },
+    { id:'an', lbl:'기록분석' },
+    { id:'share', lbl:'단톡방공유' }
+  ];
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  html += '<div class="mn-tabs">';
+  tabs.forEach(function(tb){
+    html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
+  });
+  html += '</div>';
+
+  if (t === 'all' || t === 'font') {
+    html += '<div class="mn-sec"><h3>🔎 1. 글씨 크기 조정</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li>화면 맨 위 <b>[큰글씨]</b> 버튼을 누를 때마다 <b>보통 → 큰글씨 → 특대글씨</b> 순서로 크기가 바뀝니다.</li>';
+    html += '<li>설정한 글씨 크기는 자동 저장되어 다음에 앱을 열 때도 그대로 유지됩니다.</li>';
+    html += '</ul></div>';
+  }
+
+  if (t === 'all' || t === 'voice') {
+    html += '<div class="mn-sec"><h3>🎙️ 2. 음성으로 스코어 입력 (다양한 방법)</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li>스코어카드 상단 <b>[🎙️ 음성입력]</b> 버튼을 눌러 마이크를 켠 뒤 아래처럼 말해 보세요.</li>';
+    html += '<li><b>숫자·골프 용어 입력:</b> 현재 선택된 칸에 바로 입력되고 다음 칸으로 이동합니다.</li>';
+    html += '<li><b>선수 이름 + 점수:</b> 한 명 또는 여러 명을 한 번에 말할 수 있으며 비슷한 발음도 자동 보정됩니다.</li>';
+    html += '<li><b>조원 순서대로 연속 입력:</b> 1번~4번 선수 점수를 이어서 말하면 한 번에 채워집니다.</li>';
+    html += '<li><b>이동·수정 명령어:</b> 말로 코스/홀 이동과 취소가 가능합니다.</li>';
+    html += '</ul>';
+    html += '<div class="mn-ex">';
+    html += '• <b>한 명씩:</b> “파”, “버디”, “이글”, “보기”, “더블”, “홀인원”, “3타”, “4”<br>';
+    html += '• <b>이름 지정:</b> “홍길동 파”, “김철수 버디 이영희 4타”, “1번 파 2번 보기”<br>';
+    html += '• <b>연속 입력:</b> “3 4 3 5”, “파 버디 파 보기”<br>';
+    html += '• <b>이동·취소:</b> “다음”, “이전”, “5번홀”, “B코스”, “B코스 3번홀”, “되돌리기”, “지우기”';
+    html += '</div>';
+    html += '<div class="mn-tip">💡 음성 입력을 끝내려면 [🎙️ 음성입력] 버튼을 다시 눌러 꺼 주세요.</div></div>';
+  }
+
+  if (t === 'all' || t === 'import') {
+    html += '<div class="mn-sec"><h3>📥 3. 다른 조 스코어카드 불러오기</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li><b>방법 ① 결과 이미지(PNG) 불러오기 (추천):</b> <b>[전체]</b> 탭 → <b>[🖼️ 저장된 결과 이미지 불러오기]</b>를 눌러 다른 조가 공유한 PNG 원본 이미지를 선택합니다.</li>';
+    html += '<li>홀별 타수까지 스코어카드와 <b>저장된 경기 기록함</b>에 그대로 복원되어 바로 <b>개인 기록 분석</b>이 가능합니다.</li>';
+    html += '<li><b>방법 ② 카톡 텍스트 불러오기:</b> <b>[🏆종합]</b> 탭에 카톡 결과 메시지를 붙여넣어 순위표에 합칠 수 있습니다.</li>';
+    html += '</ul>';
+    html += '<div class="mn-tip">⚠️ 카톡으로 결과 이미지를 주고받을 때는 반드시 <b>“원본”</b> 화질로 전송·저장해야 홀별 데이터가 유지됩니다.</div></div>';
+  }
+
+  if (t === 'all' || t === 'agg') {
+    html += '<div class="mn-sec"><h3>🏆 4. 경기결과 종합 (여러 조 합산)</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li><b>카톡 텍스트 집계:</b> 각 조가 단톡방에 올린 경기결과 메시지를 복사해 <b>[🏆종합]</b> 탭 입력창에 붙여넣고 <b>[📥 종합 집계하기]</b>를 누릅니다. (여러 조를 한꺼번에 붙여넣어도 자동 분리)</li>';
+    html += '<li><b>결과 이미지 일괄 집계:</b> <b>[🖼️ 경기결과 이미지 불러오기]</b>로 여러 조의 PNG 원본 이미지를 한 번에 선택하면 자동 합산되며, 홀별 기록함에도 함께 저장됩니다.</li>';
+    html += '<li><b>우리 조 / 기록함 추가:</b> <b>[➕ 현재 우리 조 추가]</b> 또는 <b>[📂 기록함 추가]</b>로 바로 반영할 수 있습니다.</li>';
+    html += '<li><b>정렬·저장:</b> 동타 기준(백카운트 D→A / 언더파 기록순)과 36홀·18홀 필터를 고른 뒤 <b>[💾 전체 개인순위표 경기결과에 저장]</b>을 누르면 기록함에 보관됩니다.</li>';
+    html += '</ul></div>';
+  }
+
+  if (t === 'all' || t === 'an') {
+    html += '<div class="mn-sec"><h3>📈 5. 개인 기록 분석</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li><b>저장 기록함 분석:</b> <b>[📈분석]</b> 탭 → <b>[📂 저장 기록함]</b>에서 <b>전체 누적</b> 또는 <b>개별 경기</b>를 선택해 선수별 평균 타수, 18홀 환산, 효자홀·약점홀, 도넛 차트(버디이하·파·보기·더블이상)를 확인합니다.</li>';
+    html += '<li><b>불러온 경기 바로 분석:</b> <b>[전체]</b> 탭의 <b>[📈 불러온 경기 분석]</b> 버튼이나 기록함의 <b>[📈 분석]</b> 버튼을 누르면 해당 경기만 즉시 분석합니다.</li>';
+    html += '</ul>';
+    html += '<div class="mn-tip">※ 기록함의 🏆종합순위 저장본은 합계만 있어 홀별 분석에서는 자동 제외됩니다.</div></div>';
+  }
+
+  if (t === 'all' || t === 'share') {
+    html += '<div class="mn-sec"><h3>💬 6. 단톡방에 결과 올리는 방법</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li><b>텍스트로 올리기:</b> <b>[전체]</b> 탭 <b>[📋 카톡 결과 복사]</b>(또는 <b>[🏆종합]</b> 탭 <b>[📋 종합순위 카톡 복사]</b>)를 누른 뒤 단톡방 입력창에 길게 눌러 <b>붙여넣기</b>합니다.</li>';
+    html += '<li><b>이미지로 올리기 (홀별 타수 포함):</b> <b>[🖼️ 결과 이미지 저장]</b> → <b>[⬇ PNG 이미지 저장]</b>(안 될 경우 이미지를 길게 눌러 저장) 후 단톡방에 올립니다.</li>';
+    html += '<li><b>앱 주소 공유:</b> 맨 위 <b>[📤 공유]</b> 버튼으로 클럽 회원들에게 앱 링크를 보낼 수 있습니다.</li>';
+    html += '</ul>';
+    html += '<div class="mn-tip">💡 단톡방에 결과 이미지를 올릴 때 <b>“원본”</b>으로 전송하면 총무님이나 다른 회원도 앱에서 바로 불러와 종합 집계·분석할 수 있습니다.</div></div>';
+  }
+
+  html += '<button class="abtn abtn-g" style="width:100%;margin-top:4px;" data-act="close-modals">닫기</button>';
+  html += '</div></div>';
+  document.getElementById('manualModal').innerHTML = html;
+  document.getElementById('manualModal').classList.add('open');
+}
+
 function closeModals() {
   document.querySelectorAll('.modal-bg').forEach(function(el){ el.classList.remove('open'); });
 }
@@ -4302,6 +4410,8 @@ document.addEventListener('click', function(e) {
     location.href = 'intent://' + cleanUrl + '#Intent;scheme=https;package=com.android.chrome;end';
   }
   else if (act === 'open-share') { closeModals(); openShareModal(); }
+  else if (act === 'open-manual') { closeModals(); openManualModal('all'); }
+  else if (act === 'manual-tab') { openManualModal(el.getAttribute('data-v') || 'all'); }
   else if (act === 'share-copy-url') {
     var uVal = document.getElementById('shareUrlIn').value.trim();
     if (!uVal) { showToast('먼저 앱 주소를 입력해 주세요.'); return; }
