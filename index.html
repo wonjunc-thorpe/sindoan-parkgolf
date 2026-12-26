@@ -730,264 +730,12 @@ var safeStore = {
   },
   set: function(k, val) {
     memStore[k] = val;
-    try { window.localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
-  }
-};
-
-/* ===== 1b. PWA Install & Environment Detection ===== */
-var deferredInstallPrompt = null;
-var installBannerDismissed = false;
-
-function getEnv() {
-  var ua = navigator.userAgent || '';
-  var isKakao = /KAKAOTALK/i.test(ua);
-  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var isAndroid = /Android/i.test(ua);
-  var isSamsung = /SamsungBrowser/i.test(ua);
-  var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-  var isHttps = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
-  return { isKakao:isKakao, isIOS:isIOS, isAndroid:isAndroid, isSamsung:isSamsung, isStandalone:isStandalone, isHttps:isHttps };
-}
-
-window.addEventListener('beforeinstallprompt', function(e) {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  renderInstallUi();
-});
-
-window.addEventListener('appinstalled', function() {
-  deferredInstallPrompt = null;
-  installBannerDismissed = true;
-  renderInstallUi();
-  closeModals();
-  showToast('🎉 핸드폰 홈 화면에 앱이 설치되었습니다!');
-});
-
-function triggerNativeInstall() {
-  if (!deferredInstallPrompt) {
-    openInstallModal();
-    return;
-  }
-  var p = deferredInstallPrompt;
-  deferredInstallPrompt = null;
-  try {
-    p.prompt();
-    p.userChoice.then(function(choice) {
-      if (choice && choice.outcome === 'accepted') {
-        showToast('🎉 앱 설치를 시작했습니다! 홈 화면에서 아이콘을 확인하세요.');
-        installBannerDismissed = true;
-        closeModals();
-      } else {
-        showToast('설치가 취소되었습니다. 언제든 상단 [📲 설치]를 눌러 설치할 수 있습니다.');
-      }
-      renderInstallUi();
-    }).catch(function() { openInstallModal(); });
-  } catch (err) {
-    openInstallModal();
-  }
-}
-
-function renderInstallUi() {
-  var env = getEnv();
-  var btn = document.getElementById('btnInstall');
-  if (btn) {
-    if (env.isStandalone) {
-      btn.textContent = '✅ 앱';
-      btn.classList.add('installed');
-    } else {
-      btn.textContent = '📲 설치';
-      btn.classList.remove('installed');
+    try {
+      window.localStorage.setItem(k, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      return false;
     }
-  }
-  var wrap = document.getElementById('installBanner');
-  if (!wrap) return;
-  if (env.isStandalone || installBannerDismissed) {
-    wrap.innerHTML = '';
-    return;
-  }
-  var html = '<div class="inst-banner"><div class="inst-banner-in' + (env.isKakao ? ' kakao' : '') + '">';
-  if (env.isKakao) {
-    html += '<div class="inst-b-txt">💬 카톡 화면에서는 앱 설치가 제한돼요<small>' + (env.isAndroid ? '크롬으로 열면 원터치로 설치됩니다.' : 'Safari로 열기 후 홈 화면에 추가하세요.') + '</small></div>';
-    html += '<div class="inst-b-acts">';
-    if (env.isAndroid && env.isHttps) {
-      html += '<button class="inst-go kakao" data-act="open-chrome">크롬 열기</button>';
-    } else {
-      html += '<button class="inst-go kakao" data-act="open-install-modal">설치 방법</button>';
-    }
-    html += '<button class="inst-x" data-act="dismiss-install" aria-label="닫기">×</button></div>';
-  } else if (deferredInstallPrompt) {
-    html += '<div class="inst-b-txt">📲 홈 화면에 앱으로 바로 설치하세요!<small>오프라인에서도 빠르게 실행됩니다.</small></div>';
-    html += '<div class="inst-b-acts"><button class="inst-go" data-act="install-now">앱 설치하기</button><button class="inst-x" data-act="dismiss-install" aria-label="닫기">×</button></div>';
-  } else {
-    html += '<div class="inst-b-txt">📲 스마트폰 홈 화면에 앱으로 깔아 쓰세요<small>아이콘을 누르면 바로 스코어카드가 열립니다.</small></div>';
-    html += '<div class="inst-b-acts"><button class="inst-go" data-act="open-install-modal">앱 설치하기</button><button class="inst-x" data-act="dismiss-install" aria-label="닫기">×</button></div>';
-  }
-  html += '</div></div>';
-  wrap.innerHTML = html;
-}
-
-/* ===== 2. Course & Member Constants ===== */
-var COURSES = {
-  A: { name:'A코스', color:'#dc2626', holes:[[63,4],[45,3],[46,3],[64,4],[45,3],[125,5],[78,4],[48,3],[69,4]], par:33, dist:583 },
-  B: { name:'B코스', color:'#2563eb', holes:[[120,5],[75,4],[43,3],[78,4],[70,4],[60,3],[59,3],[86,4],[40,3]], par:33, dist:631 },
-  C: { name:'C코스', color:'#d97706', holes:[[77,4],[43,3],[130,5],[58,3],[42,3],[70,4],[42,3],[60,4],[73,4]], par:33, dist:595 },
-  D: { name:'D코스', color:'#475569', holes:[[58,3],[72,4],[76,4],[43,3],[41,3],[122,5],[42,3],[72,4],[62,4]], par:33, dist:588 }
-};
-var CKEYS = ['A','B','C','D'];
-
-var DEFAULT_MEMBERS = [
-  '강경숙', '고현선', '권오영', '김교민', '김만숙', '김명희',
-  '김미경', '김병남', '김병연', '김봉자', '김소정', '김순례',
-  '김순영', '김영랑', '김은희', '김임복', '김태길', '남보현',
-  '도병희', '문금홍', '박경숙', '박이규', '박진학', '배정희',
-  '서보암', '송은경', '신민경', '신중교', '신창대', '양진영',
-  '오동숙', '오명옥', '우서영', '육상길', '윤재일', '이상옥(상아)',
-  '이은영', '이은자', '이은희', '이인화', '이정하', '이지선',
-  '이현숙', '임강수', '장찬경', '장향숙', '전은주', '전해경',
-  '정나경', '정은주', '정재민', '정지운', '정태엽', '조선희',
-  '조우현', '조은옥', '주호진', '지주연', '천해옥', '최경자',
-  '최동욱', '최승희', '최원준', '최윤원', '한명순', '허현숙',
-  '홍성렬', '황인영'
-];
-
-var CHO_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-var CHO_FILTERS = ['전체','ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-
-var KEY_STATE = 'sindoan_pg_state_v6';
-var KEY_MEMBERS = 'sindoan_pg_members_v6';
-var KEY_HIST = 'sindoan_pg_hist_v6';
-var KEY_AGG = 'sindoan_pg_agg_v6';
-var KEY_GUIDES = 'sindoan_pg_guides_v6';
-var KEY_URL = 'sindoan_pg_url_v6';
-var KEY_SIGN = 'sindoan_pg_sign_v6';
-
-function nowTimeKstStr() {
-  var d = new Date(Date.now() + 9 * 3600 * 1000);
-  var hh = String(d.getUTCHours()).padStart(2, '0');
-  var mm = String(d.getUTCMinutes()).padStart(2, '0');
-  return hh + ':' + mm;
-}
-
-function formatSavedStamp(hItem) {
-  var dt = (hItem && hItem.date) || '';
-  var tm = (hItem && hItem.savedTime) || '';
-  if (!tm && hItem && hItem.savedAt) {
-    var d = new Date(Number(hItem.savedAt) + 9 * 3600 * 1000);
-    if (!isNaN(d.getTime())) {
-      tm = String(d.getUTCHours()).padStart(2,'0') + ':' + String(d.getUTCMinutes()).padStart(2,'0');
-    }
-  }
-  return tm ? (dt + ' ' + tm) : dt;
-}
-
-function todayStr() {
-  // Always use Korea Standard Time (KST, UTC+9; no DST) to avoid UTC previous-day offset
-  var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-  var y = kst.getUTCFullYear();
-  var m = String(kst.getUTCMonth() + 1).padStart(2, '0');
-  var day = String(kst.getUTCDate()).padStart(2, '0');
-  return y + '-' + m + '-' + day;
-}
-function esc(s) {
-  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function emptyScores() {
-  var o = {};
-  CKEYS.forEach(function(c){
-    o[c] = Array.from({length:9}, function(){ return [null,null,null,null]; });
-  });
-  return o;
-}
-function sortKo(arr) {
-  return arr.slice().sort(function(a,b){ return a.localeCompare(b, 'ko'); });
-}
-function getChosung(str) {
-  var out = '';
-  for (var i = 0; i < str.length; i++) {
-    var code = str.charCodeAt(i) - 0xAC00;
-    if (code >= 0 && code <= 11171) {
-      out += CHO_LIST[Math.floor(code / 588)];
-    } else {
-      out += str[i];
-    }
-  }
-  return out;
-}
-
-/* ===== 3. Default Hole Guides (36 Holes) ===== */
-function getDefaultGuide(c, hIdx) {
-  var info = COURSES[c].holes[hIdx];
-  var dist = info[0], par = info[1], num = hIdx + 1;
-  var shape = 'straight';
-  var tee = '', warn = '', green = '';
-  if (par === 5) {
-    shape = (c === 'A' || c === 'C') ? 'dogleg-r' : 'dogleg-l';
-    tee = dist + 'm 롱홀입니다. 힘 빼고 페어웨이 중앙보다 약간 안전한 쪽으로 60~70m 티샷을 보내는 것이 유리합니다.';
-    warn = '과욕을 부린 강타는 좌·우 OB 및 인접 홀 유입 위험이 큽니다. 2타째 거리 조절에 집중하세요.';
-    green = '3온 1~2퍼트 전략으로 버디 또는 안정적인 파를 노리세요. 그린 주변 런(굴림)을 계산해 짧게 떨어뜨리는 것이 좋습니다.';
-  } else if (par === 4) {
-    shape = (num % 2 === 0) ? 'dogleg-l' : 'dogleg-r';
-    tee = dist + 'm 미들홀입니다. 페어웨이 중앙을 보고 안정적으로 티샷해 세컨드 어프로치 각도를 확보하세요.';
-    warn = '양쪽 경계선과 수목 주변 경사를 주의하고, 슬라이스·훅이 나지 않도록 일정한 리듬으로 스윙하세요.';
-    green = '그린 입구에서 굴려 올리는 러닝 어프로치가 효과적입니다. 오르막 퍼팅이 남도록 홀컵 아래쪽을 공략하세요.';
-  } else {
-    shape = 'short';
-    tee = dist + 'm 숏홀입니다. 무리한 풀스윙보다 방향성과 거리감에 집중해 원온을 노려보세요.';
-    warn = '그린을 넘어가면 내리막 역퍼팅이나 OB 위험이 있어 캐리 거리를 약간 짧게 잡는 것이 안전합니다.';
-    green = '원온 후 1퍼트 버디 찬스! 핀 위치와 그린 결을 먼저 확인하고 부드럽게 스트로크하세요.';
-  }
-  // Specific tweaks matching signboard layout
-  if (c === 'A' && num === 1) { tee = '63m 시작 홀(A-1). 현위치 좌측 사선 라인을 따라 중앙 공략으로 부드럽게 출발하세요.'; }
-  if (c === 'A' && num === 6) { tee = '125m A코스 최장 파5. 현위치 우측 상단 라인을 따라 2단 공략이 정석입니다.'; }
-  if (c === 'B' && num === 1) { tee = '120m B코스 최장 파5. 구장 우측 최상단 직선 구간으로 중앙 티샷이 핵심입니다.'; }
-  if (c === 'C' && num === 1) { tee = '77m C코스 시작 홀(C-1). 협회사무실 위쪽에서 우측 상단 방향으로 안정적 티샷을 보내세요.'; }
-  if (c === 'C' && num === 3) { tee = '130m 구장 최장 홀(파5). 3타 공략을 전제로 페어웨이 중앙을 지키는 것이 스코어를 줄이는 비결입니다.'; }
-  if (c === 'D' && num === 6) { tee = '122m D코스 최장 파5. 구장 좌측 하단 긴 직선 구간으로 우측 경계를 의식해 중앙 좌측을 노리세요.'; }
-  return { shape: shape, tee: tee, warn: warn, green: green, photo: '' };
-}
-
-/* ===== 4. App State ===== */
-var INIT_TODAY = todayStr();
-var savedState = safeStore.get(KEY_STATE, null);
-var savedAgg = safeStore.get(KEY_AGG, null);
-var OLD_AGG_TITLE = '계룡시 신도안 파크골프팀 종합순위';
-var NEW_AGG_TITLE = '계룡 신도안파크골프클럽 종합순위';
-var initAggTitle = (savedAgg && savedAgg.title) ? savedAgg.title : NEW_AGG_TITLE;
-var aggTitleMigrated = (initAggTitle === OLD_AGG_TITLE);
-if (aggTitleMigrated) initAggTitle = NEW_AGG_TITLE;
-var initAgg = (savedAgg && typeof savedAgg === 'object')
-  ? {
-      title: initAggTitle,
-      date: INIT_TODAY,
-      tie: savedAgg.tie || 'back',
-      filter: savedAgg.filter || 'all',
-      rows: Array.isArray(savedAgg.rows) ? savedAgg.rows : []
-    }
-  : { title:NEW_AGG_TITLE, date:INIT_TODAY, tie:'back', filter:'all', rows:[] };
-
-var S = {
-  tab: (savedState && savedState.tab) || 'A',
-  pCount: (savedState && savedState.pCount) || 4,
-  players: (savedState && savedState.players && savedState.players.length === 4) ? savedState.players : ['플레이어 1','플레이어 2','플레이어 3','플레이어 4'],
-  date: INIT_TODAY,
-  scores: (savedState && savedState.scores) ? savedState.scores : emptyScores(),
-  fontLevel: (savedState && typeof savedState.fontLevel === 'number')
-    ? Math.max(0, Math.min(2, savedState.fontLevel))
-    : ((savedState && savedState.bigFont) ? 1 : 0),
-  autoNext: (savedState && typeof savedState.autoNext === 'boolean') ? savedState.autoNext : true,
-  focus: { c:'A', h:0, p:0 },
-  dockOpen: true,
-  numpadOpen: false,
-  directOnly: false,
-  voice: {
-    open: false,
-    listening: false,
-    continuous: false,
-    tts: !!(savedState && savedState.voiceTts),
-    transcript: '',
-    msg: '',
-    msgType: '',
-    lastErr: ''
   },
   undoStack: [],
   resetBackup: null,
@@ -1019,6 +767,7 @@ var S = {
   savedUrl: safeStore.get(KEY_URL, ''),
   pm: { slot:0, q:'', cho:'전체', delMode:false },
   an: { player:'', course:'ALL', mode:'history' },
+  histFilter: 'all',
   loadedFromHist: null,
   hg: { c:'A', h:0, editing:false },
   aggEditIdx: -1
@@ -1038,7 +787,7 @@ function saveState() {
   });
 }
 function saveMembers() { safeStore.set(KEY_MEMBERS, S.members); }
-function saveHistory() { safeStore.set(KEY_HIST, S.history); }
+function saveHistory() { return safeStore.set(KEY_HIST, S.history); }
 function saveAgg() { safeStore.set(KEY_AGG, S.agg); }
 function saveGuides() { safeStore.set(KEY_GUIDES, S.guides); }
 if (savedState && savedState.date !== INIT_TODAY) saveState();
@@ -1512,11 +1261,20 @@ function renderSummaryView() {
   html += '</div></div>';
 
   // Saved Match History
-  html += '<div class="card" id="historySec"><div class="card-title"><span>📂 저장된 경기 기록함 (' + S.history.length + '건)</span></div>';
-  if (S.history.length === 0) {
-    html += '<p style="text-align:center;color:var(--sub);font-size:13px;padding:12px 0;">저장된 경기 기록이 없습니다.</p>';
+  var histF = S.histFilter || 'all';
+  var aggCount = (S.history || []).filter(function(x){ return x && x.isAgg; }).length;
+  html += '<div class="card" id="historySec"><div class="card-title"><span>📂 저장된 경기 기록함 (' + S.history.length + '건)</span>'
+    + '<div style="display:flex;gap:4px;">'
+    + '<button class="flt-btn' + (histF === 'all' ? ' on' : '') + '" data-act="hist-flt" data-f="all">전체</button>'
+    + '<button class="flt-btn' + (histF === 'agg' ? ' on' : '') + '" data-act="hist-flt" data-f="agg">🏆종합순위 (' + aggCount + ')</button>'
+    + '</div></div>';
+  var shownHist = (S.history || []).map(function(hItem, idx){ return { item:hItem, idx:idx }; })
+    .filter(function(o){ return histF === 'all' ? true : !!(o.item && o.item.isAgg); });
+  if (shownHist.length === 0) {
+    html += '<p style="text-align:center;color:var(--sub);font-size:13px;padding:12px 0;">' + (histF === 'agg' ? '저장된 종합순위 기록이 없습니다.' : '저장된 경기 기록이 없습니다.') + '</p>';
   } else {
-    S.history.forEach(function(hItem, idx){
+    shownHist.forEach(function(o){
+      var hItem = o.item, idx = o.idx;
       var ents = hItem.entries || buildCurrentEntries(hItem.scores, hItem.players, hItem.pCount);
       var aggTag = hItem.isAgg ? ' <span style="background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:6px;padding:1px 5px;font-size:10.5px;font-weight:900;">🏆종합순위</span>' : '';
       html += '<div class="hist-item"><div class="hist-top"><span class="hist-date">📅 ' + esc(formatSavedStamp(hItem)) + ' (' + (hItem.pCount || ents.length) + '명)' + aggTag + '</span><div class="hist-acts">';
@@ -1622,7 +1380,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.18</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.19</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1723,7 +1481,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.18 · 불러온 경기' : ('v1.5.18 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.19 · 불러온 경기' : ('v1.5.19 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
@@ -3634,6 +3392,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'agg-tie') { S.agg.tie = el.getAttribute('data-v'); saveAgg(); renderAll(); }
   else if (act === 'agg-flt') { S.agg.filter = el.getAttribute('data-v'); saveAgg(); renderAll(); }
   else if (act === 'an-mode') { if (!S.an) S.an = { player:'', course:'ALL', mode:'history' }; S.an.mode = el.getAttribute('data-m') || 'history'; renderAnalyticsView(); }
+  else if (act === 'hist-flt') { S.histFilter = el.getAttribute('data-f') || 'all'; renderAll(); }
   else if (act === 'an-flt') { S.an.course = el.getAttribute('data-c'); renderAnalyticsView(); }
   else if (act === 'agg-del') {
     e.stopPropagation();
@@ -3684,8 +3443,18 @@ document.addEventListener('click', function(e) {
       entries: savedEntries
     });
     if (S.history.length > 40) S.history.pop();
-    saveHistory();
-    showToast('✅ 전체 개인순위표(' + savedEntries.length + '명)를 경기 기록함에 저장했습니다!');
+    var okSave = saveHistory();
+    S.histFilter = 'agg';
+    S.tab = 'ALL';
+    saveState();
+    renderAll();
+    if (okSave) {
+      showToast('✅ 전체 개인순위표(' + savedEntries.length + '명)를 경기 기록함에 저장했습니다!');
+    } else {
+      showToast('⚠️ 저장공간 한도로 브라우저 영구저장에 실패했습니다(이번 세션엔 표시됨).');
+    }
+    var hsA = document.getElementById('historySec');
+    if (hsA) hsA.scrollIntoView({ behavior:'smooth' });
   }
   else if (act === 'agg-copy') {
     var rk = getFilteredAgg();
