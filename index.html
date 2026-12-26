@@ -1684,7 +1684,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.26</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.27</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1787,7 +1787,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.26 · 불러온 경기' : ('v1.5.26 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.27 · 불러온 경기' : ('v1.5.27 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2725,12 +2725,60 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
     CLUB_LOGO_IMG.onerror = function(){ CLUB_LOGO_IMG = null; renderResultImage(title, dateStr, entries, filename, payload); };
     return;
   }
+
+  // Build hole-by-hole table data if scores exist (non-agg round)
+  var holeBlocks = [];
+  var holePlayers = [];
+  if (payload && !payload.isAgg && payload.scores && typeof payload.scores === 'object') {
+    var pCnt = Math.min(4, Math.max(1, parseInt(payload.pCount, 10) || (Array.isArray(payload.players) ? payload.players.length : 4)));
+    var pNames = Array.isArray(payload.players) ? payload.players : [];
+    for (var pi = 0; pi < pCnt; pi++) {
+      var hasAny = false;
+      CKEYS.forEach(function(ck){
+        var cs = payload.scores[ck];
+        if (!Array.isArray(cs)) return;
+        for (var h = 0; h < 9; h++) {
+          var v = Array.isArray(cs[h]) ? parseInt(cs[h][pi], 10) : NaN;
+          if (!isNaN(v) && v > 0) hasAny = true;
+        }
+      });
+      if (hasAny) {
+        holePlayers.push({ idx: pi, name: String(pNames[pi] || ('플레이어 ' + (pi + 1))).trim() });
+      }
+    }
+    if (holePlayers.length > 0) {
+      CKEYS.forEach(function(ck){
+        var cs = payload.scores[ck];
+        if (!Array.isArray(cs) || !COURSES[ck]) return;
+        var played = false;
+        holePlayers.forEach(function(hp){
+          for (var h = 0; h < 9; h++) {
+            var v = Array.isArray(cs[h]) ? parseInt(cs[h][hp.idx], 10) : NaN;
+            if (!isNaN(v) && v > 0) played = true;
+          }
+        });
+        if (played) holeBlocks.push(ck);
+      });
+    }
+  }
+
   var W = 840;
   var rowH = 58;
   var headH = 148;
   var tblHeadH = 44;
   var footH = 88;
-  var H = headH + tblHeadH + Math.max(1, entries.length) * rowH + footH;
+
+  // Height for hole-by-hole scorecard section
+  var hbSecTitleH = holeBlocks.length > 0 ? 44 : 0;
+  var hbCourseHdrH = 34;
+  var hbColHdrH = 30;
+  var hbParRowH = 28;
+  var hbPlayerRowH = 36;
+  var hbGapH = 14;
+  var hbBlockH = hbCourseHdrH + hbColHdrH + hbParRowH + holePlayers.length * hbPlayerRowH + hbGapH;
+  var holesTotalH = holeBlocks.length > 0 ? (hbSecTitleH + holeBlocks.length * hbBlockH + 8) : 0;
+
+  var H = headH + tblHeadH + Math.max(1, entries.length) * rowH + holesTotalH + footH;
 
   var cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -2804,6 +2852,16 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
   cols.forEach(function(c){ ctx.fillText(c.t, c.x, y + 29); });
 
   y += tblHeadH;
+  function drawRoundRect(rx, ry, rw, rh, rr) {
+    ctx.beginPath();
+    ctx.moveTo(rx + rr, ry);
+    ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, rr);
+    ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, rr);
+    ctx.arcTo(rx, ry + rh, rx, ry, rr);
+    ctx.arcTo(rx, ry, rx + rw, ry, rr);
+    ctx.closePath();
+  }
+
   function drawBadge(val, cx, cy, bg) {
     if (!val) {
       ctx.fillStyle = '#cbd5e1';
@@ -2812,14 +2870,7 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
       return;
     }
     ctx.fillStyle = bg;
-    var rx = cx - 20, ry = cy - 16, rw = 40, rh = 32, rr = 8;
-    ctx.beginPath();
-    ctx.moveTo(rx + rr, ry);
-    ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, rr);
-    ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, rr);
-    ctx.arcTo(rx, ry + rh, rx, ry, rr);
-    ctx.arcTo(rx, ry, rx + rw, ry, rr);
-    ctx.closePath();
+    drawRoundRect(cx - 20, cy - 16, 40, 32, 8);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 18px "Malgun Gothic", sans-serif';
@@ -2864,9 +2915,179 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
     drawBadge(e.hio, 780, cy, '#f59e0b');
 
     ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(0, y + rowH); ctx.lineTo(W, y + rowH); ctx.stroke();
     y += rowH;
   });
+
+  // Hole-by-hole Scorecard Section
+  if (holeBlocks.length > 0) {
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, y, W, holesTotalH);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#14532d';
+    ctx.font = '900 19px "Malgun Gothic", sans-serif';
+    ctx.fillText('📋 코스별 홀별 타수 기록표', 20, y + 30);
+    y += hbSecTitleH;
+
+    var cAccent = { A:'#dc2626', B:'#2563eb', C:'#ca8a04', D:'#475569' };
+    var padX = 16;
+    var tblW = W - padX * 2; // 808
+    var nameW = 140;
+    var holeW = 64; // 9 * 64 = 576
+    var sumW = tblW - nameW - holeW * 9; // 92
+
+    holeBlocks.forEach(function(ck){
+      var cInfo = COURSES[ck];
+      var cs = payload.scores[ck];
+      var boxH = hbCourseHdrH + hbColHdrH + hbParRowH + holePlayers.length * hbPlayerRowH;
+
+      // Card background & border
+      ctx.fillStyle = '#ffffff';
+      drawRoundRect(padX, y, tblW, boxH, 10);
+      ctx.fill();
+
+      // Course Header Strip
+      ctx.save();
+      drawRoundRect(padX, y, tblW, boxH, 10);
+      ctx.clip();
+
+      ctx.fillStyle = cAccent[ck] || '#14532d';
+      ctx.fillRect(padX, y, tblW, hbCourseHdrH);
+
+      var parTotal = 0;
+      for (var ph = 0; ph < 9; ph++) parTotal += cInfo.holes[ph][1];
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 16px "Malgun Gothic", sans-serif';
+      ctx.fillText(ck + '코스 홀별 타수  (PAR ' + parTotal + ')', padX + 14, y + 23);
+
+      var cy0 = y + hbCourseHdrH;
+
+      // Column Header Row (선수 | 1..9 | 합계)
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(padX, cy0, tblW, hbColHdrH);
+      ctx.fillStyle = '#334155';
+      ctx.font = '800 14px "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('선수', padX + nameW / 2, cy0 + 20);
+      for (var h = 0; h < 9; h++) {
+        ctx.fillText((h + 1) + 'H', padX + nameW + h * holeW + holeW / 2, cy0 + 20);
+      }
+      ctx.fillText('합계', padX + nameW + 9 * holeW + sumW / 2, cy0 + 20);
+
+      // Par Row
+      var cyPar = cy0 + hbColHdrH;
+      ctx.fillStyle = '#ecfdf5';
+      ctx.fillRect(padX, cyPar, tblW, hbParRowH);
+      ctx.fillStyle = '#15803d';
+      ctx.font = '800 13px "Malgun Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('PAR', padX + nameW / 2, cyPar + 19);
+      for (var h2 = 0; h2 < 9; h2++) {
+        ctx.fillText(String(cInfo.holes[h2][1]), padX + nameW + h2 * holeW + holeW / 2, cyPar + 19);
+      }
+      ctx.fillText(String(parTotal), padX + nameW + 9 * holeW + sumW / 2, cyPar + 19);
+
+      // Player Rows
+      var cyRow = cyPar + hbParRowH;
+      holePlayers.forEach(function(hp, rIdx){
+        if (rIdx % 2 === 1) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(padX, cyRow, tblW, hbPlayerRowH);
+        }
+        var midY = cyRow + hbPlayerRowH / 2;
+
+        // Player Name
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 15px "Malgun Gothic", sans-serif';
+        ctx.fillText(hp.name, padX + 12, midY + 5, nameW - 20);
+
+        // 9 Holes
+        var pSum = 0, pPar = 0, pCntH = 0;
+        ctx.textAlign = 'center';
+        for (var h3 = 0; h3 < 9; h3++) {
+          var cxH = padX + nameW + h3 * holeW + holeW / 2;
+          var rawV = Array.isArray(cs[h3]) ? parseInt(cs[h3][hp.idx], 10) : NaN;
+          var parV = cInfo.holes[h3][1];
+          if (!isNaN(rawV) && rawV > 0) {
+            pSum += rawV; pPar += parV; pCntH++;
+            var d = rawV - parV;
+            if (rawV === 1) {
+              ctx.fillStyle = '#f59e0b';
+              drawRoundRect(cxH - 16, midY - 12, 32, 24, 7); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.font = '900 15px "Malgun Gothic", sans-serif';
+            } else if (d <= -3) {
+              ctx.fillStyle = '#9333ea';
+              drawRoundRect(cxH - 16, midY - 12, 32, 24, 7); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.font = '900 15px "Malgun Gothic", sans-serif';
+            } else if (d === -2) {
+              ctx.fillStyle = '#ea580c';
+              drawRoundRect(cxH - 16, midY - 12, 32, 24, 7); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.font = '900 15px "Malgun Gothic", sans-serif';
+            } else if (d === -1) {
+              ctx.fillStyle = '#2563eb';
+              drawRoundRect(cxH - 16, midY - 12, 32, 24, 7); ctx.fill();
+              ctx.fillStyle = '#ffffff'; ctx.font = '900 15px "Malgun Gothic", sans-serif';
+            } else if (d === 0) {
+              ctx.fillStyle = '#dcfce7';
+              drawRoundRect(cxH - 16, midY - 12, 32, 24, 7); ctx.fill();
+              ctx.fillStyle = '#14532d'; ctx.font = '900 15px "Malgun Gothic", sans-serif';
+            } else if (d >= 2) {
+              ctx.fillStyle = '#dc2626'; ctx.font = '800 15px "Malgun Gothic", sans-serif';
+            } else {
+              ctx.fillStyle = '#334155'; ctx.font = '800 15px "Malgun Gothic", sans-serif';
+            }
+            ctx.fillText(String(rawV), cxH, midY + 5);
+          } else {
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '700 14px "Malgun Gothic", sans-serif';
+            ctx.fillText('-', cxH, midY + 5);
+          }
+        }
+
+        // Course Sum Cell
+        var cxS = padX + nameW + 9 * holeW + sumW / 2;
+        if (pCntH > 0) {
+          var cDiff = pSum - pPar;
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 15px "Malgun Gothic", sans-serif';
+          ctx.fillText(pSum + ' (' + fmtDiff(cDiff) + ')', cxS, midY + 5, sumW - 8);
+        } else {
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '700 14px "Malgun Gothic", sans-serif';
+          ctx.fillText('-', cxS, midY + 5);
+        }
+
+        // Row divider
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padX, cyRow); ctx.lineTo(padX + tblW, cyRow); ctx.stroke();
+
+        cyRow += hbPlayerRowH;
+      });
+
+      // Vertical grid lines
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (var vg = 0; vg <= 9; vg++) {
+        var vx = padX + nameW + vg * holeW;
+        ctx.beginPath(); ctx.moveTo(vx, cy0); ctx.lineTo(vx, y + boxH); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Card outer border
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      drawRoundRect(padX, y, tblW, boxH, 10);
+      ctx.stroke();
+
+      y += boxH + hbGapH;
+    });
+    y += 8;
+  }
 
   // Footer
   ctx.fillStyle = '#f0fdf4';
@@ -2888,7 +3109,7 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
   var html = '<div class="modal"><div class="m-hdr"><h2>🖼️ 결과 이미지 미리보기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body" style="text-align:center;">';
   html += '<img src="' + dataUrl + '" style="width:100%;border-radius:10px;border:1.5px solid var(--bd);margin-bottom:8px;">';
   html += '<a href="' + dataUrl + '" download="' + esc(filename) + '" class="abtn abtn-g" style="text-decoration:none;width:100%;">⬇ PNG 이미지 저장</a>';
-  html += '<p style="font-size:12px;color:var(--sub);margin:8px 0 0;">모바일에서 저장이 안 될 경우 위 이미지를 길게 눌러 [이미지 저장]을 선택하세요.<br><span style="color:#15803d;font-weight:800;">※ 이 PNG 원본 이미지에는 경기 데이터가 내장되어 앱에서 다시 불러올 수 있습니다. (카톡 전송 시 “원본” 권장)</span></p>';
+  html += '<p style="font-size:12px;color:var(--sub);margin:8px 0 0;">모바일에서 저장이 안 될 경우 위 이미지를 길게 눌러 [이미지 저장]을 선택하세요.<br><span style="color:#15803d;font-weight:800;">※ 이 PNG 원본 이미지에는 홀별 타수 경기 데이터가 내장되어 앱에서 다시 불러올 수 있습니다. (카톡 전송 시 “원본” 권장)</span></p>';
   html += '</div></div>';
   document.getElementById('imgModal').innerHTML = html;
   document.getElementById('imgModal').classList.add('open');
@@ -4170,7 +4391,7 @@ document.addEventListener('change', function(e) {
     rd.onload = function(ev) {
       var payload = extractJsonFromPngBuffer(ev.target.result);
       if (!payload || !Array.isArray(payload.entries)) {
-        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.26 이상 PNG 원본 이미지를 선택해 주세요.');
+        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.27 이상 PNG 원본 이미지를 선택해 주세요.');
         return;
       }
       var nowMsI = Date.now();
