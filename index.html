@@ -923,7 +923,35 @@ var KEY_SHEET_URL = 'sindoan_pg_sheet_url_v6';
 var DEFAULT_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1sSDV1c7M7wjlKtPiD75q26Kjjp4-6X1TjrFqXJVxtNA/edit?gid=0#gid=0';
 var KEY_ADMIN = 'sindoan_pg_admin_v6';
 // ▼ 관리자 모드 비밀번호 (상단 '만든이: Dr. Choi'를 5번 연속 터치해 해제)
-var ADMIN_PIN = '2022';
+var ADMIN_PIN = '2027';
+var KEY_EXT_ROSTER = 'sindoan_pg_ext_roster_v6';
+var KEY_EXT_SHEET_URL = 'sindoan_pg_ext_sheet_url_v6';
+// ▼ 관리자용: 타 클럽 전용 명단 구글 시트 기본 주소
+var DEFAULT_EXT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/1ymV9b28jCSVBx8SZWnybhN-l5a79Ce7yv8IjCbX_TAw/edit?gid=0#gid=0';
+
+var INIT_EXT_ROSTER = !!safeStore.get(KEY_EXT_ROSTER, false);
+var INIT_SHEET_PARAM_FOUND = false;
+(function(){
+  try {
+    var sp0 = new URLSearchParams(window.location.search || '');
+    var sh = (sp0.get('sheet') || '').trim();
+    if (sh) {
+      var gid0 = (sp0.get('gid') || '').trim();
+      var resolvedUrl = /^https?:\/\//i.test(sh)
+        ? sh
+        : ('https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sh) + '/gviz/tq?tqx=out:csv' + (gid0 ? ('&gid=' + encodeURIComponent(gid0)) : ''));
+      var prevUrl = safeStore.get(KEY_SHEET_URL, '');
+      var wasExt = !!safeStore.get(KEY_EXT_ROSTER, false);
+      INIT_EXT_ROSTER = true;
+      INIT_SHEET_PARAM_FOUND = true;
+      safeStore.set(KEY_EXT_ROSTER, true);
+      safeStore.set(KEY_SHEET_URL, resolvedUrl);
+      if (!wasExt || prevUrl !== resolvedUrl) {
+        safeStore.set(KEY_MEMBERS, []);
+      }
+    }
+  } catch (e) {}
+})();
 
 function nowTimeKstStr() {
   var d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -1059,6 +1087,7 @@ var S = {
   mapFilter: 'ALL',
   members: (function(){
     var stored = safeStore.get(KEY_MEMBERS, null);
+    if (INIT_EXT_ROSTER) return Array.isArray(stored) ? stored : [];
     if (!Array.isArray(stored) || !stored.length) return DEFAULT_MEMBERS.slice();
     var changed = false;
     var next = stored.filter(function(n){
@@ -1084,7 +1113,9 @@ var S = {
   pm: { slot:0, q:'', cho:'전체', delMode:false },
   an: { player:'', course:'ALL', mode:'history', histId:'ALL' },
   histFilter: 'all',
-  sheetUrl: safeStore.get(KEY_SHEET_URL, '') || DEFAULT_SHEET_CSV_URL,
+  sheetUrl: safeStore.get(KEY_SHEET_URL, '') || (INIT_EXT_ROSTER ? '' : DEFAULT_SHEET_CSV_URL),
+  extRoster: INIT_EXT_ROSTER,
+  extSheetUrl: safeStore.get(KEY_EXT_SHEET_URL, '') || DEFAULT_EXT_SHEET_URL,
   isAdmin: !!safeStore.get(KEY_ADMIN, false),
   guideTab: 'overview',
   loadedFromHist: null,
@@ -1799,7 +1830,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.35</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.38</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1902,7 +1933,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.35 · 불러온 경기' : ('v1.5.35 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.38 · 불러온 경기' : ('v1.5.38 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2529,12 +2560,19 @@ function renderPlayerModal() {
       + '<button type="button" data-act="admin-lock" style="border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;">🔒 숨기기</button>'
       + '</div></div>';
     html += '<div class="sheet-body" style="margin-top:0;">';
+    html += '<div style="font-size:11.5px;font-weight:800;color:#14532d;">우리 클럽(현재 기기) 시트 주소</div>';
     html += '<input type="url" class="txt-in" id="pmSheetUrlIn" value="' + esc(S.sheetUrl || '') + '" placeholder="구글 시트 공유 링크 또는 웹에 게시(CSV) 주소">';
     html += '<div class="sheet-btns">';
     html += '<button type="button" class="abtn abtn-g" data-act="pm-sheet-sync">🔄 지금 동기화</button>';
     html += '<button type="button" class="abtn abtn-s" data-act="pm-export-csv">📋 현재 명단 복사</button>';
     html += '</div>';
-    html += '<div class="sheet-help">• 구글 시트 A열에 회원 이름을 한 줄씩 적고 <b>[공유 → 링크가 있는 모든 사용자(뷰어)]</b>로 설정한 뒤 주소를 붙여넣으세요.<br>• 모든 회원에게 자동 적용하려면 <code>index.html</code>의 <code>DEFAULT_SHEET_CSV_URL</code>에 주소를 넣어 배포하면 됩니다.</div>';
+    html += '<div style="border-top:1px dashed #86efac;margin:4px 0 2px;padding-top:6px;font-size:11.5px;font-weight:800;color:#1d4ed8;">🔗 타 클럽 전용 시트 주소</div>';
+    html += '<input type="url" class="txt-in" id="pmExtSheetUrlIn" value="' + esc(S.extSheetUrl || DEFAULT_EXT_SHEET_URL) + '" placeholder="타 클럽 구글 시트 공유 링크">';
+    html += '<div class="sheet-btns">';
+    html += '<button type="button" class="abtn abtn-b" data-act="pm-copy-club-link">🔗 타 클럽 전용 링크</button>';
+    html += '<button type="button" class="abtn abtn-s" data-act="pm-reset-sindoan">🏠 신도안 명단 복귀</button>';
+    html += '</div>';
+    html += '<div class="sheet-help">• <b>타 클럽 배포:</b> <b>[🔗 타 클럽 전용 링크]</b>를 눌러 복사된 주소를 전달하면, 해당 클럽 회원 앱에는 신도안 명단 없이 위 타 클럽 시트 명단만 표시됩니다.</div>';
     html += '</div></div>';
   }
 
@@ -4260,6 +4298,36 @@ document.addEventListener('click', function(e) {
     if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
     showToast('🔒 관리자 메뉴를 숨겼습니다.');
   }
+  else if (act === 'pm-copy-club-link') {
+    var sIn2 = document.getElementById('pmExtSheetUrlIn');
+    var rawU = sIn2 ? sIn2.value.trim() : (S.extSheetUrl || DEFAULT_EXT_SHEET_URL);
+    if (rawU) {
+      S.extSheetUrl = rawU;
+      safeStore.set(KEY_EXT_SHEET_URL, rawU);
+    }
+    if (!rawU) { showToast('타 클럽 구글 시트 주소를 먼저 입력해 주세요.'); return; }
+    var baseU = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+      ? (window.location.origin + window.location.pathname)
+      : (safeStore.get(KEY_URL, '') || '');
+    if (!baseU) { showToast('앱 웹 주소(GitHub Pages)에서 실행해 주세요.'); return; }
+    var mId = rawU.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/i);
+    var mGid = rawU.match(/[?&#]gid=(\d+)/i);
+    var clubLink = mId
+      ? (baseU + '?sheet=' + encodeURIComponent(mId[1]) + (mGid ? ('&gid=' + encodeURIComponent(mGid[1])) : ''))
+      : (baseU + '?sheet=' + encodeURIComponent(rawU));
+    copyTextFallback(clubLink, '🔗 타 클럽 전용 링크가 복사되었습니다! 해당 클럽에 전달하세요.');
+  }
+  else if (act === 'pm-reset-sindoan') {
+    S.extRoster = false;
+    safeStore.set(KEY_EXT_ROSTER, false);
+    S.sheetUrl = DEFAULT_SHEET_CSV_URL;
+    saveSheetUrl();
+    S.members = DEFAULT_MEMBERS.slice();
+    saveMembers();
+    if (document.getElementById('playerModal').classList.contains('open')) renderPlayerModal();
+    if (S.sheetUrl) syncMembersFromSheet(S.sheetUrl, true);
+    showToast('🏠 신도안 클럽 기본 명단으로 복귀했습니다.');
+  }
 
   // Summary & History
   else if (act === 'save-round') {
@@ -4861,19 +4929,26 @@ window.addEventListener('scroll', syncStickyMetrics, { passive: true });
   try {
     var sp = new URLSearchParams(window.location.search || '');
     var adm = sp.get('admin');
+    var needClean = false;
     if (adm && String(adm) === String(ADMIN_PIN)) {
       S.isAdmin = true;
       safeStore.set(KEY_ADMIN, true);
-      if (window.history && window.history.replaceState) {
-        sp.delete('admin');
-        var cleanQ = sp.toString();
-        window.history.replaceState({}, '', window.location.pathname + (cleanQ ? ('?' + cleanQ) : '') + (window.location.hash || ''));
-      }
+      sp.delete('admin');
+      needClean = true;
+    }
+    if (INIT_SHEET_PARAM_FOUND) {
+      sp.delete('sheet');
+      sp.delete('gid');
+      needClean = true;
+    }
+    if (needClean && window.history && window.history.replaceState) {
+      var cleanQ = sp.toString();
+      window.history.replaceState({}, '', window.location.pathname + (cleanQ ? ('?' + cleanQ) : '') + (window.location.hash || ''));
     }
   } catch (e) {}
 })();
 renderAll();
-if (S.sheetUrl) { setTimeout(function(){ syncMembersFromSheet(S.sheetUrl, true); }, 600); }
+if (S.sheetUrl) { setTimeout(function(){ syncMembersFromSheet(S.sheetUrl, !INIT_SHEET_PARAM_FOUND); }, INIT_SHEET_PARAM_FOUND ? 100 : 600); }
 })();
 </script>
 </body>
