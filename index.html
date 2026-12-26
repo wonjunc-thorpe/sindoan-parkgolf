@@ -701,6 +701,15 @@ body.font-xl .flt-btn { font-size: 15.5px; padding: 8px 12px; }
 body.font-lg .mn-list { font-size: 14px; }
 body.font-xl .mn-list { font-size: 15.5px; }
 
+
+/* Google Sheet Roster Sync Box */
+.sheet-box { margin-top: 10px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 11px; padding: 9px 10px; }
+.sheet-box summary { font-size: 13px; font-weight: 900; color: var(--g-dark); cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.sheet-box summary::-webkit-details-marker { display: none; }
+.sheet-body { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sheet-help { font-size: 11.5px; color: #334155; line-height: 1.45; font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -909,6 +918,9 @@ var KEY_AGG = 'sindoan_pg_agg_v6';
 var KEY_GUIDES = 'sindoan_pg_guides_v6';
 var KEY_URL = 'sindoan_pg_url_v6';
 var KEY_SIGN = 'sindoan_pg_sign_v6';
+var KEY_SHEET_URL = 'sindoan_pg_sheet_url_v6';
+// ▼ 관리자용: 아래 따옴표 안에 구글 시트 주소(공유 링크 또는 웹에 게시 CSV 주소)를 넣고 깃허브에 올리면 모든 회원 앱에 자동 연동됩니다.
+var DEFAULT_SHEET_CSV_URL = '';
 
 function nowTimeKstStr() {
   var d = new Date(Date.now() + 9 * 3600 * 1000);
@@ -1069,6 +1081,7 @@ var S = {
   pm: { slot:0, q:'', cho:'전체', delMode:false },
   an: { player:'', course:'ALL', mode:'history', histId:'ALL' },
   histFilter: 'all',
+  sheetUrl: safeStore.get(KEY_SHEET_URL, '') || DEFAULT_SHEET_CSV_URL,
   guideTab: 'overview',
   loadedFromHist: null,
   hg: { c:'A', h:0, editing:false },
@@ -1089,6 +1102,88 @@ function saveState() {
   });
 }
 function saveMembers() { safeStore.set(KEY_MEMBERS, S.members); }
+function saveSheetUrl() { safeStore.set(KEY_SHEET_URL, S.sheetUrl || ''); }
+
+function normalizeSheetCsvUrl(rawUrl) {
+  var u = String(rawUrl || '').trim();
+  if (!u) return '';
+  if (/[?&](output=csv|format=csv|tqx=out:csv)/i.test(u)) return u;
+  var m = u.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/i);
+  if (m) {
+    var gidM = u.match(/[?&#]gid=(\d+)/i);
+    return 'https://docs.google.com/spreadsheets/d/' + m[1] + '/gviz/tq?tqx=out:csv' + (gidM ? ('&gid=' + gidM[1]) : '');
+  }
+  return u;
+}
+
+function parseMembersCsv(csvText) {
+  var lines = String(csvText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  var skipWords = /^(이름|성명|회원명|회원|성함|name|member|번호|no\.?|연번|순번)$/i;
+  var seen = {};
+  var out = [];
+  lines.forEach(function(line){
+    var raw = line.trim();
+    if (!raw) return;
+    var cells = raw.split(',').map(function(c){
+      return c.trim().replace(/^"+|"+$/g, '').trim();
+    });
+    var picked = '';
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (!c) continue;
+      if (/^\d+$/.test(c)) continue;
+      if (skipWords.test(c)) continue;
+      picked = c;
+      break;
+    }
+    if (picked && !seen[picked]) {
+      seen[picked] = true;
+      out.push(picked);
+    }
+  });
+  return sortKo(out);
+}
+
+function syncMembersFromSheet(rawUrl, silent) {
+  var csvUrl = normalizeSheetCsvUrl(rawUrl);
+  if (!csvUrl) {
+    if (!silent) showToast('구글 시트 주소를 먼저 입력해 주세요.');
+    return;
+  }
+  var fetchUrl = csvUrl + (csvUrl.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+  if (!silent) showToast('🔄 구글 시트에서 최신 명단을 불러오는 중...');
+  fetch(fetchUrl, { cache: 'no-store' })
+    .then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    })
+    .then(function(txt){
+      if (/<!DOCTYPE html|<html/i.test(txt.slice(0, 300))) {
+        throw new Error('NOT_PUBLIC_CSV');
+      }
+      var list = parseMembersCsv(txt);
+      if (!list.length) {
+        if (!silent) showToast('⚠️ 시트에서 회원 이름을 찾지 못했습니다. A열에 이름을 입력해 주세요.');
+        return;
+      }
+      var changed = (JSON.stringify(S.members) !== JSON.stringify(list));
+      S.members = list;
+      saveMembers();
+      if (document.getElementById('playerModal').classList.contains('open')) {
+        renderPlayerModal();
+      }
+      if (!silent) {
+        showToast('✅ 구글 시트 명단 동기화 완료! (총 ' + list.length + '명)');
+      } else if (changed) {
+        showToast('☁️ 최신 회원 명단(' + list.length + '명)이 자동 반영되었습니다.');
+      }
+    })
+    .catch(function(){
+      if (!silent) {
+        showToast('⚠️ 시트를 불러오지 못했습니다. 구글 시트 [링크가 있는 모든 사용자(뷰어)] 또는 [웹에 게시(CSV)] 설정을 확인해 주세요.');
+      }
+    });
+}
 function saveHistory() { return safeStore.set(KEY_HIST, S.history); }
 function saveAgg() { safeStore.set(KEY_AGG, S.agg); }
 function saveGuides() { safeStore.set(KEY_GUIDES, S.guides); }
@@ -1700,7 +1795,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.31</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.32</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1803,7 +1898,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.31 · 불러온 경기' : ('v1.5.31 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.32 · 불러온 경기' : ('v1.5.32 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2419,6 +2514,18 @@ function renderPlayerModal() {
   // Guest vs Add to Roster
   html += '<div class="guest-box"><input type="text" class="txt-in" id="pmGuestIn" placeholder="명단에 없는 이름 직접 입력">';
   html += '<div class="guest-btns"><button class="abtn abtn-s" data-act="pm-guest">이번만 적용(게스트)</button><button class="abtn abtn-g" data-act="pm-add-member">명단에 추가</button></div></div>';
+
+  // Google Sheets Roster Sync (Admin)
+  html += '<details class="sheet-box"' + (S.sheetUrl ? ' open' : '') + '>';
+  html += '<summary><span>☁️ 구글 시트 명단 연동 (관리자)</span><span style="font-size:11px;color:#15803d;">' + (S.sheetUrl ? '연동됨 ▾' : '설정 ▾') + '</span></summary>';
+  html += '<div class="sheet-body">';
+  html += '<input type="url" class="txt-in" id="pmSheetUrlIn" value="' + esc(S.sheetUrl || '') + '" placeholder="구글 시트 공유 링크 또는 웹에 게시(CSV) 주소">';
+  html += '<div class="sheet-btns">';
+  html += '<button class="abtn abtn-g" data-act="pm-sheet-sync">🔄 지금 동기화</button>';
+  html += '<button class="abtn abtn-s" data-act="pm-export-csv">📋 현재 명단 복사</button>';
+  html += '</div>';
+  html += '<div class="sheet-help">• 구글 시트 A열에 회원 이름을 한 줄씩 적고 <b>[공유 → 링크가 있는 모든 사용자(뷰어)]</b>로 설정한 뒤 주소를 붙여넣으세요.<br>• 모든 회원에게 자동 적용하려면 <code>index.html</code>의 <code>DEFAULT_SHEET_CSV_URL</code>에 주소를 넣어 배포하면 됩니다.</div>';
+  html += '</div></details>';
 
   html += '</div></div>';
   document.getElementById('playerModal').innerHTML = html;
@@ -4098,6 +4205,17 @@ document.addEventListener('click', function(e) {
     saveState(); renderPlayerModal(); renderAll();
     showToast(nn + ' 님을 명단에 추가했습니다. (총 ' + S.members.length + '명)');
   }
+  else if (act === 'pm-sheet-sync') {
+    var sIn = document.getElementById('pmSheetUrlIn');
+    var sUrl = sIn ? sIn.value.trim() : (S.sheetUrl || '');
+    S.sheetUrl = sUrl;
+    saveSheetUrl();
+    syncMembersFromSheet(sUrl, false);
+  }
+  else if (act === 'pm-export-csv') {
+    var csvOut = '이름\n' + S.members.join('\n');
+    copyTextFallback(csvOut, '📋 현재 명단(' + S.members.length + '명)을 복사했습니다! 구글 시트 A1 셀에 붙여넣으세요.');
+  }
 
   // Summary & History
   else if (act === 'save-round') {
@@ -4696,6 +4814,7 @@ window.addEventListener('scroll', syncStickyMetrics, { passive: true });
 
 /* ===== 18. Init ===== */
 renderAll();
+if (S.sheetUrl) { setTimeout(function(){ syncMembersFromSheet(S.sheetUrl, true); }, 600); }
 })();
 </script>
 </body>
