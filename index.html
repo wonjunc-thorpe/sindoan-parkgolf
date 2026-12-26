@@ -1018,7 +1018,8 @@ var S = {
   customSign: safeStore.get(KEY_SIGN, ''),
   savedUrl: safeStore.get(KEY_URL, ''),
   pm: { slot:0, q:'', cho:'전체', delMode:false },
-  an: { player:'', course:'ALL' },
+  an: { player:'', course:'ALL', mode:'history' },
+  loadedFromHist: null,
   hg: { c:'A', h:0, editing:false },
   aggEditIdx: -1
 };
@@ -1519,6 +1520,7 @@ function renderSummaryView() {
       var ents = hItem.entries || buildCurrentEntries(hItem.scores, hItem.players, hItem.pCount);
       html += '<div class="hist-item"><div class="hist-top"><span class="hist-date">📅 ' + esc(formatSavedStamp(hItem)) + ' (' + hItem.pCount + '명)</span><div class="hist-acts">';
       html += '<button class="sbtn" data-act="load-hist" data-i="' + idx + '">불러오기</button>';
+      html += '<button class="sbtn" data-act="analyze-hist" data-i="' + idx + '" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">📈 분석</button>';
       html += '<button class="sbtn" data-act="img-hist" data-i="' + idx + '">🖼️ 이미지</button>';
       html += '<button class="sbtn" data-act="copy-hist" data-i="' + idx + '">📋 복사</button>';
       html += '<button class="sbtn r" data-act="del-hist" data-i="' + idx + '">삭제</button>';
@@ -1537,8 +1539,43 @@ function renderSummaryView() {
 }
 
 /* ===== 10b. Personal Hole-by-Hole Analytics Tab (📈분석) ===== */
-function collectPlayerRoundSnapshots() {
+function collectPlayerRoundSnapshots(mode) {
   var snaps = [];
+  if (mode === 'loaded') {
+    var curCnt = Math.min(4, Math.max(1, parseInt(S.pCount, 10) || 4));
+    var curPlayers = Array.isArray(S.players) ? S.players : [];
+    var loadedLabel = S.loadedFromHist
+      ? (formatSavedStamp(S.loadedFromHist) + ' (불러온 경기)')
+      : ((S.date || todayStr()) + ' (현재 불러온 경기)');
+    for (var p2 = 0; p2 < curCnt; p2++) {
+      var nm2 = String(curPlayers[p2] || '').trim();
+      if (!nm2 || /^플레이어\s*\d+$/.test(nm2)) continue;
+      var holes2 = [];
+      CKEYS.forEach(function(ck){
+        var cs2 = S.scores && S.scores[ck];
+        if (!Array.isArray(cs2) || !COURSES[ck]) return;
+        for (var h2 = 0; h2 < 9; h2++) {
+          var row2 = cs2[h2];
+          var v2 = Array.isArray(row2) ? row2[p2] : null;
+          var numV2 = (typeof v2 === 'number') ? v2 : parseInt(v2, 10);
+          if (!isNaN(numV2) && numV2 > 0 && COURSES[ck].holes[h2]) {
+            holes2.push({ c:ck, h:h2, par:COURSES[ck].holes[h2][1], v:numV2 });
+          }
+        }
+      });
+      if (holes2.length > 0) {
+        snaps.push({
+          source:'loaded',
+          id:'loaded',
+          date:S.date || todayStr(),
+          label:loadedLabel,
+          name:nm2,
+          holes:holes2
+        });
+      }
+    }
+    return { snaps:snaps, hasCurrent:snaps.length > 0 };
+  }
   var histList = Array.isArray(S.history) ? S.history : [];
   histList.forEach(function(hItem, idx){
     if (!hItem || !hItem.scores || typeof hItem.scores !== 'object') return;
@@ -1582,18 +1619,35 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.16</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.17</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
 function _renderAnalyticsViewInner() {
-  var data = collectPlayerRoundSnapshots();
+  if (!S.an) S.an = { player:'', course:'ALL', mode:'history' };
+  var anMode = (S.an.mode === 'loaded') ? 'loaded' : 'history';
+  var data = collectPlayerRoundSnapshots(anMode);
   var snaps = data.snaps;
   var nameSet = {};
   snaps.forEach(function(s){ nameSet[s.name] = (nameSet[s.name] || 0) + 1; });
   var names = sortKo(Object.keys(nameSet));
 
   if (!names.length) {
+    var modeBarEmpty = '<div class="an-flt-row" style="margin-bottom:10px;">'
+      + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
+      + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
+      + '</div>';
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.17</span></div>' + modeBarEmpty;
+    if (anMode === 'loaded') {
+      emptyHtml += '<div class="empty">현재 불러온(입력된) 경기 기록이 없습니다.<br><b>전체</b> 탭 기록함에서 <b>[불러오기]</b> 또는 <b>[📈 분석]</b>을 눌러 주세요.</div></div>';
+    } else {
+      var aggHint = (S.agg && S.agg.rows && S.agg.rows.length) ? '<br><span style="font-size:12px;color:#b45309;">※ 종합순위표(' + S.agg.rows.length + '명)는 합계 텍스트만 있어 홀별 분석에는 포함되지 않습니다.</span>' : '';
+      emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록이 없습니다.<br><b>전체</b> 탭에서 <b>[💾 경기결과 저장]</b>을 누르거나 위에서 <b>[📥 불러온 경기]</b>를 선택해 보세요.' + aggHint + '</div></div>';
+    }
+    document.getElementById('mainView').innerHTML = emptyHtml;
+    return;
+  }
+  if (false) {
     var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span></div>';
     var aggHint = (S.agg && S.agg.rows && S.agg.rows.length) ? '<br><span style="font-size:12px;color:#b45309;">※ 종합순위표(' + S.agg.rows.length + '명)는 합계 텍스트만 있어 홀별 분석에는 포함되지 않습니다.</span>' : '';
 emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록이 없습니다.<br><b>전체</b> 탭에서 <b>[💾 경기결과 저장]</b>을 누르면 이 기록만 집계해 분석됩니다.' + aggHint + '</div></div>';
@@ -1666,7 +1720,12 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.16 · 저장 기록 ' + pSnaps.length + '회 기록</span></div>';
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.17 · 불러온 경기' : ('v1.5.17 · 저장 기록 ' + pSnaps.length + '회');
+  html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
+  html += '<div class="an-flt-row" style="margin-bottom:8px;">'
+    + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
+    + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
+    + '</div>';
   html += '<div class="an-head"><div class="an-sel-row">';
   html += '<select class="an-sel" id="anPlayerSel">';
   names.forEach(function(nm){
@@ -3479,9 +3538,24 @@ document.addEventListener('click', function(e) {
     if (!hi) return;
     S.date = hi.date; S.dateEdited = (S.date !== todayStr()); S.pCount = hi.pCount; S.players = hi.players.slice();
     S.scores = JSON.parse(JSON.stringify(hi.scores));
+    S.loadedFromHist = { id: hi.id, date: hi.date, savedTime: hi.savedTime || '', savedAt: hi.savedAt || '' };
     S.tab = 'A'; S.focus = {c:'A',h:0,p:0};
     saveState(); renderAll();
-    showToast('📅 ' + hi.date + ' 기록을 불러왔습니다.');
+    showToast('📅 ' + formatSavedStamp(hi) + ' 기록을 불러왔습니다.');
+  }
+  else if (act === 'analyze-hist') {
+    var hiAn = S.history[parseInt(el.getAttribute('data-i'), 10)];
+    if (!hiAn) return;
+    S.date = hiAn.date; S.dateEdited = (S.date !== todayStr()); S.pCount = hiAn.pCount; S.players = hiAn.players.slice();
+    S.scores = JSON.parse(JSON.stringify(hiAn.scores));
+    S.loadedFromHist = { id: hiAn.id, date: hiAn.date, savedTime: hiAn.savedTime || '', savedAt: hiAn.savedAt || '' };
+    if (!S.an) S.an = { player:'', course:'ALL', mode:'loaded' };
+    S.an.mode = 'loaded';
+    S.an.player = '';
+    S.tab = 'AN';
+    saveState(); renderAll();
+    window.scrollTo(0, 0);
+    showToast('📈 ' + formatSavedStamp(hiAn) + ' 경기를 분석합니다.');
   }
   else if (act === 'copy-hist') {
     var hi2 = S.history[parseInt(el.getAttribute('data-i'), 10)];
@@ -3544,6 +3618,7 @@ document.addEventListener('click', function(e) {
   }
   else if (act === 'agg-tie') { S.agg.tie = el.getAttribute('data-v'); saveAgg(); renderAll(); }
   else if (act === 'agg-flt') { S.agg.filter = el.getAttribute('data-v'); saveAgg(); renderAll(); }
+  else if (act === 'an-mode') { if (!S.an) S.an = { player:'', course:'ALL', mode:'history' }; S.an.mode = el.getAttribute('data-m') || 'history'; renderAnalyticsView(); }
   else if (act === 'an-flt') { S.an.course = el.getAttribute('data-c'); renderAnalyticsView(); }
   else if (act === 'agg-del') {
     e.stopPropagation();
