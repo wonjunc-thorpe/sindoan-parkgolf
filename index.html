@@ -1830,7 +1830,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.38</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.39</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1933,7 +1933,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.38 · 불러온 경기' : ('v1.5.38 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.39 · 불러온 경기' : ('v1.5.39 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2525,7 +2525,7 @@ function renderPlayerModal() {
   html += '</div></div>';
 
   // Search & Chosung
-  html += '<input type="text" class="txt-in" id="pmSearch" value="' + esc(S.pm.q) + '" placeholder="이름 또는 초성 검색 (예: 최원준, ㅊㅇㅈ)">';
+  html += '<input type="text" class="txt-in" id="pmSearch" value="' + esc(S.pm.q) + '" placeholder="이름 또는 초성 검색 (예: 홍길동, ㅎㄱㄷ)">';
   html += '<div class="chobar">';
   CHO_FILTERS.forEach(function(ch){
     html += '<button class="cho' + (S.pm.cho===ch?' on':'') + '" data-act="pm-cho" data-v="' + ch + '">' + ch + '</button>';
