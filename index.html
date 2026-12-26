@@ -1545,6 +1545,7 @@ function renderSummaryView() {
   html += '<button class="abtn abtn-b" data-act="img-round">🖼️ 결과 이미지 저장</button>';
   html += '<button class="abtn abtn-s" data-act="open-reset">🔄 기록 초기화</button>';
   html += '<button class="abtn" data-act="analyze-current" style="grid-column:span 2;background:#eff6ff;color:#1d4ed8;border:1.5px solid #93c5fd;">📈 불러온 경기 분석</button>';
+  html += '<label class="abtn" style="grid-column:span 2;background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;cursor:pointer;">🖼️ 저장된 결과 이미지 불러오기<input type="file" accept="image/png,image/*" id="importResultImgIn" style="display:none;"></label>';
   html += '</div></div>';
 
   // Saved Match History
@@ -1683,7 +1684,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.24</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.25</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1786,7 +1787,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.24 · 불러온 경기' : ('v1.5.24 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.25 · 불러온 경기' : ('v1.5.25 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2601,10 +2602,127 @@ function openAggEditModal(idx) {
 }
 
 /* ===== 14. Canvas Result Image Export (840px PNG) ===== */
-function renderResultImage(title, dateStr, entries, filename) {
+
+/* ===== PNG Embedded Match Data (tEXt chunk: sindoan_pg_data) ===== */
+var PNG_CRC_TABLE = (function(){
+  var t = new Uint32Array(256);
+  for (var n = 0; n < 256; n++) {
+    var c = n;
+    for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function pngCrc32(bytes) {
+  var c = 0xffffffff;
+  for (var i = 0; i < bytes.length; i++) c = PNG_CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function utf8ToB64(str) {
+  var bytes = new TextEncoder().encode(str);
+  var bin = '';
+  for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64ToUtf8(b64) {
+  var bin = atob(b64);
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function embedJsonInPngDataUrl(dataUrl, payloadObj) {
+  try {
+    if (!payloadObj || typeof dataUrl !== 'string' || dataUrl.indexOf('data:image/png;base64,') !== 0) return dataUrl;
+    var b64 = dataUrl.slice('data:image/png;base64,'.length);
+    var bin = atob(b64);
+    var src = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) src[i] = bin.charCodeAt(i);
+    if (src.length < 33) return dataUrl;
+
+    var pos = 8, iendPos = -1;
+    while (pos + 12 <= src.length) {
+      var len = ((src[pos] << 24) | (src[pos+1] << 16) | (src[pos+2] << 8) | src[pos+3]) >>> 0;
+      var type = String.fromCharCode(src[pos+4], src[pos+5], src[pos+6], src[pos+7]);
+      if (type === 'IEND') { iendPos = pos; break; }
+      pos += 12 + len;
+    }
+    if (iendPos < 0) return dataUrl;
+
+    var kw = 'sindoan_pg_data';
+    var val = utf8ToB64(JSON.stringify(payloadObj));
+    var chunkData = new Uint8Array(kw.length + 1 + val.length);
+    for (var j = 0; j < kw.length; j++) chunkData[j] = kw.charCodeAt(j);
+    chunkData[kw.length] = 0;
+    for (var m = 0; m < val.length; m++) chunkData[kw.length + 1 + m] = val.charCodeAt(m);
+
+    var typeAndData = new Uint8Array(4 + chunkData.length);
+    typeAndData[0] = 116; typeAndData[1] = 69; typeAndData[2] = 88; typeAndData[3] = 116; // tEXt
+    typeAndData.set(chunkData, 4);
+    var crc = pngCrc32(typeAndData);
+
+    var chunk = new Uint8Array(12 + chunkData.length);
+    var dlen = chunkData.length;
+    chunk[0] = (dlen >>> 24) & 0xff; chunk[1] = (dlen >>> 16) & 0xff; chunk[2] = (dlen >>> 8) & 0xff; chunk[3] = dlen & 0xff;
+    chunk.set(typeAndData, 4);
+    chunk[4 + typeAndData.length] = (crc >>> 24) & 0xff;
+    chunk[5 + typeAndData.length] = (crc >>> 16) & 0xff;
+    chunk[6 + typeAndData.length] = (crc >>> 8) & 0xff;
+    chunk[7 + typeAndData.length] = crc & 0xff;
+
+    var out = new Uint8Array(src.length + chunk.length);
+    out.set(src.subarray(0, iendPos), 0);
+    out.set(chunk, iendPos);
+    out.set(src.subarray(iendPos), iendPos + chunk.length);
+
+    var outBin = '';
+    for (var q = 0; q < out.length; q++) outBin += String.fromCharCode(out[q]);
+    return 'data:image/png;base64,' + btoa(outBin);
+  } catch (e) {
+    return dataUrl;
+  }
+}
+
+function extractJsonFromPngBuffer(arrayBuffer) {
+  try {
+    var src = new Uint8Array(arrayBuffer);
+    if (src.length < 33) return null;
+    if (src[0] !== 137 || src[1] !== 80 || src[2] !== 78 || src[3] !== 71) return null;
+    var pos = 8;
+    var kw = 'sindoan_pg_data';
+    while (pos + 12 <= src.length) {
+      var len = ((src[pos] << 24) | (src[pos+1] << 16) | (src[pos+2] << 8) | src[pos+3]) >>> 0;
+      var type = String.fromCharCode(src[pos+4], src[pos+5], src[pos+6], src[pos+7]);
+      if (type === 'tEXt' && pos + 8 + len <= src.length) {
+        var data = src.subarray(pos + 8, pos + 8 + len);
+        var nul = -1;
+        for (var i = 0; i < data.length; i++) { if (data[i] === 0) { nul = i; break; } }
+        if (nul > 0) {
+          var key = '';
+          for (var j = 0; j < nul; j++) key += String.fromCharCode(data[j]);
+          if (key === kw) {
+            var val = '';
+            for (var k = nul + 1; k < data.length; k++) val += String.fromCharCode(data[k]);
+            return JSON.parse(b64ToUtf8(val));
+          }
+        }
+      }
+      if (type === 'IEND') break;
+      pos += 12 + len;
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function renderResultImage(title, dateStr, entries, filename, payload) {
   if (CLUB_LOGO_IMG && !CLUB_LOGO_IMG.complete) {
-    CLUB_LOGO_IMG.onload = function(){ renderResultImage(title, dateStr, entries, filename); };
-    CLUB_LOGO_IMG.onerror = function(){ CLUB_LOGO_IMG = null; renderResultImage(title, dateStr, entries, filename); };
+    CLUB_LOGO_IMG.onload = function(){ renderResultImage(title, dateStr, entries, filename, payload); };
+    CLUB_LOGO_IMG.onerror = function(){ CLUB_LOGO_IMG = null; renderResultImage(title, dateStr, entries, filename, payload); };
     return;
   }
   var W = 840;
@@ -2766,11 +2884,11 @@ function renderResultImage(title, dateStr, entries, filename) {
   ctx.font = '700 14px "Malgun Gothic", sans-serif';
   ctx.fillText('계룡 신도안파크골프클럽 스코어카드  ·  만든이: 최박사', W / 2, y + 66);
 
-  var dataUrl = cv.toDataURL('image/png');
+  var dataUrl = embedJsonInPngDataUrl(cv.toDataURL('image/png'), payload);
   var html = '<div class="modal"><div class="m-hdr"><h2>🖼️ 결과 이미지 미리보기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body" style="text-align:center;">';
   html += '<img src="' + dataUrl + '" style="width:100%;border-radius:10px;border:1.5px solid var(--bd);margin-bottom:8px;">';
   html += '<a href="' + dataUrl + '" download="' + esc(filename) + '" class="abtn abtn-g" style="text-decoration:none;width:100%;">⬇ PNG 이미지 저장</a>';
-  html += '<p style="font-size:12px;color:var(--sub);margin:8px 0 0;">모바일에서 저장이 안 될 경우 위 이미지를 길게 눌러 [이미지 저장]을 선택하세요.</p>';
+  html += '<p style="font-size:12px;color:var(--sub);margin:8px 0 0;">모바일에서 저장이 안 될 경우 위 이미지를 길게 눌러 [이미지 저장]을 선택하세요.<br><span style="color:#15803d;font-weight:800;">※ 이 PNG 원본 이미지에는 경기 데이터가 내장되어 앱에서 다시 불러올 수 있습니다. (카톡 전송 시 '원본' 권장)</span></p>';
   html += '</div></div>';
   document.getElementById('imgModal').innerHTML = html;
   document.getElementById('imgModal').classList.add('open');
@@ -3680,7 +3798,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'img-round') {
     var ents3 = buildCurrentEntries(S.scores, S.players, S.pCount);
     if (!ents3.length) { showToast('이미지로 만들 점수가 없습니다.'); return; }
-    renderResultImage('계룡 신도안파크골프클럽 경기결과', S.date, ents3, '신도안파크골프_' + S.date + '.png');
+    renderResultImage('계룡 신도안파크골프클럽 경기결과', S.date, ents3, '신도안파크골프_' + S.date + '.png', { v:1, isAgg:false, date:S.date, savedTime:nowTimeKstStr(), pCount:S.pCount, players:S.players.slice(), scores:S.scores, entries:ents3 });
   }
   else if (act === 'load-hist') {
     var hi = S.history[parseInt(el.getAttribute('data-i'), 10)];
@@ -3741,7 +3859,7 @@ document.addEventListener('click', function(e) {
     var hi3 = S.history[parseInt(el.getAttribute('data-i'), 10)];
     if (!hi3) return;
     var entsI = hi3.entries || buildCurrentEntries(hi3.scores, hi3.players, hi3.pCount);
-    renderResultImage(hi3.isAgg ? (hi3.title || '계룡 신도안파크골프클럽 종합순위') : '계룡 신도안파크골프클럽 경기결과', formatSavedStamp(hi3), entsI, '신도안파크골프_' + hi3.date + (hi3.isAgg ? '_종합순위' : '') + '.png');
+    renderResultImage(hi3.isAgg ? (hi3.title || '계룡 신도안파크골프클럽 종합순위') : '계룡 신도안파크골프클럽 경기결과', formatSavedStamp(hi3), entsI, '신도안파크골프_' + hi3.date + (hi3.isAgg ? '_종합순위' : '') + '.png', { v:1, isAgg:!!hi3.isAgg, title:hi3.title||'', date:hi3.date, savedTime:hi3.savedTime||'', pCount:hi3.pCount||entsI.length, players:hi3.players||[], scores:hi3.scores||null, entries:entsI });
   }
   else if (act === 'del-hist') {
     var di = parseInt(el.getAttribute('data-i'), 10);
@@ -3874,7 +3992,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'agg-img') {
     var rk2 = getFilteredAgg();
     if (!rk2.length) { showToast('이미지로 저장할 순위가 없습니다.'); return; }
-    renderResultImage(S.agg.title, S.agg.date, rk2, '신도안파크골프_종합순위_' + S.agg.date + '.png');
+    renderResultImage(S.agg.title, S.agg.date, rk2, '신도안파크골프_종합순위_' + S.agg.date + '.png', { v:1, isAgg:true, title:S.agg.title, date:S.agg.date, savedTime:nowTimeKstStr(), pCount:rk2.length, players:rk2.map(function(r){ return r.name; }), scores:null, entries:rk2 });
   }
   else if (act === 'agg-clear') {
     if (!S.agg.rows.length) return;
@@ -4044,6 +4162,62 @@ document.addEventListener('change', function(e) {
     saveAgg();
     var aBtn = document.getElementById('aggTodayBtn');
     if (aBtn) aBtn.style.display = (S.agg.date === td2) ? 'none' : 'inline-block';
+  }
+  else if (e.target.id === 'importResultImgIn' && e.target.files && e.target.files[0]) {
+    var fImg = e.target.files[0];
+    e.target.value = '';
+    var rd = new FileReader();
+    rd.onload = function(ev) {
+      var payload = extractJsonFromPngBuffer(ev.target.result);
+      if (!payload || !Array.isArray(payload.entries)) {
+        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.25 이상 PNG 원본 이미지를 선택해 주세요.');
+        return;
+      }
+      var nowMsI = Date.now();
+      if (payload.isAgg) {
+        S.agg.rows = JSON.parse(JSON.stringify(payload.entries));
+        if (payload.date) S.agg.date = payload.date;
+        if (payload.title) S.agg.title = payload.title;
+        S.agg.filter = 'all';
+        S.history.unshift({
+          id: nowMsI, isAgg: true,
+          title: payload.title || '계룡 신도안파크골프클럽 종합순위',
+          savedAt: nowMsI, savedTime: payload.savedTime || nowTimeKstStr(),
+          date: payload.date || todayStr(),
+          pCount: payload.entries.length,
+          players: payload.entries.map(function(r){ return r.name; }),
+          scores: null, entries: JSON.parse(JSON.stringify(payload.entries))
+        });
+        if (S.history.length > 40) S.history.pop();
+        saveAgg(); saveHistory();
+        S.tab = 'AGG';
+        saveState(); renderAll();
+        showToast('✅ 이미지에서 종합순위표(' + payload.entries.length + '명)를 불러왔습니다!');
+      } else if (payload.scores && typeof payload.scores === 'object') {
+        S.date = payload.date || todayStr();
+        S.dateEdited = (S.date !== todayStr());
+        S.pCount = Math.min(4, Math.max(1, parseInt(payload.pCount, 10) || (payload.players ? payload.players.length : 4)));
+        S.players = Array.isArray(payload.players) ? payload.players.slice(0, 4) : ['플레이어 1','플레이어 2','플레이어 3','플레이어 4'];
+        while (S.players.length < 4) S.players.push('플레이어 ' + (S.players.length + 1));
+        S.scores = JSON.parse(JSON.stringify(payload.scores));
+        S.loadedFromHist = { id: nowMsI, date: S.date, savedTime: payload.savedTime || nowTimeKstStr(), savedAt: nowMsI };
+        S.history.unshift({
+          id: nowMsI, isAgg: false,
+          savedAt: nowMsI, savedTime: payload.savedTime || nowTimeKstStr(),
+          date: S.date, pCount: S.pCount,
+          players: S.players.slice(),
+          scores: JSON.parse(JSON.stringify(payload.scores)),
+          entries: JSON.parse(JSON.stringify(payload.entries))
+        });
+        if (S.history.length > 40) S.history.pop();
+        saveHistory(); saveState(); renderAll();
+        showToast('✅ 이미지에서 경기 기록(홀별 타수 포함, ' + S.pCount + '명)을 불러와 기록함에 저장했습니다!');
+      } else {
+        showToast('⚠️ 이미지의 경기 데이터 형식이 올바르지 않습니다.');
+      }
+    };
+    rd.readAsArrayBuffer(fImg);
+    return;
   }
   else if (e.target.id === 'signPhotoIn' && e.target.files && e.target.files[0]) {
     compressImage(e.target.files[0], 1400, function(dataUrl){
