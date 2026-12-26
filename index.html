@@ -1684,7 +1684,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.27</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.28</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1787,7 +1787,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.27 · 불러온 경기' : ('v1.5.27 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.28 · 불러온 경기' : ('v1.5.28 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2057,13 +2057,14 @@ function renderAggView() {
   var isAggToday = (S.agg.date === todayStr());
   html += '<div class="date-wrap"><input type="date" class="date-in" id="aggDate" value="' + esc(S.agg.date) + '">';
   html += '<button class="today-btn" id="aggTodayBtn" data-act="set-today" data-t="agg"' + (isAggToday ? ' style="display:none;"' : '') + '>오늘</button></div></div>';
-  html += '<div style="font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px;background:#f0fdf4;padding:8px 10px;border-radius:9px;border:1px solid #bbf7d0;">💬 각 조가 카톡방에 올린 경기결과 메시지를 복사해 아래에 붙여넣고 <b>[📥 종합 집계하기]</b>를 누르세요. 여러 조 결과를 한꺼번에 붙여넣어도 자동 분리·집계됩니다.</div>';
+  html += '<div style="font-size:12px;color:var(--sub);font-weight:700;margin-bottom:6px;background:#f0fdf4;padding:8px 10px;border-radius:9px;border:1px solid #bbf7d0;">💬 각 조가 카톡방에 올린 경기결과 메시지를 붙여넣거나, 아래 <b>[🖼️ 경기결과 이미지 불러오기]</b>로 결과 PNG 원본 이미지(여러 장 동시 선택 가능)를 불러와 종합 집계할 수 있습니다.</div>';
   html += '<textarea class="ta-in" id="aggPaste" placeholder="여기에 카톡 경기결과 텍스트를 붙여넣으세요...\n예) 1위 홍길동 : 118타 (-14) [36홀]"></textarea>';
   html += '<div class="agg-btns3">';
   html += '<button class="abtn abtn-g" data-act="agg-parse">📥 종합 집계하기</button>';
   html += '<button class="abtn abtn-b" data-act="agg-clip">📋 클립보드 붙여넣기</button>';
   html += '<button class="abtn abtn-p" data-act="agg-add-cur">➕ 현재 우리 조 추가</button>';
   html += '</div>';
+  html += '<label class="abtn" style="width:100%;margin-top:7px;background:#f0fdf4;color:#15803d;border:1.5px solid #86efac;cursor:pointer;">🖼️ 경기결과 이미지 불러오기 (여러 장 선택 가능)<input type="file" accept="image/png,image/*" multiple id="aggImportImgIn" style="display:none;"></label>';
 
   if (S.history.length > 0) {
     html += '<div class="agg-hist-row"><select class="txt-in" id="aggHistSel">';
@@ -4384,6 +4385,77 @@ document.addEventListener('change', function(e) {
     var aBtn = document.getElementById('aggTodayBtn');
     if (aBtn) aBtn.style.display = (S.agg.date === td2) ? 'none' : 'inline-block';
   }
+  else if (e.target.id === 'aggImportImgIn' && e.target.files && e.target.files.length) {
+    var filesA = Array.prototype.slice.call(e.target.files);
+    e.target.value = '';
+    var pendingA = filesA.length;
+    var okFiles = 0, failFiles = 0, totalAdded = 0, totalUpdated = 0, histSaved = 0;
+    filesA.forEach(function(fItem){
+      var rdA = new FileReader();
+      rdA.onload = function(evA) {
+        var payloadA = extractJsonFromPngBuffer(evA.target.result);
+        if (payloadA && Array.isArray(payloadA.entries) && payloadA.entries.length) {
+          var resA = mergeAggRows(JSON.parse(JSON.stringify(payloadA.entries)));
+          totalAdded += resA.added;
+          totalUpdated += resA.updated;
+          okFiles++;
+          if (!payloadA.isAgg && payloadA.scores && typeof payloadA.scores === 'object') {
+            var pNamesA = Array.isArray(payloadA.players) ? payloadA.players.slice(0, 4) : [];
+            var pCntA = Math.min(4, Math.max(1, parseInt(payloadA.pCount, 10) || pNamesA.length || 4));
+            var dStrA = payloadA.date || todayStr();
+            var tStrA = payloadA.savedTime || '';
+            var dupKey = dStrA + '|' + tStrA + '|' + pNamesA.slice(0, pCntA).join(',');
+            var existsH = S.history.some(function(h){
+              if (!h || h.isAgg) return false;
+              var hk = (h.date || '') + '|' + (h.savedTime || '') + '|' + (Array.isArray(h.players) ? h.players.slice(0, h.pCount).join(',') : '');
+              return hk === dupKey;
+            });
+            if (!existsH) {
+              var nowMsH = Date.now() + histSaved;
+              S.history.unshift({
+                id: nowMsH, isAgg: false,
+                savedAt: nowMsH, savedTime: tStrA || nowTimeKstStr(),
+                date: dStrA, pCount: pCntA,
+                players: pNamesA.length ? pNamesA : ['플레이어 1','플레이어 2','플레이어 3','플레이어 4'],
+                scores: JSON.parse(JSON.stringify(payloadA.scores)),
+                entries: JSON.parse(JSON.stringify(payloadA.entries))
+              });
+              if (S.history.length > 40) S.history.pop();
+              histSaved++;
+            }
+          }
+        } else {
+          failFiles++;
+        }
+        pendingA--;
+        if (pendingA === 0) {
+          if (histSaved > 0) saveHistory();
+          saveAgg();
+          renderAll();
+          if (okFiles > 0) {
+            var msgA = '✅ 이미지 ' + okFiles + '장 집계 완료! (신규 ' + totalAdded + '명 · 갱신 ' + totalUpdated + '명)';
+            if (failFiles > 0) msgA += ' · 데이터 없음 ' + failFiles + '장';
+            showToast(msgA);
+          } else {
+            showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.25 이상 PNG 원본 이미지를 선택해 주세요.');
+          }
+        }
+      };
+      rdA.onerror = function() {
+        failFiles++;
+        pendingA--;
+        if (pendingA === 0) {
+          if (histSaved > 0) saveHistory();
+          saveAgg();
+          renderAll();
+          if (okFiles > 0) showToast('✅ 이미지 ' + okFiles + '장 집계 완료! (신규 ' + totalAdded + '명 · 갱신 ' + totalUpdated + '명)');
+          else showToast('⚠️ 이미지를 읽는 중 오류가 발생했습니다.');
+        }
+      };
+      rdA.readAsArrayBuffer(fItem);
+    });
+    return;
+  }
   else if (e.target.id === 'importResultImgIn' && e.target.files && e.target.files[0]) {
     var fImg = e.target.files[0];
     e.target.value = '';
@@ -4391,7 +4463,7 @@ document.addEventListener('change', function(e) {
     rd.onload = function(ev) {
       var payload = extractJsonFromPngBuffer(ev.target.result);
       if (!payload || !Array.isArray(payload.entries)) {
-        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.27 이상 PNG 원본 이미지를 선택해 주세요.');
+        showToast('⚠️ 이미지에서 경기 데이터를 찾을 수 없습니다. v1.5.25 이상 PNG 원본 이미지를 선택해 주세요.');
         return;
       }
       var nowMsI = Date.now();
