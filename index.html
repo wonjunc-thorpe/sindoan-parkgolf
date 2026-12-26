@@ -659,6 +659,27 @@ body.font-xl .an-tbl { font-size: 15px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 200; background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; display: none; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 92vw; }
 .toast.show { display: flex; }
 .toast button { border: none; background: #fef08a; color: #14532d; border-radius: 7px; padding: 5px 9px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+
+/* Club Intro Section (계룡시 파크골프장 소개) */
+.gi-card { background: #fff; border: 1.5px solid var(--bd); border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+.gi-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.gi-hdr b { font-size: 15px; font-weight: 900; color: var(--g-dark); }
+.gi-badge { font-size: 11px; font-weight: 800; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; border-radius: 999px; padding: 2px 8px; }
+.gi-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.gi-tab { border: 1.5px solid var(--bd); background: #f8fafc; color: var(--sub); border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.gi-tab.on { background: var(--g-dark); color: #fff; border-color: var(--g-dark); }
+.gi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+.gi-kv { background: #f8fafc; border: 1px solid var(--bd); border-radius: 10px; padding: 8px 9px; }
+.gi-kv small { display: block; font-size: 10.5px; font-weight: 800; color: var(--sub); }
+.gi-kv b { display: block; font-size: 13px; font-weight: 900; color: #0f172a; margin-top: 2px; }
+.gi-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.45; color: #1e293b; font-weight: 700; }
+.gi-list li.warn { color: #b91c1c; font-weight: 800; }
+.gi-eq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 8px; }
+.gi-eq { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 8px 9px; font-size: 12px; line-height: 1.4; }
+.gi-eq b { display: block; color: var(--g-dark); font-size: 13px; margin-bottom: 2px; }
+.gi-note { margin-top: 8px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 9px; padding: 7px 9px; font-size: 11.5px; font-weight: 800; }
+@media (max-width: 480px) { .gi-grid, .gi-eq-grid { grid-template-columns: 1fr; } }
+
 </style>
 </head>
 <body>
@@ -1025,6 +1046,7 @@ var S = {
   pm: { slot:0, q:'', cho:'전체', delMode:false },
   an: { player:'', course:'ALL', mode:'history' },
   histFilter: 'all',
+  guideTab: 'overview',
   loadedFromHist: null,
   hg: { c:'A', h:0, editing:false },
   aggEditIdx: -1
@@ -1637,7 +1659,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.20</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.21</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1738,7 +1760,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.20 · 불러온 경기' : ('v1.5.20 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.21 · 불러온 경기' : ('v1.5.21 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
@@ -2155,6 +2177,75 @@ function buildCourseSvg(filter) {
   return s;
 }
 
+function buildGuideSectionHtml() {
+  var gt = S.guideTab || 'overview';
+  var h = '<div class="gi-card">';
+  h += '<div class="gi-hdr"><b>⛳ 계룡시 파크골프장 소개</b><span class="gi-badge">매주 수요일 정기휴장</span></div>';
+  h += '<div class="gi-tabs">';
+  var tabs = [
+    { id:'overview', lbl:'코스·운영안내' },
+    { id:'manner', lbl:'매너·에티켓' },
+    { id:'safety', lbl:'안전수칙·규격' },
+    { id:'photos', lbl:'안내판 사진(4)' }
+  ];
+  tabs.forEach(function(t){
+    h += '<button class="gi-tab' + (gt === t.id ? ' on' : '') + '" data-act="guide-tab" data-v="' + t.id + '">' + t.lbl + '</button>';
+  });
+  h += '</div>';
+
+  if (gt === 'overview') {
+    h += '<div class="gi-grid">';
+    h += '<div class="gi-kv"><small>정기휴장</small><b>매주 수요일</b></div>';
+    h += '<div class="gi-kv"><small>코스 구성</small><b>A·B·C·D 36홀 (파132)</b></div>';
+    h += '<div class="gi-kv"><small>출발 홀</small><b>A-1, C-1 홀 시작</b></div>';
+    h += '<div class="gi-kv"><small>부대시설</small><b>퍼팅연습장·쉼터·사무실</b></div>';
+    h += '</div>';
+    h += '<ul class="gi-list">';
+    h += '<li>A코스(파33·583m), B코스(파33·653m), C코스(파33·595m), D코스(파33·588m)</li>';
+    h += '<li class="warn">경기자 외 출입 금지 · 코스 내 절대금연</li>';
+    h += '<li class="warn">굽 있는 구두, 장화, 등산화 착용 금지</li>';
+    h += '<li>경기 진행 시 무리한 스윙 자제 및 안전사고 주의</li>';
+    h += '</ul>';
+    h += '<div class="gi-note">* 파크골프장 내에서 발생하는 모든 사고에 대해 계룡시파크골프협회는 어떠한 민·형사상 책임을 지지 않습니다.</div>';
+  } else if (gt === 'manner') {
+    h += '<ul class="gi-list">';
+    h += '<li>페어플레이(Fair Play)와 프렌드십(Friendship)을 중시하며 동반자를 배려합니다.</li>';
+    h += '<li>모자, 운동화, 골프화, 장갑 등 기본 복장 준수(등산화·장화·슬리퍼 금지)</li>';
+    h += '<li>얼굴 식별 불가 마스크 금지, 남성은 반바지 착용 금지</li>';
+    h += '<li>라운드 시작은 A-1, C-1 홀부터 하며 중간 끼어들기 금지</li>';
+    h += '<li>조의 마지막 동반자가 샷을 마칠 때까지 먼저 나가지 않으며 이동은 다소 빠르게 진행</li>';
+    h += '<li>동반자 샷에 “굿 샷”, “나이스 샷”으로 격려하고 스윙 자세 지적·지도 자제</li>';
+    h += '<li class="warn">음주·고성방가·규칙 미준수 등 타인 방해 행위 시 퇴장 조치</li>';
+    h += '<li>경기 중 우산 사용 금지(썬크림·우비 권장), 공중도덕 및 자연보호 준수</li>';
+    h += '<li>대한파크골프협회 규칙 및 계룡시파크골프협회 로컬룰 준수</li>';
+    h += '</ul>';
+  } else if (gt === 'safety') {
+    h += '<div class="gi-eq-grid">';
+    h += '<div class="gi-eq"><b>🏌️ 클럽</b>총길이 86cm · 600g 이하 · 헤드 목재 · 샤프트 카본/유리섬유</div>';
+    h += '<div class="gi-eq"><b>⚪ 공</b>직경 6cm · 80~95g · 플라스틱</div>';
+    h += '<div class="gi-eq"><b>📍 티</b>높이 2.3cm · 고무 · 티잉그라운드 사용</div>';
+    h += '<div class="gi-eq"><b>🪙 공마커·볼포켓</b>동전 등 마커 가능 · 예비공 2개 휴대 파우치</div>';
+    h += '</div>';
+    h += '<ul class="gi-list">';
+    h += '<li><b>기본정신:</b> 스스로 절제된 태도로 공정하게 행동하고 동반자에게 예의를 지킵니다.</li>';
+    h += '<li>신규 회원은 지도자 소양교육 후 이용, 준비·정리운동 필수</li>';
+    h += '<li>스윙 위험반경 밖 안전구역 대기 · 샷 후 미리 앞으로 나가지 않기</li>';
+    h += '<li>매 샷 전방·주변 인원 확인 · 코스 내 연습 스트로크 절대 금지</li>';
+    h += '<li class="warn">공이 사람 쪽으로 날아갈 경우 큰소리로 경고</li>';
+    h += '</ul>';
+    h += '<div class="gi-note">* 파크골프장 내 모든 사고에 대해 계룡시파크골프협회는 어떠한 민·형사상 책임을 지지 않습니다.</div>';
+  } else {
+    h += '<div class="photo-box" style="display:flex;flex-direction:column;gap:8px;">';
+    h += '<img src="./guide-map.jpg" alt="계룡시 파크골프 안내도">';
+    h += '<img src="./guide-manner.jpg" alt="파크골프의 매너 및 에티켓">';
+    h += '<img src="./guide-safety.jpg" alt="파크골프 안전수칙">';
+    h += '<img src="./guide-closed.jpg" alt="매주 수요일 정기휴장 안내">';
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
 function renderMapView() {
   var html = '<div class="card"><div class="card-title"><span>🗺️ 계룡시파크골프장(신도안면) 코스 배치도</span><small style="color:var(--sub);font-weight:700;">홀 클릭 → 상세 공략</small></div>';
   html += '<div class="map-filters">';
@@ -2173,6 +2264,8 @@ function renderMapView() {
     html += '<div class="svg-box">' + buildCourseSvg(S.mapFilter) + '</div>';
   }
   html += '</div>';
+
+  html += buildGuideSectionHtml();
 
   // 2x2 Course Table Cards
   html += '<div class="cgrid">';
@@ -3650,6 +3743,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'agg-flt') { S.agg.filter = el.getAttribute('data-v'); saveAgg(); renderAll(); }
   else if (act === 'an-mode') { if (!S.an) S.an = { player:'', course:'ALL', mode:'history' }; S.an.mode = el.getAttribute('data-m') || 'history'; renderAnalyticsView(); }
   else if (act === 'hist-flt') { S.histFilter = el.getAttribute('data-f') || 'all'; renderAll(); }
+  else if (act === 'guide-tab') { S.guideTab = el.getAttribute('data-v') || 'overview'; renderAll(); }
   else if (act === 'an-flt') { S.an.course = el.getAttribute('data-c'); renderAnalyticsView(); }
   else if (act === 'agg-del') {
     e.stopPropagation();
