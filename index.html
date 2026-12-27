@@ -748,6 +748,27 @@ body.font-xl .rl-item { font-size: 15.5px; }
 body.font-lg .rl-diag-cap { font-size: 13.5px; }
 body.font-xl .rl-diag-cap { font-size: 14.5px; }
 
+
+/* Tap-to-Zoom Diagram & Pinch-Zoom Lightbox */
+.rl-diag-svg { position: relative; cursor: zoom-in; }
+.rl-zoom-hint { position: absolute; right: 14px; bottom: 14px; background: rgba(15,23,42,.74); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 99px; pointer-events: none; backdrop-filter: blur(2px); }
+.photo-box img { cursor: zoom-in; }
+#zoomModal { padding: 0; background: rgba(15,23,42,.95); align-items: stretch; justify-content: stretch; }
+.zm-wrap { display: flex; flex-direction: column; width: 100%; height: 100%; max-width: none; max-height: none; background: transparent; color: #fff; }
+.zm-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: rgba(15,23,42,.88); border-bottom: 1px solid rgba(255,255,255,.14); flex-shrink: 0; z-index: 2; }
+.zm-title { font-size: 13.5px; font-weight: 900; color: #f8fafc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.zm-ctrls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.zm-btn { border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.12); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 900; cursor: pointer; min-width: 34px; text-align: center; }
+.zm-btn:active { background: rgba(255,255,255,.28); }
+.zm-btn.zm-close { background: #dc2626; border-color: #ef4444; }
+.zm-pct { font-size: 12px; font-weight: 800; color: #fef08a; min-width: 42px; text-align: center; }
+.zm-stage { flex: 1; position: relative; overflow: hidden; touch-action: none; display: flex; align-items: center; justify-content: center; user-select: none; -webkit-user-select: none; cursor: grab; }
+.zm-stage:active { cursor: grabbing; }
+.zm-inner { transform-origin: center center; will-change: transform; width: 96vw; max-width: 960px; display: flex; align-items: center; justify-content: center; }
+.zm-inner svg { width: 100%; height: auto; display: block; border-radius: 10px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+.zm-inner img { max-width: 100%; max-height: 80vh; width: auto; height: auto; display: block; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.45); pointer-events: none; }
+.zm-foot { text-align: center; padding: 8px 12px; font-size: 11.5px; font-weight: 700; color: #cbd5e1; background: rgba(15,23,42,.88); border-top: 1px solid rgba(255,255,255,.12); flex-shrink: 0; }
+
 </style>
 </head>
 <body>
@@ -789,6 +810,7 @@ body.font-xl .rl-diag-cap { font-size: 14.5px; }
 <div class="modal-bg center" id="guideModal"></div>
 <div class="modal-bg center" id="aggEditModal"></div>
 <div class="modal-bg" id="manualModal"></div>
+<div class="modal-bg" id="zoomModal"></div>
 
 <div class="toast" id="toastBox"><span id="toastMsg"></span><button id="toastUndo" data-act="undo-reset" style="display:none;">↩ 되돌리기</button></div>
 
@@ -1872,7 +1894,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.40</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.41</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1975,7 +1997,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.40 · 불러온 경기' : ('v1.5.40 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.41 · 불러온 경기' : ('v1.5.41 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2524,7 +2546,7 @@ function buildRuleDiagramsHtml() {
   // Diagram 1: OB / Unplayable 2-Club Rear Semicircle
   h += '<div class="rl-diag">';
   h += '<div class="rl-diag-hdr"><b>① OB · 언플레이어블 · 분실구 — 2클럽 후방 반원 구제</b><span>2벌타 후 구제</span></div>';
-  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">';
   h += '<rect width="640" height="250" rx="10" fill="#ecfdf5"/>';
   h += '<rect x="0" y="185" width="640" height="65" fill="#fee2e2"/>';
   h += '<line x1="0" y1="185" x2="640" y2="185" stroke="#dc2626" stroke-width="3" stroke-dasharray="10,6"/>';
@@ -2550,13 +2572,13 @@ function buildRuleDiagramsHtml() {
   h += '<text x="437" y="136" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">❌ 2벌타 위반</text>';
   h += '<text x="437" y="154" text-anchor="middle" font-size="12" font-weight="800" fill="#fee2e2">홀컵 쪽 / 2클럽 초과</text>';
   h += '<circle cx="262" cy="154" r="8" fill="#fff" stroke="#15803d" stroke-width="2.5"/>';
-  h += '</svg></div>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
   h += '<div class="rl-diag-cap">• <b>기준점</b>에서 깃대를 보고 수직으로 서서 양팔을 벌려 <b>좌·우 2클럽 이내 후방 반원</b>에 공을 놓습니다. (홀컵에 가까워지면 2벌타)<br>• 놓을 곳이 없으면 OB는 <b>OB티</b> 이용, 언플레이어블은 추가 벌타 없이 <b>이전 샷 방향으로 후방 이동</b> 가능합니다.</div></div>';
 
   // Diagram 2: Abnormal Course Conditions (Free Relief)
   h += '<div class="rl-diag">';
   h += '<div class="rl-diag-hdr"><b>② 비정상 상태 무벌타 구제 (수리지 · 물웅덩이 · 예비홀컵)</b><span>무벌타 구제</span></div>';
-  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">';
   h += '<rect width="640" height="220" rx="10" fill="#f0fdf4"/>';
   h += '<rect x="14" y="14" width="320" height="192" rx="10" fill="#fff" stroke="#86efac" stroke-width="2"/>';
   h += '<text x="174" y="38" text-anchor="middle" font-size="14.5" font-weight="900" fill="#14532d">수리지 · 캐주얼워터 · 배수구 · 스프링클러</text>';
@@ -2579,13 +2601,13 @@ function buildRuleDiagramsHtml() {
   h += '<rect x="478" y="64" width="128" height="28" rx="6" fill="#15803d"/>';
   h += '<text x="542" y="83" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff">클럽헤드 2개 길이</text>';
   h += '<text x="487" y="188" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">홀컵에 가깝지 않게 무벌타 이동</text>';
-  h += '</svg></div>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
   h += '<div class="rl-diag-cap">• <b>예비 홀컵</b>은 <b>클럽헤드 2개 길이</b>, <b>수리지·캐주얼워터·배수구·스프링클러</b>는 경계선에서 <b>2클럽 이내</b> 무벌타 구제입니다.<br>• 2클럽을 초과하거나 홀컵에 가깝게 놓으면 <b>2벌타</b>, 벙커 내 작은 물웅덩이에서 벙커 밖으로 꺼내도 <b>2벌타</b>입니다.</div></div>';
 
   // Diagram 3: Green & Mark Rules
   h += '<div class="rl-diag">';
   h += '<div class="rl-diag-hdr"><b>③ 그린 · 마크 규칙 (공 뒤 마크 · 깃대 뽑기 금지 · 2클럽/20m)</b><span>자주 실수</span></div>';
-  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">';
   h += '<rect width="640" height="220" rx="10" fill="#f0fdf4"/>';
   h += '<rect x="14" y="14" width="305" height="192" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>';
   h += '<text x="166" y="38" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0f172a">올바른 마크 위치 & 순서</text>';
@@ -2612,13 +2634,13 @@ function buildRuleDiagramsHtml() {
   h += '<rect x="349" y="150" width="261" height="42" rx="8" fill="#eff6ff" stroke="#93c5fd"/>';
   h += '<text x="362" y="169" font-size="13" font-weight="900" fill="#1d4ed8">⏱ 마크 요구 20m 이내 · 컵 10초 룰</text>';
   h += '<text x="362" y="186" font-size="11.5" font-weight="800" fill="#334155">티샷 시 마크 요구 불가 / 방해 마커 헤드2개 이동</text>';
-  h += '</svg></div>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
   h += '<div class="rl-diag-cap">• <b>마크 순서</b>를 거꾸로 하거나(공 먼저 집기 / 마커 먼저 빼기) 홀컵 쪽에 마크하면 <b>2벌타</b>입니다.<br>• <b>컵인 없이 다음 홀 티샷</b>을 하면 해당 홀 <b>실격</b> 처리되니 끝까지 컵인을 확인하세요.</div></div>';
 
   // Diagram 4: Teeing Ground & Stroke Penalties
   h += '<div class="rl-diag">';
   h += '<div class="rl-diag-hdr"><b>④ 티잉 그라운드 & 샷 동작 판정 한눈에 보기</b><span>2벌타 · 1타 · 무벌타</span></div>';
-  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">';
   h += '<rect width="640" height="210" rx="10" fill="#f8fafc"/>';
   h += '<rect x="12" y="14" width="198" height="182" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>';
   h += '<rect x="12" y="14" width="198" height="34" rx="8" fill="#dc2626"/>';
@@ -2645,7 +2667,7 @@ function buildRuleDiagramsHtml() {
   h += '<text x="442" y="126" font-size="12.5" font-weight="800" fill="#14532d">• 헛스윙 (공 안 움직임)</text>';
   h += '<text x="442" y="152" font-size="12.5" font-weight="800" fill="#14532d">• 벙커 공 못맞히고 모래침</text>';
   h += '<text x="442" y="178" font-size="12.5" font-weight="800" fill="#14532d">• 접근 중 무심결에 밟음</text>';
-  h += '</svg></div>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
   h += '<div class="rl-diag-cap">• <b>티잉 그라운드</b>에서는 무의식 접촉이 무벌타지만, <b>세컨드 샷 이후</b> 어드레스 중 클럽이 닿아 공이 움직이면 <b>1타 가산</b>됩니다.</div></div>';
 
   h += '</div>';
@@ -2736,7 +2758,7 @@ function renderMapView() {
 
   if (S.mapFilter === 'PHOTO') {
     var imgSrc = S.customSign || './course-map.jpg';
-    html += '<div class="photo-box"><img src="' + esc(imgSrc) + '" alt="계룡시파크골프장 안내판" onerror="this.alt=\'안내판 이미지를 불러올 수 없습니다. 아래 버튼으로 사진을 등록해 주세요.\'">';
+    html += '<div class="photo-box"><img data-act="zoom-img" src="' + esc(imgSrc) + '" alt="계룡시파크골프장 안내판" onerror="this.alt=\'안내판 이미지를 불러올 수 없습니다. 아래 버튼으로 사진을 등록해 주세요.\'">';
     html += '<div class="btn-grid" style="margin-top:8px;"><label class="abtn abtn-g" style="cursor:pointer;">📷 다른 사진 등록<input type="file" accept="image/*" id="signPhotoIn" style="display:none;"></label>';
     html += '<button class="abtn abtn-s" data-act="reset-sign">기본 안내판 복원</button></div></div>';
   } else {
@@ -3685,6 +3707,151 @@ function openManualModal(tab) {
   html += '</div></div>';
   document.getElementById('manualModal').innerHTML = html;
   document.getElementById('manualModal').classList.add('open');
+}
+
+
+/* ===== Pinch-Zoom Lightbox for Diagrams & Images ===== */
+var ZM = { scale: 1, tx: 0, ty: 0, min: 1, max: 4.5, mode: '', startDist: 0, startScale: 1, startX: 0, startY: 0, startTx: 0, startTy: 0, lastTap: 0 };
+
+function applyZoomTransform() {
+  var inner = document.getElementById('zmInner');
+  var pct = document.getElementById('zmPct');
+  var stage = document.getElementById('zmStage');
+  if (!inner) return;
+  if (ZM.scale <= 1.01) { ZM.scale = 1; ZM.tx = 0; ZM.ty = 0; }
+  else if (stage) {
+    var maxX = (stage.clientWidth * (ZM.scale - 1)) * 0.6 + 60;
+    var maxY = (stage.clientHeight * (ZM.scale - 1)) * 0.6 + 60;
+    ZM.tx = Math.max(-maxX, Math.min(maxX, ZM.tx));
+    ZM.ty = Math.max(-maxY, Math.min(maxY, ZM.ty));
+  }
+  inner.style.transform = 'translate3d(' + ZM.tx.toFixed(1) + 'px,' + ZM.ty.toFixed(1) + 'px,0) scale(' + ZM.scale.toFixed(3) + ')';
+  if (pct) pct.textContent = Math.round(ZM.scale * 100) + '%';
+}
+
+function setZoomScale(nextScale) {
+  ZM.scale = Math.max(ZM.min, Math.min(ZM.max, nextScale));
+  applyZoomTransform();
+}
+
+function openZoomModal(title, contentHtml) {
+  ZM.scale = 1; ZM.tx = 0; ZM.ty = 0; ZM.mode = ''; ZM.lastTap = 0;
+  var html = '<div class="zm-wrap">';
+  html += '<div class="zm-bar">';
+  html += '<div class="zm-title">' + esc(title || '그림 확대 보기') + '</div>';
+  html += '<div class="zm-ctrls">';
+  html += '<button type="button" class="zm-btn" data-act="zm-out" aria-label="축소">－</button>';
+  html += '<span class="zm-pct" id="zmPct">100%</span>';
+  html += '<button type="button" class="zm-btn" data-act="zm-in" aria-label="확대">＋</button>';
+  html += '<button type="button" class="zm-btn" data-act="zm-reset">100%</button>';
+  html += '<button type="button" class="zm-btn zm-close" data-act="close-modals">✕</button>';
+  html += '</div></div>';
+  html += '<div class="zm-stage" id="zmStage"><div class="zm-inner" id="zmInner">' + contentHtml + '</div></div>';
+  html += '<div class="zm-foot">🤏 두 손가락으로 확대·축소 · 한 손가락으로 이동 · 두 번 터치로 2배 확대</div>';
+  html += '</div>';
+  var m = document.getElementById('zoomModal');
+  m.innerHTML = html;
+  m.classList.add('open');
+  bindZoomStageEvents();
+  applyZoomTransform();
+}
+
+function bindZoomStageEvents() {
+  var stage = document.getElementById('zmStage');
+  if (!stage) return;
+
+  function touchDist(t1, t2) {
+    var dx = t1.clientX - t2.clientX;
+    var dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function touchMid(t1, t2) {
+    return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
+  }
+
+  stage.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      ZM.mode = 'pinch';
+      ZM.startDist = touchDist(e.touches[0], e.touches[1]) || 1;
+      ZM.startScale = ZM.scale;
+      var mid = touchMid(e.touches[0], e.touches[1]);
+      ZM.startX = mid.x; ZM.startY = mid.y;
+      ZM.startTx = ZM.tx; ZM.startTy = ZM.ty;
+    } else if (e.touches.length === 1) {
+      var now = Date.now();
+      if (now - ZM.lastTap < 280) {
+        e.preventDefault();
+        ZM.lastTap = 0;
+        if (ZM.scale > 1.2) { ZM.scale = 1; ZM.tx = 0; ZM.ty = 0; }
+        else { ZM.scale = 2.2; ZM.tx = 0; ZM.ty = 0; }
+        applyZoomTransform();
+        return;
+      }
+      ZM.lastTap = now;
+      ZM.mode = 'pan';
+      ZM.startX = e.touches[0].clientX;
+      ZM.startY = e.touches[0].clientY;
+      ZM.startTx = ZM.tx;
+      ZM.startTy = ZM.ty;
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', function(e) {
+    if (ZM.mode === 'pinch' && e.touches.length === 2) {
+      e.preventDefault();
+      var dist = touchDist(e.touches[0], e.touches[1]);
+      var nextS = Math.max(ZM.min, Math.min(ZM.max, ZM.startScale * (dist / ZM.startDist)));
+      var mid = touchMid(e.touches[0], e.touches[1]);
+      var rect = stage.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var ratio = nextS / ZM.startScale;
+      ZM.scale = nextS;
+      ZM.tx = (mid.x - cx) - (ZM.startX - cx - ZM.startTx) * ratio;
+      ZM.ty = (mid.y - cy) - (ZM.startY - cy - ZM.startTy) * ratio;
+      applyZoomTransform();
+    } else if (ZM.mode === 'pan' && e.touches.length === 1 && ZM.scale > 1) {
+      e.preventDefault();
+      ZM.tx = ZM.startTx + (e.touches[0].clientX - ZM.startX);
+      ZM.ty = ZM.startTy + (e.touches[0].clientY - ZM.startY);
+      applyZoomTransform();
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchend', function(e) {
+    if (e.touches.length === 1 && ZM.scale > 1) {
+      ZM.mode = 'pan';
+      ZM.startX = e.touches[0].clientX;
+      ZM.startY = e.touches[0].clientY;
+      ZM.startTx = ZM.tx;
+      ZM.startTy = ZM.ty;
+    } else if (e.touches.length === 0) {
+      ZM.mode = '';
+    }
+  });
+
+  // Desktop mouse wheel & drag support
+  stage.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    var delta = e.deltaY < 0 ? 0.3 : -0.3;
+    setZoomScale(ZM.scale + delta);
+  }, { passive: false });
+
+  var mDown = false;
+  stage.addEventListener('mousedown', function(e) {
+    if (ZM.scale <= 1) return;
+    mDown = true;
+    ZM.startX = e.clientX; ZM.startY = e.clientY;
+    ZM.startTx = ZM.tx; ZM.startTy = ZM.ty;
+  });
+  window.addEventListener('mousemove', function(e) {
+    if (!mDown) return;
+    ZM.tx = ZM.startTx + (e.clientX - ZM.startX);
+    ZM.ty = ZM.startTy + (e.clientY - ZM.startY);
+    applyZoomTransform();
+  });
+  window.addEventListener('mouseup', function() { mDown = false; });
 }
 
 function closeModals() {
@@ -4852,6 +5019,23 @@ document.addEventListener('click', function(e) {
   // Course Map & Hole Guide
   else if (act === 'map-flt') { S.mapFilter = el.getAttribute('data-v'); renderMapView(); }
   else if (act === 'rule-flt') { S.ruleFilter = el.getAttribute('data-v') || 'ALL'; renderRuleView(); }
+  else if (act === 'zoom-svg') {
+    var svgEl = el.querySelector('svg');
+    if (svgEl) {
+      var cardEl = el.closest('.rl-diag');
+      var hdrB = cardEl ? cardEl.querySelector('.rl-diag-hdr b') : null;
+      openZoomModal(hdrB ? hdrB.textContent : '그림 확대 보기', svgEl.outerHTML);
+    }
+  }
+  else if (act === 'zoom-img') {
+    var srcImg = el.getAttribute('src');
+    if (srcImg) {
+      openZoomModal(el.getAttribute('alt') || '이미지 확대 보기', '<img src="' + esc(srcImg) + '" alt="확대 이미지">');
+    }
+  }
+  else if (act === 'zm-in') { setZoomScale(ZM.scale + 0.5); }
+  else if (act === 'zm-out') { setZoomScale(ZM.scale - 0.5); }
+  else if (act === 'zm-reset') { ZM.scale = 1; ZM.tx = 0; ZM.ty = 0; applyZoomTransform(); }
   else if (act === 'reset-sign') { S.customSign = ''; safeStore.set(KEY_SIGN, ''); renderMapView(); showToast('기본 안내판 사진으로 복원했습니다.'); }
   else if (act === 'open-guide') { openGuideModal(el.getAttribute('data-c'), parseInt(el.getAttribute('data-h'), 10), false); }
   else if (act === 'hg-edit') { openGuideModal(S.hg.c, S.hg.h, true); }
