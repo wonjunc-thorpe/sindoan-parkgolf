@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sindoan-parkgolf-v1.5.39';
+const CACHE_NAME = 'sindoan-parkgolf-v1.5.40';
 const CORE_ASSETS = [
   './',
   './index.html',

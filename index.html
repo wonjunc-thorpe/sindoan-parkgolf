@@ -237,7 +237,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .hbtn.on { background: #fef08a; color: #14532d; border-color: #fde047; }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(8, 1fr); background: #fff; border-bottom: 2px solid var(--g-main); }
+.tabs { display: grid; grid-template-columns: repeat(4, 0.72fr) repeat(5, 1.15fr); background: #fff; border-bottom: 2px solid var(--g-main); }
 .tab { border: none; background: transparent; padding: 10px 1px; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tab.on { color: var(--g-dark); background: #f0fdf4; border-bottom-color: var(--g-main); }
 .flag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); }
@@ -710,6 +710,44 @@ body.font-xl .mn-list { font-size: 15.5px; }
 .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .sheet-help { font-size: 11.5px; color: #334155; line-height: 1.45; font-weight: 700; }
 
+
+/* Penalty Rules Section */
+.rl-hero { background: linear-gradient(135deg, #14532d, #166534); color: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(20,83,45,.18); }
+.rl-hero h2 { margin: 0 0 4px; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rl-hero p { margin: 0; font-size: 12px; color: #dcfce7; font-weight: 700; line-height: 1.45; }
+.rl-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; }
+.rl-pill { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); border-radius: 9px; padding: 7px 6px; text-align: center; }
+.rl-pill b { display: block; font-size: 13.5px; font-weight: 900; color: #fef08a; }
+.rl-pill span { font-size: 11px; color: #f0fdf4; font-weight: 700; }
+.rl-filters { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 0; }
+.rl-fbtn { border: 1.5px solid #cbd5e1; background: #fff; color: #334155; border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+.rl-fbtn.on { background: var(--g-dark); color: #fff; border-color: var(--g-dark); }
+.rl-diag-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+.rl-diag { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 13px; overflow: hidden; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+.rl-diag-hdr { background: #f8fafc; padding: 9px 12px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.rl-diag-hdr b { font-size: 13.5px; color: #0f172a; font-weight: 900; }
+.rl-diag-hdr span { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #dcfce7; color: #15803d; white-space: nowrap; }
+.rl-diag-svg { padding: 8px; background: #fff; }
+.rl-diag-svg svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.rl-diag-cap { padding: 8px 12px 10px; font-size: 12px; color: #334155; font-weight: 700; line-height: 1.5; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+.rl-cat { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 11px 12px; margin-bottom: 10px; }
+.rl-cat-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1.5px solid #f1f5f9; }
+.rl-cat-hdr h3 { margin: 0; font-size: 14.5px; font-weight: 900; color: #0f172a; }
+.rl-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 12.6px; line-height: 1.48; }
+.rl-item:last-child { border-bottom: none; padding-bottom: 2px; }
+.rl-item-txt { color: #1e293b; font-weight: 700; flex: 1; }
+.rl-item-sub { display: block; font-size: 11.3px; color: #64748b; font-weight: 600; margin-top: 2px; }
+.rl-bdg { flex-shrink: 0; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }
+.rl-b-p2 { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.rl-b-dq { background: #1e293b; color: #fef08a; border: 1px solid #0f172a; }
+.rl-b-ok { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+.rl-b-st { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+.rl-b-mn { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+body.font-lg .rl-item { font-size: 14px; }
+body.font-xl .rl-item { font-size: 15.5px; }
+body.font-lg .rl-diag-cap { font-size: 13.5px; }
+body.font-xl .rl-diag-cap { font-size: 14.5px; }
+
 </style>
 </head>
 <body>
@@ -1116,6 +1154,8 @@ var S = {
   sheetUrl: safeStore.get(KEY_SHEET_URL, '') || (INIT_EXT_ROSTER ? '' : DEFAULT_SHEET_CSV_URL),
   extRoster: INIT_EXT_ROSTER,
   extSheetUrl: safeStore.get(KEY_EXT_SHEET_URL, '') || DEFAULT_EXT_SHEET_URL,
+  ruleFilter: 'ALL',
+  ruleQuery: '',
   isAdmin: !!safeStore.get(KEY_ADMIN, false),
   guideTab: 'overview',
   loadedFromHist: null,
@@ -1383,6 +1423,7 @@ function renderAll() {
     else if (S.tab === 'AGG') renderAggView();
     else if (S.tab === 'AN') renderAnalyticsView();
     else if (S.tab === 'MAP') renderMapView();
+    else if (S.tab === 'RULE') renderRuleView();
   }
 }
 
@@ -1406,7 +1447,8 @@ function renderTabs() {
     {id:'ALL', lbl:'전체'},
     {id:'AGG', lbl:'🏆종합'},
     {id:'AN', lbl:'📈분석'},
-    {id:'MAP', lbl:'코스표'}
+    {id:'MAP', lbl:'코스표'},
+    {id:'RULE', lbl:'⚖️벌타'}
   ];
   document.getElementById('tabBar').innerHTML = items.map(function(it){
     return '<button class="tab' + (S.tab===it.id ? ' on' : '') + '" data-act="tab" data-id="' + it.id + '">' + it.lbl + '</button>';
@@ -1830,7 +1872,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.39</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.40</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1933,7 +1975,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.39 · 불러온 경기' : ('v1.5.39 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.40 · 불러온 경기' : ('v1.5.40 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2429,6 +2471,258 @@ function buildGuideSectionHtml() {
   }
   h += '</div>';
   return h;
+}
+
+
+/* ===== 12-B. Park Golf Penalty Rules & Visual Guide (2024.02.05. 개정) ===== */
+var RULE_ITEMS = [
+  { cat:'티샷·샷동작', tag:'p2', bdg:'2벌타', t:'티잉 그라운드 발 일부 이탈 / 지정 외 장소 / 티 미사용 티샷', s:'제15-1조 · 방향 표시물을 공 앞에 놓고 티샷해도 2벌타' },
+  { cat:'티샷·샷동작', tag:'p2', bdg:'2벌타', t:'티샷 공이 장애물 맞고 티잉 그라운드 후면에 정지', s:'제15-2조 · OB 판정 (후면 경계선에서 2클럽 이내 구제)' },
+  { cat:'티샷·샷동작', tag:'p2', bdg:'1타+2벌타', t:'부정타: 백스윙 없이 밀어내기·당기기·퍼올리기 / 2회 연속 접촉', s:'제17조 · 샤프트·그립 끝 타구, 움직이는 공 타구 포함 (스트로크 1타 + 부정타 2벌타)' },
+  { cat:'티샷·샷동작', tag:'st', bdg:'1타 가산', t:'티샷 빗맞아 떨어짐 / 연습스윙으로 공 맞춤 / 세컨드샷 어드레스 중 공 접촉 이동', s:'제15-2조, 제17조 · 벌타가 아닌 정상 스트로크 1타로 간주' },
+  { cat:'티샷·샷동작', tag:'ok', bdg:'무벌타', t:'헛스윙(공 안 움직임) / 티에서 스윙 없이·무의식 접촉으로 공 떨어짐', s:'제15-1조, 제17조 · 타수 가산 없이 재티샷 (단, 티샷 헛스윙은 매너위반)' },
+
+  { cat:'OB·언플레이·분실', tag:'p2', bdg:'2벌타', t:'OB 발생 / 분실구(탐색 3분 이내) / 언플레이어블 선언', s:'제23조, 제24조 · 벗어난(정지) 지점에서 깃대 수직 후방 반원 2클럽 이내 배치' },
+  { cat:'OB·언플레이·분실', tag:'p2', bdg:'2벌타', t:'OB·언플레이어블 구제 시 홀컵에 가깝게 또는 2클럽 초과 배치', s:'제7조, 제23조 · 동반자 확인 없이 임의 OB 판정 후 샷(OB 확인 시 2벌타 추가)' },
+  { cat:'OB·언플레이·분실', tag:'p2', bdg:'2벌타', t:'OB 말뚝(라인) 제거 후 샷 / 언플레이어블 상황에서 공을 집어 올림', s:'부칙1 11·13항 · 공을 집어 올리면 언플레이어블 선언으로 간주(2벌타)' },
+  { cat:'OB·언플레이·분실', tag:'ok', bdg:'추가벌타 없음', t:'언플레이어블 2클럽 내 샷 불가 시 이전 샷 방향으로 후방 이동', s:'제24조 · 샷 가능한 지점까지 직선 후방 이동(최초 2벌타만 적용)' },
+  { cat:'OB·언플레이·분실', tag:'ok', bdg:'무벌타', t:'지면에서 떠 있는 OB선이 샷에 방해되어 밟고 샷', s:'부칙1 12항 · 단, OB 말뚝을 뽑거나 제거하면 2벌타' },
+
+  { cat:'공·장애물·라이', tag:'p2', bdg:'2벌타', t:'공 주변 잔디·모래·긴 풀 정리 / 나뭇가지 꺾기 / 스탠스 장소 임의 조성', s:'제16조 · 있는 그대로 경기 원칙 (단, 벙커 스탠스 제외)' },
+  { cat:'공·장애물·라이', tag:'p2', bdg:'2벌타', t:'공 앞쪽 목표 방향에 클럽헤드 닿음 또는 표시물 설치 / 긴 풀 속 공 건드려 확인', s:'제16조, 부칙1 4항 · 어드레스 시 클럽헤드는 공 뒤쪽 지면만 접촉 가능' },
+  { cat:'공·장애물·라이', tag:'p2', bdg:'2벌타', t:'고정 장애물 이동·훼손 / 안전망 걷어 올림 / 망 뒤에서 망 먼저 가격', s:'제22-2조, 부칙1 11항 · 샷 불가 시 언플레이어블(2벌타) 선언 필요' },
+  { cat:'공·장애물·라이', tag:'p2', bdg:'2벌타', t:'움직이는 자신의 공이 본인 몸에 맞거나 클럽·발로 막음', s:'제20-2조 · 멈춘 위치에서 다음 경기 (동반자가 고의로 막으면 동반자 2벌타)' },
+  { cat:'공·장애물·라이', tag:'p2', bdg:'2벌타', t:'앞선 공이 움직이는 중 다음 경기자가 샷하여 공끼리 충돌', s:'제20-2조 · 샷한 동반자 2벌타, 두 공은 정지 위치에서 경기' },
+  { cat:'공·장애물·라이', tag:'ok', bdg:'무벌타', t:'낙엽·작은 돌·나뭇가지·비닐 등 움직일 수 있는 장애물 제거 (제거 중 공 움직여도 원위치)', s:'제22-1조 · 공 접근 중 무심결에 밟음 / 백스윙 중 안전망 접촉 / 우연히 동반자에게 맞고 멈춤도 무벌타' },
+
+  { cat:'그린·마크', tag:'p2', bdg:'2벌타', t:'홀컵에 세워진 깃대를 뽑고 퍼팅 / 퍼팅 라이 개선(잔디 고르기)', s:'제19조, 부칙1 15항 · 파크골프는 깃대를 꽂은 상태로 퍼팅' },
+  { cat:'그린·마크', tag:'p2', bdg:'2벌타', t:'마크 순서 위반: 공 먼저 집고 마크 / 마커 먼저 치우고 공 놓음 / 공 앞·옆 마크', s:'제21-1조 · 반드시 홀컵을 보고 공 뒤쪽에 마커를 놓은 뒤 공 집기' },
+  { cat:'그린·마크', tag:'p2', bdg:'2벌타', t:'마크 요구 없이 임의로 공 집어 이물질 제거 / 홀컵 2클럽 이상에서 임의 마크', s:'제19-1조, 제21-1조 · 이동한 마커를 원위치하지 않고 샷해도 2벌타' },
+  { cat:'그린·마크', tag:'ok', bdg:'무벌타', t:'홀컵 2클럽 이내 우선 마크·컵인 / 마크 도중 공 건드림(원위치) / 동반자 대리 마크', s:'제19-1조, 제21-1조 · 방해 마커는 클럽헤드 2개 길이 좌·우 이동 가능' },
+  { cat:'그린·마크', tag:'mn', bdg:'요구불가·매너', t:'티샷 전·20m 이상 떨어진 공 마크 요구 불가 / 한 손 퍼팅·10초 초과 대기 매너위반', s:'제19-1조, 제21-4조 · 홀컵 걸친 공 10초 이내 들어가면 컵인 인정' },
+
+  { cat:'벙커·수리지·워터', tag:'p2', bdg:'2벌타', t:'벙커 모래 누르기·고르기 / 백스윙 없이 밀어내기·퍼올리기 / 벙커턱 되돌아온 공 막음', s:'제22-3조 · 단, 공 못 맞히고 주변 모래만 친 경우는 스트로크 아님(무벌타)' },
+  { cat:'벙커·수리지·워터', tag:'p2', bdg:'2벌타', t:'워터해저드 샷 불가(언플레이어블) / 수로에서 움직이는 공 타구', s:'제22-6조 · 좌·우 가까운 쪽 2클럽 이내(홀컵 근접 금지) 또는 OB티 배치' },
+  { cat:'벙커·수리지·워터', tag:'p2', bdg:'2벌타', t:'수리지·캐주얼워터·배수구·스프링클러 구제 시 2클럽 초과 또는 홀컵에 가깝게 배치', s:'제7조, 제22-4~5조 · 벙커 내 작은 물웅덩이에서 임의로 벙커 밖으로 꺼내도 2벌타' },
+  { cat:'벙커·수리지·워터', tag:'ok', bdg:'무벌타 구제', t:'예비 홀컵(클럽헤드 2개 길이) · 수리지·캐주얼워터·배수구·스프링클러(경계선 2클럽 이내)', s:'제7조 4항, 제22-2조 · 페어웨이 좌·우 가까운 방향으로 홀컵에 가깝지 않게 이동' },
+
+  { cat:'진행·교체·오구', tag:'p2', bdg:'2벌타', t:'세컨드 샷 이후 동반자 공으로 샷(오구) / 1개 코스 내 임의 공 교체', s:'제18조 · 다음 코스 1번홀만 교체 가능. 1번홀 거치대 남의 공 티샷은 무벌타(회수 재티샷)' },
+  { cat:'진행·교체·오구', tag:'p2', bdg:'전원 2벌타', t:'다른 홀로 잘못 진입해 티샷 (1개홀 2벌타 · 2개홀 4벌타)', s:'제15-3조 · 잘못 들어간 홀 홀아웃 후 원 순서 홀 복귀 (원래 홀 더블파 미적용)' },
+  { cat:'진행·교체·오구', tag:'p2', bdg:'전원 2벌타', t:'경기 지연 (분실구 3분 초과 및 앞 조와 2개홀 이상 간격 발생)', s:'제12조 3항 · 단체전 포섬 샷 순서 위반 시 해당 팀 2벌타(개인전 순서 위반은 무벌타)' },
+  { cat:'진행·교체·오구', tag:'ok', bdg:'무벌타 교체', t:'공에 잔금·찌그러짐·갈라짐(동반자 확인 후 교체) / 샷으로 공이 2개로 분리', s:'제11조 · 분리된 경우 해당 스트로크 취소 후 추정 지점에서 예비공으로 재경기' },
+
+  { cat:'경기 실격', tag:'dq', bdg:'실격(전원)', t:'규칙 적용을 배제하거나 부여받은 벌타를 면제하기로 합의(합의의 반칙)', s:'제9조 2항 · 합의한 해당자 모두 실격' },
+  { cat:'경기 실격', tag:'dq', bdg:'실격', t:'경기 당일 코스 내 또는 경기 중 공을 치는 연습 스트로크 / 경기 시작 후 도착', s:'제13조, 부칙1 1항' },
+  { cat:'경기 실격', tag:'dq', bdg:'실격', t:'스코어카드 미제출·서명 누락 / 실제 타수보다 적게 기록하여 제출', s:'제12조 2항 · 실제보다 많게 기록해 제출한 경우는 기록된 타수 그대로 인정' },
+  { cat:'경기 실격', tag:'dq', bdg:'실격', t:'클럽에 경기 영향 부속물 장착 / 확인·재검사 없이 임의 클럽 교체', s:'제10조 · 손상·분실 시 동반자 확인 또는 대회본부 재검사 필수' },
+  { cat:'경기 실격', tag:'dq', bdg:'홀 실격', t:'컵인(홀아웃)하지 않고 다음 홀에서 티샷 / 예비공 없어 경기 진행 불가', s:'제19-1조, 제23조 1항 · 로컬룰이 있는 경우 로컬룰 적용' }
+];
+
+function buildRuleDiagramsHtml() {
+  var h = '<div class="rl-diag-grid">';
+
+  // Diagram 1: OB / Unplayable 2-Club Rear Semicircle
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>① OB · 언플레이어블 · 분실구 — 2클럽 후방 반원 구제</b><span>2벌타 후 구제</span></div>';
+  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="250" rx="10" fill="#ecfdf5"/>';
+  h += '<rect x="0" y="185" width="640" height="65" fill="#fee2e2"/>';
+  h += '<line x1="0" y1="185" x2="640" y2="185" stroke="#dc2626" stroke-width="3" stroke-dasharray="10,6"/>';
+  h += '<text x="16" y="212" font-size="15" font-weight="900" fill="#b91c1c">OB 구역 (말뚝 외측 연장선 밖)</text>';
+  h += '<rect x="115" y="174" width="10" height="22" rx="2" fill="#fff" stroke="#dc2626" stroke-width="2.5"/>';
+  h += '<rect x="465" y="174" width="10" height="22" rx="2" fill="#fff" stroke="#dc2626" stroke-width="2.5"/>';
+  h += '<circle cx="575" cy="95" r="28" fill="#86efac" stroke="#16a34a" stroke-width="2"/>';
+  h += '<circle cx="575" cy="95" r="5" fill="#0f172a"/>';
+  h += '<line x1="575" y1="95" x2="575" y2="38" stroke="#0f172a" stroke-width="3"/>';
+  h += '<polygon points="575,38 612,50 575,62" fill="#dc2626"/>';
+  h += '<text x="575" y="140" text-anchor="middle" font-size="14" font-weight="900" fill="#14532d">홀컵(깃대)</text>';
+  h += '<line x1="310" y1="185" x2="570" y2="97" stroke="#15803d" stroke-width="2" stroke-dasharray="5,5"/>';
+  h += '<path d="M 310 185 L 285 100 A 90 90 0 0 0 220 185 Z" fill="rgba(34,197,94,0.38)" stroke="#15803d" stroke-width="2.5"/>';
+  h += '<path d="M 310 185 L 400 185 A 90 90 0 0 0 285 100 Z" fill="rgba(239,68,68,0.22)" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4"/>';
+  h += '<line x1="310" y1="185" x2="274" y2="62" stroke="#0f172a" stroke-width="2" stroke-dasharray="6,4"/>';
+  h += '<text x="270" y="52" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">깃대 수직선 (양팔 벌림)</text>';
+  h += '<circle cx="310" cy="185" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"/>';
+  h += '<text x="310" y="233" text-anchor="middle" font-size="13" font-weight="900" fill="#991b1b">OB 벗어난 지점 (기준점)</text>';
+  h += '<rect x="52" y="96" width="160" height="58" rx="8" fill="#15803d"/>';
+  h += '<text x="132" y="120" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">✅ 가능 구역</text>';
+  h += '<text x="132" y="141" text-anchor="middle" font-size="12.5" font-weight="800" fill="#dcfce7">후방 반원 2클럽 이내</text>';
+  h += '<rect x="366" y="114" width="142" height="50" rx="8" fill="#dc2626"/>';
+  h += '<text x="437" y="136" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">❌ 2벌타 위반</text>';
+  h += '<text x="437" y="154" text-anchor="middle" font-size="12" font-weight="800" fill="#fee2e2">홀컵 쪽 / 2클럽 초과</text>';
+  h += '<circle cx="262" cy="154" r="8" fill="#fff" stroke="#15803d" stroke-width="2.5"/>';
+  h += '</svg></div>';
+  h += '<div class="rl-diag-cap">• <b>기준점</b>에서 깃대를 보고 수직으로 서서 양팔을 벌려 <b>좌·우 2클럽 이내 후방 반원</b>에 공을 놓습니다. (홀컵에 가까워지면 2벌타)<br>• 놓을 곳이 없으면 OB는 <b>OB티</b> 이용, 언플레이어블은 추가 벌타 없이 <b>이전 샷 방향으로 후방 이동</b> 가능합니다.</div></div>';
+
+  // Diagram 2: Abnormal Course Conditions (Free Relief)
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>② 비정상 상태 무벌타 구제 (수리지 · 물웅덩이 · 예비홀컵)</b><span>무벌타 구제</span></div>';
+  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="220" rx="10" fill="#f0fdf4"/>';
+  h += '<rect x="14" y="14" width="320" height="192" rx="10" fill="#fff" stroke="#86efac" stroke-width="2"/>';
+  h += '<text x="174" y="38" text-anchor="middle" font-size="14.5" font-weight="900" fill="#14532d">수리지 · 캐주얼워터 · 배수구 · 스프링클러</text>';
+  h += '<ellipse cx="130" cy="112" rx="68" ry="38" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6,4"/>';
+  h += '<text x="130" y="117" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0369a1">물웅덩이·수리지</text>';
+  h += '<circle cx="164" cy="112" r="7" fill="#fff" stroke="#64748b" stroke-width="2" stroke-dasharray="2,2"/>';
+  h += '<line x1="173" y1="112" x2="236" y2="112" stroke="#15803d" stroke-width="3"/>';
+  h += '<polygon points="236,105 248,112 236,119" fill="#15803d"/>';
+  h += '<circle cx="262" cy="112" r="9" fill="#fff" stroke="#15803d" stroke-width="3"/>';
+  h += '<text x="262" y="142" text-anchor="middle" font-size="13" font-weight="900" fill="#15803d">경계선 2클럽 이내</text>';
+  h += '<text x="174" y="188" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">좌·우 가까운 페어웨이 · 홀컵 근접 금지</text>';
+  h += '<rect x="348" y="14" width="278" height="192" rx="10" fill="#fff" stroke="#86efac" stroke-width="2"/>';
+  h += '<text x="487" y="38" text-anchor="middle" font-size="14.5" font-weight="900" fill="#14532d">예비 홀컵 위 / 걸쳐 있을 때</text>';
+  h += '<circle cx="428" cy="112" r="24" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5"/>';
+  h += '<text x="428" y="154" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">예비 홀컵</text>';
+  h += '<circle cx="436" cy="112" r="7" fill="#fff" stroke="#64748b" stroke-width="2" stroke-dasharray="2,2"/>';
+  h += '<line x1="448" y1="112" x2="518" y2="112" stroke="#15803d" stroke-width="3"/>';
+  h += '<polygon points="518,105 530,112 518,119" fill="#15803d"/>';
+  h += '<circle cx="546" cy="112" r="9" fill="#fff" stroke="#15803d" stroke-width="3"/>';
+  h += '<rect x="478" y="64" width="128" height="28" rx="6" fill="#15803d"/>';
+  h += '<text x="542" y="83" text-anchor="middle" font-size="12.5" font-weight="900" fill="#fff">클럽헤드 2개 길이</text>';
+  h += '<text x="487" y="188" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">홀컵에 가깝지 않게 무벌타 이동</text>';
+  h += '</svg></div>';
+  h += '<div class="rl-diag-cap">• <b>예비 홀컵</b>은 <b>클럽헤드 2개 길이</b>, <b>수리지·캐주얼워터·배수구·스프링클러</b>는 경계선에서 <b>2클럽 이내</b> 무벌타 구제입니다.<br>• 2클럽을 초과하거나 홀컵에 가깝게 놓으면 <b>2벌타</b>, 벙커 내 작은 물웅덩이에서 벙커 밖으로 꺼내도 <b>2벌타</b>입니다.</div></div>';
+
+  // Diagram 3: Green & Mark Rules
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>③ 그린 · 마크 규칙 (공 뒤 마크 · 깃대 뽑기 금지 · 2클럽/20m)</b><span>자주 실수</span></div>';
+  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="220" rx="10" fill="#f0fdf4"/>';
+  h += '<rect x="14" y="14" width="305" height="192" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>';
+  h += '<text x="166" y="38" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0f172a">올바른 마크 위치 & 순서</text>';
+  h += '<circle cx="272" cy="112" r="14" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/>';
+  h += '<line x1="272" y1="112" x2="272" y2="72" stroke="#0f172a" stroke-width="2.5"/>';
+  h += '<polygon points="272,72 296,80 272,88" fill="#dc2626"/>';
+  h += '<text x="272" y="142" text-anchor="middle" font-size="12" font-weight="900" fill="#14532d">홀컵</text>';
+  h += '<circle cx="154" cy="112" r="14" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>';
+  h += '<text x="154" y="117" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">공</text>';
+  h += '<circle cx="122" cy="112" r="8" fill="#16a34a" stroke="#fff" stroke-width="2"/>';
+  h += '<text x="92" y="88" text-anchor="middle" font-size="12.5" font-weight="900" fill="#15803d">✅ 공 뒤쪽</text>';
+  h += '<line x1="100" y1="93" x2="116" y2="106" stroke="#15803d" stroke-width="2"/>';
+  h += '<circle cx="186" cy="112" r="7" fill="#dc2626" opacity="0.85"/>';
+  h += '<text x="196" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">❌ 앞·옆(2벌타)</text>';
+  h += '<text x="166" y="172" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e293b">1) 마커 먼저 놓기 → 2) 공 집기</text>';
+  h += '<text x="166" y="192" text-anchor="middle" font-size="12" font-weight="800" fill="#b91c1c">원위치: 공 먼저 놓기 → 마커 집기</text>';
+  h += '<rect x="333" y="14" width="293" height="192" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>';
+  h += '<text x="479" y="38" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0f172a">그린 핵심 숫자 3가지</text>';
+  h += '<rect x="349" y="52" width="261" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>';
+  h += '<text x="362" y="77" font-size="13.5" font-weight="900" fill="#b91c1c">🚩 깃대 뽑고 퍼팅 금지 → 2벌타</text>';
+  h += '<rect x="349" y="100" width="261" height="42" rx="8" fill="#f0fdf4" stroke="#86efac"/>';
+  h += '<text x="362" y="119" font-size="13" font-weight="900" fill="#15803d">📏 홀컵 2클럽 이내: 우선 마크·컵인</text>';
+  h += '<text x="362" y="136" font-size="11.5" font-weight="800" fill="#334155">2클럽 이상에서 임의 마크 시 2벌타</text>';
+  h += '<rect x="349" y="150" width="261" height="42" rx="8" fill="#eff6ff" stroke="#93c5fd"/>';
+  h += '<text x="362" y="169" font-size="13" font-weight="900" fill="#1d4ed8">⏱ 마크 요구 20m 이내 · 컵 10초 룰</text>';
+  h += '<text x="362" y="186" font-size="11.5" font-weight="800" fill="#334155">티샷 시 마크 요구 불가 / 방해 마커 헤드2개 이동</text>';
+  h += '</svg></div>';
+  h += '<div class="rl-diag-cap">• <b>마크 순서</b>를 거꾸로 하거나(공 먼저 집기 / 마커 먼저 빼기) 홀컵 쪽에 마크하면 <b>2벌타</b>입니다.<br>• <b>컵인 없이 다음 홀 티샷</b>을 하면 해당 홀 <b>실격</b> 처리되니 끝까지 컵인을 확인하세요.</div></div>';
+
+  // Diagram 4: Teeing Ground & Stroke Penalties
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>④ 티잉 그라운드 & 샷 동작 판정 한눈에 보기</b><span>2벌타 · 1타 · 무벌타</span></div>';
+  h += '<div class="rl-diag-svg"><svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="210" rx="10" fill="#f8fafc"/>';
+  h += '<rect x="12" y="14" width="198" height="182" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>';
+  h += '<rect x="12" y="14" width="198" height="34" rx="8" fill="#dc2626"/>';
+  h += '<text x="111" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">🔴 2벌타 (부정타)</text>';
+  h += '<text x="24" y="72" font-size="12.5" font-weight="800" fill="#7f1d1d">• 티박스 밖 발 일부 이탈</text>';
+  h += '<text x="24" y="96" font-size="12.5" font-weight="800" fill="#7f1d1d">• 티 없이 바닥에서 티샷</text>';
+  h += '<text x="24" y="120" font-size="12.5" font-weight="800" fill="#7f1d1d">• 공 앞에 방향 표시물</text>';
+  h += '<text x="24" y="144" font-size="12.5" font-weight="800" fill="#7f1d1d">• 밀어내기·당기기·퍼올리기</text>';
+  h += '<text x="24" y="168" font-size="12.5" font-weight="800" fill="#7f1d1d">• 2회 연속접촉 / 그립 타구</text>';
+  h += '<text x="24" y="187" font-size="11.5" font-weight="800" fill="#b91c1c">(부정타는 1타 + 2벌타)</text>';
+  h += '<rect x="221" y="14" width="198" height="182" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>';
+  h += '<rect x="221" y="14" width="198" height="34" rx="8" fill="#2563eb"/>';
+  h += '<text x="320" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">🔵 1타 가산 (벌타×)</text>';
+  h += '<text x="233" y="74" font-size="12.5" font-weight="800" fill="#1e3a8a">• 티샷 빗맞아 티에서 떨어짐</text>';
+  h += '<text x="233" y="102" font-size="12.5" font-weight="800" fill="#1e3a8a">• 연습스윙으로 공을 맞춤</text>';
+  h += '<text x="233" y="130" font-size="12.5" font-weight="800" fill="#1e3a8a">• 세컨드샷 어드레스 중</text>';
+  h += '<text x="243" y="149" font-size="12.5" font-weight="800" fill="#1e3a8a">클럽 접촉으로 공 이동</text>';
+  h += '<text x="233" y="177" font-size="12.5" font-weight="800" fill="#1e3a8a">• 헛스윙인데 공이 움직임</text>';
+  h += '<rect x="430" y="14" width="198" height="182" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>';
+  h += '<rect x="430" y="14" width="198" height="34" rx="8" fill="#16a34a"/>';
+  h += '<text x="529" y="36" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">🟢 무벌타 (가산×)</text>';
+  h += '<text x="442" y="74" font-size="12.5" font-weight="800" fill="#14532d">• 스윙 없이 티에서 떨어짐</text>';
+  h += '<text x="442" y="100" font-size="12.5" font-weight="800" fill="#14532d">• 티샷 전 무의식 클럽접촉</text>';
+  h += '<text x="442" y="126" font-size="12.5" font-weight="800" fill="#14532d">• 헛스윙 (공 안 움직임)</text>';
+  h += '<text x="442" y="152" font-size="12.5" font-weight="800" fill="#14532d">• 벙커 공 못맞히고 모래침</text>';
+  h += '<text x="442" y="178" font-size="12.5" font-weight="800" fill="#14532d">• 접근 중 무심결에 밟음</text>';
+  h += '</svg></div>';
+  h += '<div class="rl-diag-cap">• <b>티잉 그라운드</b>에서는 무의식 접촉이 무벌타지만, <b>세컨드 샷 이후</b> 어드레스 중 클럽이 닿아 공이 움직이면 <b>1타 가산</b>됩니다.</div></div>';
+
+  h += '</div>';
+  return h;
+}
+
+function renderRuleView() {
+  var flt = S.ruleFilter || 'ALL';
+  var q = (S.ruleQuery || '').trim().toLowerCase();
+  var html = '';
+
+  html += '<div class="rl-hero">';
+  html += '<h2>⚖️ 파크골프 벌타 기준 <span style="font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:99px;">대한파크골프협회 2024.02.05. 개정</span></h2>';
+  html += '<p>경기 중 헷갈리는 벌타·구제·실격 기준을 그림과 검색으로 바로 확인하세요.</p>';
+  html += '<div class="rl-pills">';
+  html += '<div class="rl-pill"><b>모든 벌타 = 2타</b><span>제8조 대원칙</span></div>';
+  html += '<div class="rl-pill"><b>후방 반원 2클럽</b><span>OB·언플레이·분실</span></div>';
+  html += '<div class="rl-pill"><b>깃대 뽑기 금지</b><span>뽑고 치면 2벌타</span></div>';
+  html += '</div></div>';
+
+  html += '<div class="card" style="padding:10px 11px;">';
+  html += '<input type="text" class="txt-in" id="ruleSearchIn" value="' + esc(S.ruleQuery || '') + '" placeholder="규칙 빠른 검색 (예: OB, 마크, 깃대, 벙커, 헛스윙, 실격, 수리지)">';
+  html += '<div class="rl-filters">';
+  var fBtns = [
+    { id:'ALL', lbl:'전체보기' },
+    { id:'DIAG', lbl:'🎨 그림해설' },
+    { id:'p2', lbl:'🔴 2벌타' },
+    { id:'dq', lbl:'⛔ 실격' },
+    { id:'ok', lbl:'🟢 무벌타·1타' }
+  ];
+  fBtns.forEach(function(fb){
+    html += '<button class="rl-fbtn' + (flt === fb.id ? ' on' : '') + '" data-act="rule-flt" data-v="' + fb.id + '">' + fb.lbl + '</button>';
+  });
+  html += '</div></div>';
+
+  if ((flt === 'ALL' || flt === 'DIAG') && !q) {
+    html += buildRuleDiagramsHtml();
+  }
+
+  if (flt !== 'DIAG' || q) {
+    var matched = RULE_ITEMS.filter(function(it){
+      if (flt === 'p2' && it.tag !== 'p2') return false;
+      if (flt === 'dq' && it.tag !== 'dq') return false;
+      if (flt === 'ok' && it.tag !== 'ok' && it.tag !== 'st' && it.tag !== 'mn') return false;
+      if (q) {
+        var hay = (it.cat + ' ' + it.bdg + ' ' + it.t + ' ' + it.s).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    if (!matched.length) {
+      html += '<div class="card" style="text-align:center;padding:24px 12px;color:var(--sub);font-weight:800;">검색 결과가 없습니다. 다른 키워드(예: OB, 깃대, 마크, 벙커)로 검색해 보세요.</div>';
+    } else {
+      var groups = [];
+      var gMap = {};
+      matched.forEach(function(it){
+        if (!gMap[it.cat]) { gMap[it.cat] = []; groups.push(it.cat); }
+        gMap[it.cat].push(it);
+      });
+      groups.forEach(function(catName){
+        var list = gMap[catName];
+        html += '<div class="rl-cat">';
+        html += '<div class="rl-cat-hdr"><h3>📌 ' + esc(catName) + '</h3><span style="font-size:11.5px;color:var(--sub);font-weight:800;">' + list.length + '건</span></div>';
+        list.forEach(function(it){
+          var bCls = it.tag === 'p2' ? 'rl-b-p2' : (it.tag === 'dq' ? 'rl-b-dq' : (it.tag === 'st' ? 'rl-b-st' : (it.tag === 'mn' ? 'rl-b-mn' : 'rl-b-ok')));
+          html += '<div class="rl-item">';
+          html += '<div class="rl-item-txt">' + esc(it.t) + '<span class="rl-item-sub">' + esc(it.s) + '</span></div>';
+          html += '<span class="rl-bdg ' + bCls + '">' + esc(it.bdg) + '</span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+    }
+  }
+
+  document.getElementById('mainView').innerHTML = html;
 }
 
 function renderMapView() {
@@ -4557,6 +4851,7 @@ document.addEventListener('click', function(e) {
 
   // Course Map & Hole Guide
   else if (act === 'map-flt') { S.mapFilter = el.getAttribute('data-v'); renderMapView(); }
+  else if (act === 'rule-flt') { S.ruleFilter = el.getAttribute('data-v') || 'ALL'; renderRuleView(); }
   else if (act === 'reset-sign') { S.customSign = ''; safeStore.set(KEY_SIGN, ''); renderMapView(); showToast('기본 안내판 사진으로 복원했습니다.'); }
   else if (act === 'open-guide') { openGuideModal(el.getAttribute('data-c'), parseInt(el.getAttribute('data-h'), 10), false); }
   else if (act === 'hg-edit') { openGuideModal(S.hg.c, S.hg.h, true); }
@@ -4690,6 +4985,14 @@ document.addEventListener('keydown', function(e) {
 
 // Input & Change listeners
 document.addEventListener('input', function(e) {
+  if (e.target.id === 'ruleSearchIn') {
+    S.ruleQuery = e.target.value;
+    var rCaret = e.target.selectionStart;
+    renderRuleView();
+    var rIn = document.getElementById('ruleSearchIn');
+    if (rIn) { rIn.focus(); try { rIn.setSelectionRange(rCaret, rCaret); } catch(err){} }
+    return;
+  }
   if (e.target.id === 'pmSearch') {
     S.pm.q = e.target.value;
     renderPlayerModal();
