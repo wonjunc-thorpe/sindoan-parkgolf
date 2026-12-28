@@ -1894,7 +1894,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.41</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.42</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -1997,7 +1997,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.41 · 불러온 경기' : ('v1.5.41 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.42 · 불러온 경기' : ('v1.5.42 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3656,7 +3656,7 @@ function openManualModal(tab) {
     html += '<li><b>이동·수정 명령어:</b> 말로 코스/홀 이동과 취소가 가능합니다.</li>';
     html += '</ul>';
     html += '<div class="mn-ex">';
-    html += '• <b>한 명씩:</b> “파”, “버디”, “이글”, “보기”, “더블”, “홀인원”, “3타”, “4”<br>';
+    html += '• <b>한 명씩:</b> “파”, “버디”, “이글”, “보기”, “더블”, “양파(더블파)”, “홀인원”, “3타”, “4”<br>';
     html += '• <b>이름 지정:</b> “홍길동 파”, “김철수 버디 이영희 4타”, “1번 파 2번 보기”<br>';
     html += '• <b>연속 입력:</b> “3 4 3 5”, “파 버디 파 보기”<br>';
     html += '• <b>이동·취소:</b> “다음”, “이전”, “5번홀”, “B코스”, “B코스 3번홀”, “되돌리기”, “지우기”';
@@ -3973,6 +3973,7 @@ function parseKoreanInt(str) {
 
 function resolveScoreToken(tok, par) {
   if (tok.kind === 'abs') return { v: tok.v, lbl: tok.lbl };
+  if (tok.kind === 'dpar') return { v: par * 2, lbl: tok.lbl };
   return { v: Math.max(1, par + tok.off), lbl: tok.lbl };
 }
 
@@ -3992,7 +3993,7 @@ function parseScoreTokens(seg) {
   }
 
   // Ordered longest-first token regex so compound terms (더블보기, 트리플보기, 이븐파, 더블이글...) stay intact
-  var tokRe = /(홀인원|에이스|일원|알바트로스|더블이글|알바|투언더|2언더|이언더|이글|원언더|1언더|일언더|버디|바디|이븐파|이븐|쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버|트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버|더블보기|더블|다블|투오버|2오버|이오버|원오버|1오버|일오버|보기|파입니다|파요|파야|파아|파|빠|\d{1,2}\s*(?:타|다|개|점)?|열둘|열두|십이|열하나|열한|십일|열타|열다|열|십타|십|아홉|구타|구다|여덟|여덜|팔타|팔다|일곱|칠타|칠다|여섯|육타|육다|다섯|오타|오다|넷|네타|네다|사타|사다|셋|세타|세다|삼타|삼다|둘|두타|두다|이타|이다|하나|한타|한다|일타|일다|(?:^|\s)[일이삼사오육칠팔구](?=\s|$))/g;
+  var tokRe = /(홀인원|에이스|일원|알바트로스|더블이글|알바|투언더|2언더|이언더|이글|원언더|1언더|일언더|버디|바디|이븐파|이븐|더블파입니다|더블파요|더블파야|더블파|다블파|양파입니다|양파요|양파야|양파|쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버|트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버|더블보기|더블|다블|투오버|2오버|이오버|원오버|1오버|일오버|보기|파입니다|파요|파야|파아|파|빠|\d{1,2}\s*(?:타|다|개|점)?|열둘|열두|십이|열하나|열한|십일|열타|열다|열|십타|십|아홉|구타|구다|여덟|여덜|팔타|팔다|일곱|칠타|칠다|여섯|육타|육다|다섯|오타|오다|넷|네타|네다|사타|사다|셋|세타|세다|삼타|삼다|둘|두타|두다|이타|이다|하나|한타|한다|일타|일다|(?:^|\s)[일이삼사오육칠팔구](?=\s|$))/g;
 
   var tokens = [];
   var matchedChars = 0;
@@ -4008,6 +4009,7 @@ function parseScoreTokens(seg) {
     else if (/^(원언더|1언더|일언더)$/.test(w)) tok = { kind:'rel', off:-1, lbl:'원언더' };
     else if (/^(버디|바디)$/.test(w)) tok = { kind:'rel', off:-1, lbl:'버디' };
     else if (/^(이븐파|이븐)$/.test(w)) tok = { kind:'rel', off:0, lbl:'이븐' };
+    else if (/^(더블파입니다|더블파요|더블파야|더블파|다블파|양파입니다|양파요|양파야|양파)$/.test(w)) tok = { kind:'dpar', lbl: (/^양파/.test(w) ? '양파' : '더블파') };
     else if (/^(쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버)$/.test(w)) tok = { kind:'rel', off:4, lbl:'쿼드' };
     else if (/^(트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버)$/.test(w)) tok = { kind:'rel', off:3, lbl:'트리플' };
     else if (/^(더블보기|더블|다블|투오버|2오버|이오버)$/.test(w)) tok = { kind:'rel', off:2, lbl:'더블' };
@@ -4146,7 +4148,7 @@ function buildPlayerMatchers() {
 
 function isScoreWordOnly(w) {
   var c = String(w || '').replace(/\s+/g, '');
-  return /^(홀인원|에이스|일원|알바트로스|더블이글|알바|투언더|2언더|이언더|이글|원언더|1언더|일언더|버디|바디|이븐파|이븐|쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버|트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버|더블보기|더블|다블|투오버|2오버|이오버|원오버|1오버|일오버|보기|파입니다|파요|파야|파아|파|빠|\d{1,2}(?:타|다|개|점)?|열둘|열두|십이|열하나|열한|십일|열타|열다|열|십타|십|아홉|구타|구다|여덟|여덜|팔타|팔다|일곱|칠타|칠다|여섯|육타|육다|다섯|오타|오다|넷|네타|네다|사타|사다|셋|세타|세다|삼타|삼다|둘|두타|두다|이타|이다|하나|한타|한다|일타|일다|일|이|삼|사|오|육|칠|팔|구)$/.test(c);
+  return /^(홀인원|에이스|일원|알바트로스|더블이글|알바|투언더|2언더|이언더|이글|원언더|1언더|일언더|버디|바디|이븐파|이븐|더블파입니다|더블파요|더블파야|더블파|다블파|양파입니다|양파요|양파야|양파|쿼드러플보기|쿼드러플|쿼드보기|쿼드|포오버|4오버|사오버|트리플보기|트리플|쓰리보기|쓰리오버|3오버|삼오버|더블보기|더블|다블|투오버|2오버|이오버|원오버|1오버|일오버|보기|파입니다|파요|파야|파아|파|빠|\d{1,2}(?:타|다|개|점)?|열둘|열두|십이|열하나|열한|십일|열타|열다|열|십타|십|아홉|구타|구다|여덟|여덜|팔타|팔다|일곱|칠타|칠다|여섯|육타|육다|다섯|오타|오다|넷|네타|네다|사타|사다|셋|세타|세다|삼타|삼다|둘|두타|두다|이타|이다|하나|한타|한다|일타|일다|일|이|삼|사|오|육|칠|팔|구)$/.test(c);
 }
 
 function parseVoiceCommand(rawText) {
