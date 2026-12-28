@@ -48,7 +48,7 @@ body.no-pad { padding-bottom: 32px; }
 body.font-lg { font-size: 17px; padding-bottom: 445px; }
 body.font-lg.dock-tall { padding-bottom: 620px; }
 body.font-lg.no-pad { padding-bottom: 36px; }
-body.font-lg .tab { font-size: 14px; padding: 11px 1px; }
+body.font-lg .tab { font-size: 13.5px; padding: 8.5px 2px; }
 body.font-lg .cnt-btn { font-size: 13.5px; padding: 6px 9px; }
 body.font-lg .pbtn { font-size: 13.5px; padding: 6px 11px; }
 body.font-lg .date-in { font-size: 13.5px; padding: 5px 8px; }
@@ -124,7 +124,7 @@ body.font-lg .guest-btns .abtn { font-size: 14.5px; padding: 12px 6px; }
 body.font-xl { font-size: 20px; padding-bottom: 510px; }
 body.font-xl.dock-tall { padding-bottom: 690px; }
 body.font-xl.no-pad { padding-bottom: 42px; }
-body.font-xl .tab { font-size: 14.5px; padding: 12px 1px; }
+body.font-xl .tab { font-size: 14.5px; padding: 9px 2px; }
 body.font-xl .pbar { padding: 9px; gap: 7px; }
 body.font-xl .cnt-btn { font-size: 15px; padding: 7px 10px; }
 body.font-xl .pbtn { font-size: 15.5px; padding: 7px 12px; }
@@ -237,8 +237,8 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .hbtn.on { background: #fef08a; color: #14532d; border-color: #fde047; }
 
 /* Tabs */
-.tabs { display: grid; grid-template-columns: repeat(4, 0.72fr) repeat(5, 1.15fr); background: #fff; border-bottom: 2px solid var(--g-main); }
-.tab { border: none; background: transparent; padding: 10px 1px; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #e2e8f0; border-bottom: 2px solid var(--g-main); }
+.tab { border: none; background: #fff; padding: 7.5px 2px; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; border-bottom: 3px solid transparent; white-space: nowrap; }
 .tab.on { color: var(--g-dark); background: #f0fdf4; border-bottom-color: var(--g-main); }
 .flag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); }
 .flag-A { background: var(--a-col); }
@@ -798,6 +798,14 @@ body.font-lg .all-btn { font-size: 13.5px; padding: 7px 4px; }
 body.font-xl .all-btn { font-size: 15px; padding: 8px 4px; }
 body.voice-mode .all-row { display: none !important; }
 
+
+/* Etiquette Section */
+.etq-hero { background: linear-gradient(135deg, #0f766e, #15803d); color: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; box-shadow: 0 3px 10px rgba(15,118,110,.2); }
+.etq-hero h2 { margin: 0 0 4px; font-size: 16px; font-weight: 900; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.etq-hero p { margin: 0; font-size: 12px; color: #ccfbf1; font-weight: 700; line-height: 1.45; }
+.rl-b-etq { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
+.rl-b-safe { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+
 </style>
 </head>
 <body>
@@ -1207,6 +1215,8 @@ var S = {
   extSheetUrl: safeStore.get(KEY_EXT_SHEET_URL, '') || DEFAULT_EXT_SHEET_URL,
   ruleFilter: 'ALL',
   ruleQuery: '',
+  etqFilter: 'ALL',
+  etqQuery: '',
   isAdmin: !!safeStore.get(KEY_ADMIN, false),
   guideTab: 'overview',
   loadedFromHist: null,
@@ -1475,6 +1485,7 @@ function renderAll() {
     else if (S.tab === 'AN') renderAnalyticsView();
     else if (S.tab === 'MAP') renderMapView();
     else if (S.tab === 'RULE') renderRuleView();
+    else if (S.tab === 'ETQ') renderEtiquetteView();
   }
 }
 
@@ -1499,7 +1510,8 @@ function renderTabs() {
     {id:'AGG', lbl:'🏆종합'},
     {id:'AN', lbl:'📈분석'},
     {id:'MAP', lbl:'코스표'},
-    {id:'RULE', lbl:'⚖️벌타'}
+    {id:'RULE', lbl:'⚖️벌타'},
+    {id:'ETQ', lbl:'🤝에티켓'}
   ];
   document.getElementById('tabBar').innerHTML = items.map(function(it){
     return '<button class="tab' + (S.tab===it.id ? ' on' : '') + '" data-act="tab" data-id="' + it.id + '">' + it.lbl + '</button>';
@@ -1750,7 +1762,7 @@ function renderDock() {
     if (S.voice.msg) {
       html += '<div class="voice-msg' + (S.voice.msgType === 'err' ? ' err' : '') + '">' + esc(S.voice.msg) + '</div>';
     }
-    html += '<div class="voice-tips">예: <b>"올파"</b>, <b>"올보기"</b>, <b>"김병연 파 이은희 버디"</b>, <b>"파 보기 보기 더블"</b>, <b>"되돌리기"</b></div>';
+    html += '<div class="voice-tips">예: <b>"올파"</b>, <b>"올보기"</b>, <b>"올양파"</b>, <b>"김병연 파 이은희 버디"</b>, <b>"파 보기 보기 더블"</b>, <b>"되돌리기"</b></div>';
     html += '<div class="voice-acts">';
     if (S.voice.listening) {
       html += '<button class="vbtn primary stop" data-act="voice-stop">⏹ 중지</button>';
@@ -2027,7 +2039,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.43</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.45</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2130,7 +2142,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.43 · 불러온 경기' : ('v1.5.43 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.45 · 불러온 경기' : ('v1.5.45 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -2867,6 +2879,260 @@ function renderRuleView() {
         html += '<div class="rl-cat-hdr"><h3>📌 ' + esc(catName) + '</h3><span style="font-size:11.5px;color:var(--sub);font-weight:800;">' + list.length + '건</span></div>';
         list.forEach(function(it){
           var bCls = it.tag === 'p2' ? 'rl-b-p2' : (it.tag === 'dq' ? 'rl-b-dq' : (it.tag === 'st' ? 'rl-b-st' : (it.tag === 'mn' ? 'rl-b-mn' : 'rl-b-ok')));
+          html += '<div class="rl-item">';
+          html += '<div class="rl-item-txt">' + esc(it.t) + '<span class="rl-item-sub">' + esc(it.s) + '</span></div>';
+          html += '<span class="rl-bdg ' + bCls + '">' + esc(it.bdg) + '</span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      });
+    }
+  }
+
+  document.getElementById('mainView').innerHTML = html;
+}
+
+
+/* ===== 12-C. Park Golf Etiquette & Visual Guide (제1장 에티켓, 2024.02.05. 개정) ===== */
+var ETQ_ITEMS = [
+  // 기본정신 & 안전 확인 (제1조, 제2조)
+  { grp:'safe', cat:'기본정신·안전 확인', tag:'etq', bdg:'기본정신', t:'다른 경기자를 배려하고 스스로 규칙을 준수하며 절제된 태도로 공정하게 경기', s:'제1조 · 파크골프는 경기자 스스로의 성실성과 동반자에 대한 예의가 기본' },
+  { grp:'safe', cat:'기본정신·안전 확인', tag:'safe', bdg:'필수안전', t:'스윙 전 스윙 반경 내 다른 경기자의 근접 여부를 확인하고 안전거리 확보', s:'제2조 1항 · 클럽 헤드가 닿지 않도록 충분한 거리 유지' },
+  { grp:'safe', cat:'기본정신·안전 확인', tag:'safe', bdg:'필수안전', t:'동반자 전원이 샷을 끝낼 때까지 먼저 앞으로 나가지 않기', s:'제2조 2항 · 타구 방향 앞쪽 선행 이동 금지' },
+  { grp:'safe', cat:'기본정신·안전 확인', tag:'safe', bdg:'신속경고', t:'공을 잘못 쳐 동반자나 국외자가 맞을 위험이 있으면 큰소리로 신속히 경고', s:'제2조 3항 · 위험 상황 시 즉시 "볼!" 등 큰소리로 알림' },
+  { grp:'safe', cat:'기본정신·안전 확인', tag:'safe', bdg:'사전양해', t:'다른 홀로 공이 넘어가 진입할 때는 그 홀 경기 진행 여부를 확인 후 양해를 받아 진입', s:'제2조 4항 · 타 홀 경기자의 샷이 끝난 뒤 안전하게 진입' },
+
+  // 다른 경기자에 대한 배려 (제3조)
+  { grp:'safe', cat:'동반자 배려·그린 예절', tag:'etq', bdg:'정숙배려', t:'경기자가 샷을 준비하면 정숙하고, 움직임·대화·휴대폰 소음으로 방해 금지', s:'제3조 1항 · 휴대폰 진동/무음 설정, 감정을 상하게 하는 말·행동 금지' },
+  { grp:'safe', cat:'동반자 배려·그린 예절', tag:'mn', bdg:'에티켓위반', t:'경기에 영향을 줄 수 있는 조언 금지 (단, 포섬 경기 시 팀원끼리는 조언 가능)', s:'제3조 1항 라호 · 부칙1 1항(경기 중 동반자 조언은 에티켓 위반)' },
+  { grp:'safe', cat:'동반자 배려·그린 예절', tag:'etq', bdg:'그린예절', t:'동반자의 퍼팅 라인을 밟지 않고, 퍼팅 시 움직이거나 퍼팅 라인에 그림자 만들지 않기', s:'제3조 2항 · 동반자의 시선과 라인을 피해 정지 자세 유지' },
+  { grp:'safe', cat:'동반자 배려·그린 예절', tag:'etq', bdg:'그린대기', t:'조원 모두가 컵인으로 홀 아웃할 때까지 그린 주변에서 함께 대기', s:'제3조 2항 다호(2024.01.22. 개정) · 먼저 끝냈다고 다음 홀로 단독 이탈 금지' },
+
+  // 스코어 기록 · 경기 속도 (제3조 3~4항, 제4조)
+  { grp:'pace', cat:'스코어 기록·경기 속도', tag:'st', bdg:'기록습관', t:'샷을 하기 전에 "이름과 타수"를 말하여 기록 착오 방지 & 파크골프 용어 사용', s:'제3조 3~4항(2024.02.05. 개정) · 상황에 맞는 바른 용어 사용' },
+  { grp:'pace', cat:'스코어 기록·경기 속도', tag:'st', bdg:'신속이동', t:'조원 모두 홀 아웃하면 후속조에 수신호를 주고 다음 홀로 신속 이동 후 스코어 기록·상호 확인', s:'제3조 3항 나호(2024.02.05. 개정) · 그린 위에서 오래 머물며 기록하지 않기' },
+  { grp:'pace', cat:'스코어 기록·경기 속도', tag:'st', bdg:'속도유지', t:'앞 조와 속도를 맞추기 위해 샷 후 약간 빠르게 이동하고, 샷 순서에 맞춰 항시 준비', s:'제4조 1~2항 · 1개 조 인원은 3~4명으로 편성(2024.01.22. 개정)' },
+  { grp:'pace', cat:'스코어 기록·경기 속도', tag:'ok', bdg:'양보·질서', t:'1개 홀이 비어 있으나 초보자 등으로 지연되면 후속 조에 양보 · 임의로 빈 홀 끼어들기 금지', s:'제4조 1항 나·다호(2024.01.22. 개정) · 참고: 앞 조와 2개홀 이상 지연 시 전원 2벌타' },
+
+  // 코스 보호 & 위반 시 조치 (제5조, 제6조)
+  { grp:'course', cat:'코스 보호·위반 조치', tag:'ok', bdg:'복장규정', t:'잔디 보호를 위해 운동화·골프화 착용 (등산화·구두·부츠 등 잔디 손상 신발 금지)', s:'제5조 1항 · 밑창이 거칠거나 굽이 있는 신발 착용 금지' },
+  { grp:'course', cat:'코스 보호·위반 조치', tag:'ok', bdg:'잔디보수', t:'샷이나 클럽 내리침으로 잔디를 손상시키지 않도록 주의하고, 잔디가 패이면 즉시 보수', s:'제5조 2~3항 · 패인 디봇·잔디를 발과 클럽으로 평평하게 정리' },
+  { grp:'course', cat:'코스 보호·위반 조치', tag:'safe', bdg:'코스청결', t:'코스 내 금연, 껌·침 뱉기 금지, 음식물 섭취 및 쓰레기 투기 금지', s:'제5조 4~5항 · 쾌적한 구장 환경 유지를 위한 필수 수칙' },
+  { grp:'course', cat:'코스 보호·위반 조치', tag:'dq', bdg:'퇴장·실격', t:'에티켓 미준수 자체는 벌타가 없으나, 중대한 방해·기물 파손 시 퇴장·실격 및 스포츠공정위원회 제소', s:'제6조(2024.01.22., 2024.02.05. 개정) · 대회위원(회) 조치 및 제소 가능' },
+
+  // 경기 중 자주 발생하는 매너·에티켓 위반 (부칙 1 & 본문)
+  { grp:'manner', cat:'경기 중 주요 매너위반', tag:'mn', bdg:'매너위반', t:'티샷 전 연습스윙을 2회 이상 실시 (연습스윙은 필요 시 1회만)', s:'제15-2조 4항, 부칙1 3항 · 연습스윙 중 공을 맞추면 1타 가산' },
+  { grp:'manner', cat:'경기 중 주요 매너위반', tag:'mn', bdg:'매너위반', t:'티샷을 하였으나 1회 이상 공을 맞히지 못한 헛스윙', s:'제15-1조 7항(2024.01.22. 개정) · 스트로크 미간주(무벌타)이나 매너위반' },
+  { grp:'manner', cat:'경기 중 주요 매너위반', tag:'mn', bdg:'매너위반', t:'경기자가 마크를 요구(세컨드샷 20m 이내)하였는데 불응', s:'제21-4조, 부칙1 9항 · 필요 시 다른 동반자가 대리 마크 가능(무벌타)' },
+  { grp:'manner', cat:'경기 중 주요 매너위반', tag:'mn', bdg:'매너위반', t:'홀컵에 가까이 있는 공을 한 손으로 퍼팅 / 홀컵 걸친 공을 10초 초과 대기', s:'제19-1조 3항, 부칙1 15항 · 10초 이내 들어가면 컵인 인정' },
+  { grp:'manner', cat:'경기 중 주요 매너위반', tag:'mn', bdg:'에티켓위반', t:'개인전 또는 단체전 팀 간 샷 순서를 지키지 않은 경우', s:'제14조 3항(2024.01.22. 신설) · 무벌타(단, 단체전 포섬 순서 위반은 팀 2벌타)' }
+];
+
+function buildEtiquetteDiagramsHtml() {
+  var h = '<div class="rl-diag-grid">';
+
+  // Diagram 1: Safety & Swing Radius (제2조)
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>① 안전 확인 &amp; 스윙 반경 (제2조)</b><span>안전 최우선</span></div>';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 235" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="235" rx="10" fill="#ecfdf5"/>';
+  h += '<rect x="14" y="14" width="388" height="207" rx="10" fill="#fff" stroke="#86efac" stroke-width="2"/>';
+  h += '<text x="208" y="37" text-anchor="middle" font-size="14.5" font-weight="900" fill="#14532d">스윙 반경 안전거리 &amp; 선행 금지</text>';
+  h += '<circle cx="176" cy="128" r="58" fill="rgba(239,68,68,0.16)" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="7,5"/>';
+  h += '<text x="176" y="84" text-anchor="middle" font-size="11.5" font-weight="900" fill="#b91c1c">스윙 반경 (접근 금지)</text>';
+  h += '<circle cx="176" cy="126" r="14" fill="#15803d" stroke="#fff" stroke-width="2.5"/>';
+  h += '<text x="176" y="131" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">타자</text>';
+  h += '<circle cx="204" cy="128" r="5" fill="#fff" stroke="#0f172a" stroke-width="2"/>';
+  h += '<line x1="214" y1="128" x2="310" y2="128" stroke="#15803d" stroke-width="3" stroke-dasharray="6,4"/>';
+  h += '<polygon points="310,121 324,128 310,135" fill="#15803d"/>';
+  h += '<text x="268" y="117" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803d">샷 방향</text>';
+  h += '<circle cx="64" cy="128" r="15" fill="#0d9488" stroke="#fff" stroke-width="2.5"/>';
+  h += '<text x="64" y="133" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">동반자</text>';
+  h += '<rect x="24" y="152" width="84" height="34" rx="6" fill="#dcfce7" stroke="#16a34a"/>';
+  h += '<text x="66" y="167" text-anchor="middle" font-size="11" font-weight="900" fill="#15803d">✅ 후방 대기</text>';
+  h += '<text x="66" y="181" text-anchor="middle" font-size="10.5" font-weight="800" fill="#166534">안전거리 확보</text>';
+  h += '<circle cx="352" cy="128" r="14" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>';
+  h += '<text x="352" y="133" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">✕</text>';
+  h += '<rect x="288" y="152" width="104" height="34" rx="6" fill="#fee2e2" stroke="#dc2626"/>';
+  h += '<text x="340" y="167" text-anchor="middle" font-size="11" font-weight="900" fill="#b91c1c">❌ 먼저 이동 금지</text>';
+  h += '<text x="340" y="181" text-anchor="middle" font-size="10.5" font-weight="800" fill="#991b1b">전원 샷 종료 후</text>';
+  h += '<text x="208" y="209" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">스윙 전 주변 확인 · 전원 샷 완료 후 함께 이동</text>';
+  h += '<rect x="414" y="14" width="212" height="98" rx="10" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>';
+  h += '<text x="520" y="40" text-anchor="middle" font-size="14" font-weight="900" fill="#c2410c">📢 위험 시 신속 경고</text>';
+  h += '<text x="520" y="65" text-anchor="middle" font-size="12" font-weight="800" fill="#7c2d12">공이 동반자·국외자 쪽으로</text>';
+  h += '<text x="520" y="84" text-anchor="middle" font-size="12" font-weight="800" fill="#7c2d12">향하면 큰소리로 즉시 경고!</text>';
+  h += '<text x="520" y="102" text-anchor="middle" font-size="11" font-weight="900" fill="#ea580c">(제2조 3항)</text>';
+  h += '<rect x="414" y="123" width="212" height="98" rx="10" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>';
+  h += '<text x="520" y="149" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">⛳ 타 홀 진입 시 양해</text>';
+  h += '<text x="520" y="174" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">다른 홀로 공이 넘어갔을 때</text>';
+  h += '<text x="520" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">진행 확인 후 양해받아 진입</text>';
+  h += '<text x="520" y="211" text-anchor="middle" font-size="11" font-weight="900" fill="#2563eb">(제2조 4항)</text>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
+  h += '<div class="rl-diag-cap">• 스윙 전 주변 안전거리를 확보하고, <b>조원 모두가 샷을 마칠 때까지 먼저 앞으로 나가지 않습니다.</b><br>• 타구 위험 시 큰소리로 경고하고, 다른 홀로 공이 넘어가면 그 홀 진행을 확인하고 양해를 구한 뒤 진입합니다.</div></div>';
+
+  // Diagram 2: Green Care & Post-Hole Flow (제3조)
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>② 그린 배려 &amp; 홀 아웃 후 이동 (제3조)</b><span>동반자 배려</span></div>';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="230" rx="10" fill="#f0fdf4"/>';
+  h += '<rect x="14" y="14" width="310" height="202" rx="10" fill="#fff" stroke="#86efac" stroke-width="2"/>';
+  h += '<text x="169" y="37" text-anchor="middle" font-size="14.5" font-weight="900" fill="#14532d">그린 위 퍼팅 라인 보호</text>';
+  h += '<ellipse cx="169" cy="122" rx="134" ry="62" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>';
+  h += '<circle cx="80" cy="128" r="8" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>';
+  h += '<circle cx="256" cy="128" r="10" fill="#0f172a"/>';
+  h += '<line x1="256" y1="128" x2="256" y2="86" stroke="#0f172a" stroke-width="2.5"/>';
+  h += '<polygon points="256,86 282,94 256,102" fill="#dc2626"/>';
+  h += '<line x1="90" y1="128" x2="244" y2="128" stroke="#15803d" stroke-width="3" stroke-dasharray="7,5"/>';
+  h += '<text x="168" y="148" text-anchor="middle" font-size="12" font-weight="900" fill="#14532d">퍼팅 라인</text>';
+  h += '<rect x="120" y="96" width="96" height="24" rx="6" fill="#dc2626"/>';
+  h += '<text x="168" y="112" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">❌ 밟기·그림자 금지</text>';
+  h += '<circle cx="112" cy="70" r="11" fill="#0d9488" stroke="#fff" stroke-width="2"/>';
+  h += '<text x="195" y="74" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f766e">✅ 정숙·정지·휴대폰 무음</text>';
+  h += '<text x="169" y="203" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">조원 전원 컵인까지 그린 주변 대기</text>';
+  h += '<rect x="336" y="14" width="290" height="202" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>';
+  h += '<text x="481" y="37" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0f172a">스코어 기록 &amp; 홀 아웃 순서</text>';
+  h += '<rect x="350" y="49" width="262" height="44" rx="8" fill="#f0fdfa" stroke="#5eead4"/>';
+  h += '<text x="362" y="68" font-size="13" font-weight="900" fill="#0f766e">1️⃣ 샷 전 "이름과 타수" 말하기</text>';
+  h += '<text x="362" y="85" font-size="11.5" font-weight="800" fill="#334155">기록 착오 방지 · 바른 파크골프 용어 사용</text>';
+  h += '<rect x="350" y="102" width="262" height="44" rx="8" fill="#fef9c3" stroke="#facc15"/>';
+  h += '<text x="362" y="121" font-size="13" font-weight="900" fill="#854d0e">2️⃣ 전원 컵인 후 후속조에 수신호 👋</text>';
+  h += '<text x="362" y="138" font-size="11.5" font-weight="800" fill="#334155">모두 홀 아웃할 때까지 그린 주변에서 대기</text>';
+  h += '<rect x="350" y="155" width="262" height="48" rx="8" fill="#eff6ff" stroke="#93c5fd"/>';
+  h += '<text x="362" y="174" font-size="13" font-weight="900" fill="#1d4ed8">3️⃣ 다음 홀로 신속 이동해 스코어 기록</text>';
+  h += '<text x="362" y="192" font-size="11.5" font-weight="800" fill="#334155">그린을 비워주고 다음 홀에서 상호 확인</text>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
+  h += '<div class="rl-diag-cap">• 샷 준비 시 정숙하고, 그린에서는 <b>퍼팅 라인 밟기와 그림자 드리우기</b>를 피합니다.<br>• 전원 컵인 후 후속조에 수신호를 보내고 <b>다음 홀로 이동해 스코어를 기록·확인</b>하세요. (조언은 포섬 팀원 외 금지)</div></div>';
+
+  // Diagram 3: Pace of Play & Yielding (제4조)
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>③ 경기 속도 유지 &amp; 순서 양보 (제4조)</b><span>약간 빠르게</span></div>';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="215" rx="10" fill="#f8fafc"/>';
+  h += '<rect x="14" y="14" width="612" height="78" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>';
+  h += '<rect x="28" y="28" width="142" height="50" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>';
+  h += '<text x="99" y="50" text-anchor="middle" font-size="13.5" font-weight="900" fill="#14532d">앞 조</text>';
+  h += '<text x="99" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#15803d">간격 유지 기준</text>';
+  h += '<line x1="176" y1="53" x2="226" y2="53" stroke="#16a34a" stroke-width="3"/>';
+  h += '<polygon points="184,46 172,53 184,60" fill="#16a34a"/>';
+  h += '<rect x="232" y="24" width="188" height="58" rx="8" fill="#0f766e"/>';
+  h += '<text x="326" y="48" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">우리 조 (3~4명 편성)</text>';
+  h += '<text x="326" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="#ccfbf1">샷 후 약간 빠르게 이동·준비</text>';
+  h += '<line x1="426" y1="53" x2="476" y2="53" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>';
+  h += '<rect x="482" y="28" width="130" height="50" rx="8" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>';
+  h += '<text x="547" y="50" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1d4ed8">후속 조</text>';
+  h += '<text x="547" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2563eb">지연 시 양보 대상</text>';
+  h += '<rect x="14" y="104" width="300" height="96" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>';
+  h += '<text x="164" y="130" text-anchor="middle" font-size="14" font-weight="900" fill="#15803d">✅ 후속 조에 양보할 때</text>';
+  h += '<text x="164" y="155" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14532d">앞에 1개 홀이 비어 있는데</text>';
+  h += '<text x="164" y="175" text-anchor="middle" font-size="12.5" font-weight="800" fill="#14532d">초보자 등으로 진행이 지연되는 경우</text>';
+  h += '<text x="164" y="193" text-anchor="middle" font-size="11" font-weight="800" fill="#16a34a">→ 후속 조가 먼저 경기하도록 양보</text>';
+  h += '<rect x="326" y="104" width="300" height="96" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>';
+  h += '<text x="476" y="130" text-anchor="middle" font-size="14" font-weight="900" fill="#b91c1c">❌ 임의 빈 홀 진입 금지</text>';
+  h += '<text x="476" y="155" text-anchor="middle" font-size="12.5" font-weight="800" fill="#7f1d1d">비어 있는 홀로 임의로 끼어들어</text>';
+  h += '<text x="476" y="175" text-anchor="middle" font-size="12.5" font-weight="800" fill="#7f1d1d">전체 진행을 방해·지연하면 안 됨</text>';
+  h += '<text x="476" y="193" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">※ 앞 조와 2개홀 이상 지연 시 전원 2벌타</text>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
+  h += '<div class="rl-diag-cap">• 앞 조와 속도를 맞추는 것은 <b>조원 모두의 책임</b>입니다. 1개 조는 <b>3~4명</b>으로 편성하고, 본인 차례에 바로 샷할 수 있게 항시 준비합니다.</div></div>';
+
+  // Diagram 4: Course Protection & Violations (제5조, 제6조)
+  h += '<div class="rl-diag">';
+  h += '<div class="rl-diag-hdr"><b>④ 코스 보호 · 금지사항 &amp; 위반 시 조치 (제5~6조)</b><span>구장 매너</span></div>';
+  h += '<div class="rl-diag-svg" data-act="zoom-svg"><svg viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg">';
+  h += '<rect width="640" height="230" rx="10" fill="#f8fafc"/>';
+  h += '<rect x="12" y="12" width="198" height="148" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>';
+  h += '<rect x="12" y="12" width="198" height="32" rx="8" fill="#15803d"/>';
+  h += '<text x="111" y="33" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">👟 신발 규정</text>';
+  h += '<text x="24" y="68" font-size="13" font-weight="900" fill="#15803d">✅ 착용 가능</text>';
+  h += '<text x="32" y="88" font-size="12.5" font-weight="800" fill="#14532d">• 운동화 · 골프화</text>';
+  h += '<text x="24" y="118" font-size="13" font-weight="900" fill="#dc2626">❌ 착용 금지</text>';
+  h += '<text x="32" y="138" font-size="12.5" font-weight="800" fill="#7f1d1d">• 등산화 · 구두 · 부츠</text>';
+  h += '<rect x="221" y="12" width="198" height="148" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="2"/>';
+  h += '<rect x="221" y="12" width="198" height="32" rx="8" fill="#0f766e"/>';
+  h += '<text x="320" y="33" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">🌿 잔디 보호</text>';
+  h += '<text x="233" y="70" font-size="12.5" font-weight="800" fill="#134e4a">• 클럽으로 잔디를</text>';
+  h += '<text x="243" y="89" font-size="12.5" font-weight="800" fill="#134e4a">내리쳐 손상 금지</text>';
+  h += '<text x="233" y="118" font-size="12.5" font-weight="800" fill="#134e4a">• 샷으로 잔디가</text>';
+  h += '<text x="243" y="137" font-size="12.5" font-weight="800" fill="#134e4a">패이면 즉시 보수 ✅</text>';
+  h += '<rect x="430" y="12" width="198" height="148" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>';
+  h += '<rect x="430" y="12" width="198" height="32" rx="8" fill="#dc2626"/>';
+  h += '<text x="529" y="33" text-anchor="middle" font-size="13.5" font-weight="900" fill="#fff">🚫 코스 내 금지</text>';
+  h += '<text x="444" y="72" font-size="12.5" font-weight="800" fill="#7f1d1d">🚭 코스 내 금연</text>';
+  h += '<text x="444" y="99" font-size="12.5" font-weight="800" fill="#7f1d1d">🚫 껌 · 침 뱉기 금지</text>';
+  h += '<text x="444" y="126" font-size="12.5" font-weight="800" fill="#7f1d1d">🍱 음식물 섭취 금지</text>';
+  h += '<text x="444" y="150" font-size="12.5" font-weight="800" fill="#7f1d1d">🗑️ 쓰레기 투기 금지</text>';
+  h += '<rect x="12" y="171" width="616" height="47" rx="9" fill="#1e293b"/>';
+  h += '<text x="320" y="191" text-anchor="middle" font-size="13" font-weight="900" fill="#fef08a">⚠️ 제6조 에티켓 위반 시 조치 (벌타 없음 · 중대 위반 시 엄정 조치)</text>';
+  h += '<text x="320" y="209" text-anchor="middle" font-size="11.5" font-weight="800" fill="#e2e8f0">동반자 경기 방해·기물 파손 등 중대한 위반 → 퇴장 · 대회 경기실격 · 스포츠공정위원회 제소</text>';
+  h += '</svg><span class="rl-zoom-hint">🔍 눌러서 확대</span></div>';
+  h += '<div class="rl-diag-cap">• 에티켓 미준수로 벌타를 받지는 않으나, <b>중대한 경기 방해나 기물 파손</b> 시 퇴장·실격 또는 스포츠공정위원회 제소 대상이 됩니다.</div></div>';
+
+  h += '</div>';
+  return h;
+}
+
+function renderEtiquetteView() {
+  var flt = S.etqFilter || 'ALL';
+  var q = (S.etqQuery || '').trim().toLowerCase();
+  var html = '';
+
+  html += '<div class="etq-hero">';
+  html += '<h2>🤝 파크골프 에티켓 <span style="font-size:11px;font-weight:800;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:99px;">대한파크골프협회 2024.02.05. 개정</span></h2>';
+  html += '<p>승패보다 빛나는 매너! 동반자 배려·안전·경기 속도·코스 보호 핵심 수칙을 그림으로 확인하세요.</p>';
+  html += '<div class="rl-pills">';
+  html += '<div class="rl-pill"><b>안전거리 확보</b><span>전원 샷 전 이동금지</span></div>';
+  html += '<div class="rl-pill"><b>퍼팅라인·정숙</b><span>전원 컵인까지 대기</span></div>';
+  html += '<div class="rl-pill"><b>코스보호·양보</b><span>운동화·금연·신속이동</span></div>';
+  html += '</div></div>';
+
+  html += '<div class="card" style="padding:10px 11px;">';
+  html += '<input type="text" class="txt-in" id="etqSearchIn" value="' + esc(S.etqQuery || '') + '" placeholder="에티켓 빠른 검색 (예: 안전, 그린, 퍼팅, 속도, 양보, 신발, 잔디, 휴대폰, 매너)">';
+  html += '<div class="rl-filters">';
+  var fBtns = [
+    { id:'ALL', lbl:'전체보기' },
+    { id:'DIAG', lbl:'🎨 그림해설' },
+    { id:'safe', lbl:'🛡️ 안전·배려' },
+    { id:'pace', lbl:'⏱️ 속도·기록' },
+    { id:'course', lbl:'🌿 코스·조치' },
+    { id:'manner', lbl:'⚠️ 매너위반' }
+  ];
+  fBtns.forEach(function(fb){
+    html += '<button class="rl-fbtn' + (flt === fb.id ? ' on' : '') + '" data-act="etq-flt" data-v="' + fb.id + '">' + fb.lbl + '</button>';
+  });
+  html += '</div></div>';
+
+  if ((flt === 'ALL' || flt === 'DIAG') && !q) {
+    html += buildEtiquetteDiagramsHtml();
+  }
+
+  if (flt !== 'DIAG' || q) {
+    var matched = ETQ_ITEMS.filter(function(it){
+      if (flt !== 'ALL' && flt !== 'DIAG' && it.grp !== flt) return false;
+      if (q) {
+        var hay = (it.cat + ' ' + it.bdg + ' ' + it.t + ' ' + it.s).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+
+    if (!matched.length) {
+      html += '<div class="card" style="text-align:center;padding:24px 12px;color:var(--sub);font-weight:800;">검색 결과가 없습니다. 다른 키워드(예: 안전, 그린, 속도, 신발, 잔디)로 검색해 보세요.</div>';
+    } else {
+      var groups = [];
+      var gMap = {};
+      matched.forEach(function(it){
+        if (!gMap[it.cat]) { gMap[it.cat] = []; groups.push(it.cat); }
+        gMap[it.cat].push(it);
+      });
+      groups.forEach(function(catName){
+        var list = gMap[catName];
+        html += '<div class="rl-cat">';
+        html += '<div class="rl-cat-hdr"><h3>📌 ' + esc(catName) + '</h3><span style="font-size:11.5px;color:var(--sub);font-weight:800;">' + list.length + '건</span></div>';
+        list.forEach(function(it){
+          var bCls = it.tag === 'safe' ? 'rl-b-safe'
+            : (it.tag === 'etq' ? 'rl-b-etq'
+            : (it.tag === 'dq' ? 'rl-b-dq'
+            : (it.tag === 'st' ? 'rl-b-st'
+            : (it.tag === 'mn' ? 'rl-b-mn' : 'rl-b-ok'))));
           html += '<div class="rl-item">';
           html += '<div class="rl-item-txt">' + esc(it.t) + '<span class="rl-item-sub">' + esc(it.s) + '</span></div>';
           html += '<span class="rl-bdg ' + bCls + '">' + esc(it.bdg) + '</span>';
@@ -3763,13 +4029,15 @@ function openManualModal(tab) {
   var tabs = [
     { id:'all', lbl:'전체보기' },
     { id:'font', lbl:'글씨크기' },
-    { id:'voice', lbl:'음성입력' },
+    { id:'voice', lbl:'입력·음성' },
+    { id:'save', lbl:'경기저장' },
     { id:'import', lbl:'타조불러오기' },
     { id:'agg', lbl:'결과종합' },
     { id:'an', lbl:'기록분석' },
+    { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.45</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -3777,33 +4045,47 @@ function openManualModal(tab) {
   html += '</div>';
 
   if (t === 'all' || t === 'font') {
-    html += '<div class="mn-sec"><h3>🔎 1. 글씨 크기 조정</h3>';
+    html += '<div class="mn-sec"><h3>🔎 1. 글씨 크기 조정 & 선수 선택</h3>';
     html += '<ul class="mn-list">';
     html += '<li>화면 맨 위 <b>[큰글씨]</b> 버튼을 누를 때마다 <b>보통 → 큰글씨 → 특대글씨</b> 순서로 크기가 바뀝니다.</li>';
     html += '<li>설정한 글씨 크기는 자동 저장되어 다음에 앱을 열 때도 그대로 유지됩니다.</li>';
+    html += '<li><b>선수 선택:</b> 스코어카드 위 선수 이름 칸 또는 <b>[👥 플레이어]</b>를 눌러 이름이나 초성(예: <b>홍길동, ㅎㄱㄷ</b>)으로 빠르게 선택할 수 있습니다.</li>';
     html += '</ul></div>';
   }
 
   if (t === 'all' || t === 'voice') {
-    html += '<div class="mn-sec"><h3>🎙️ 2. 음성으로 스코어 입력 (다양한 방법)</h3>';
+    html += '<div class="mn-sec"><h3>🎙️ 2. 원터치·음성 스코어 입력 (양파·올파·올보기·올양파)</h3>';
     html += '<ul class="mn-list">';
-    html += '<li>스코어카드 상단 <b>[🎙️ 음성입력]</b> 버튼을 눌러 마이크를 켠 뒤 아래처럼 말해 보세요.</li>';
-    html += '<li><b>숫자·골프 용어 입력:</b> 현재 선택된 칸에 바로 입력되고 다음 칸으로 이동합니다.</li>';
-    html += '<li><b>선수 이름 + 점수:</b> 한 명 또는 여러 명을 한 번에 말할 수 있으며 비슷한 발음도 자동 보정됩니다.</li>';
-    html += '<li><b>조원 순서대로 연속 입력:</b> 1번~4번 선수 점수를 이어서 말하면 한 번에 채워집니다.</li>';
-    html += '<li><b>이동·수정 명령어:</b> 말로 코스/홀 이동과 취소가 가능합니다.</li>';
+    html += '<li><b>하단 원터치 입력:</b> 파·버디·보기 버튼과 바로 아래 <b>[👥 올파]</b>·<b>[👥 올보기]</b> 버튼으로 동반자 전원의 점수를 한 번에 넣을 수 있습니다.</li>';
+    html += '<li><b>음성 입력 시작:</b> 하단 입력 도크의 <b>[🎤 음성]</b>(큰글씨: <b>[🎤 음성입력]</b>) 버튼을 눌러 마이크를 켠 뒤 아래처럼 말해 보세요.</li>';
+    html += '<li><b>양파(더블파) 자동 계산:</b> “양파” 또는 “더블파”라고 말하면 해당 홀 기준 Par의 2배(Par3→6타, Par4→8타, Par5→10타)가 자동 입력됩니다.</li>';
+    html += '<li><b>전원 일괄 음성 입력:</b> <b>“올파”, “올보기”, “올양파(올 양파)”, “올버디”, “올더블”, “전원 4타”</b>처럼 말하면 현재 홀 동반자 전원이 한 번에 입력되고 다음 홀로 자동 이동합니다.</li>';
+    html += '<li><b>선수 이름 + 점수 / 연속 입력:</b> 이름을 지정하거나 1번~4번 점수를 이어서 말할 수 있으며 비슷한 발음도 자동 보정됩니다.</li>';
+    html += '<li><b>묶음 되돌리기:</b> 전원 일괄·연속 입력을 잘못 말했을 때 <b>“되돌리기”</b> 또는 <b>[↩ 되돌림]</b> 한 번으로 전체가 원복됩니다.</li>';
     html += '</ul>';
     html += '<div class="mn-ex">';
-    html += '• <b>한 명씩:</b> “파”, “버디”, “이글”, “보기”, “더블”, “양파(더블파)”, “홀인원”, “3타”, “4”<br>';
-    html += '• <b>이름 지정:</b> “홍길동 파”, “김철수 버디 이영희 4타”, “1번 파 2번 보기”<br>';
-    html += '• <b>연속·전원 일괄:</b> “3 4 3 5”, “파 버디 파 보기”, “올파”, “올보기”, “전원 4타”, “올버디”<br>';
+    html += '• <b>한 명씩:</b> “파”, “버디”, “이글”, “보기”, “더블”, “양파”, “더블파”, “홀인원”, “3타”, “4”<br>';
+    html += '• <b>전원 일괄:</b> “올파”, “올보기”, “올양파(올 양파)”, “올더블파”, “올버디”, “전원 4타”, “다 파”, “모두 보기”<br>';
+    html += '• <b>이름 지정:</b> “홍길동 파”, “김철수 버디 이영희 양파”, “1번 파 2번 보기”<br>';
+    html += '• <b>순서대로 연속:</b> “3 4 3 5”, “파 버디 파 보기”<br>';
     html += '• <b>이동·취소:</b> “다음”, “이전”, “5번홀”, “B코스”, “B코스 3번홀”, “되돌리기”, “지우기”';
     html += '</div>';
-    html += '<div class="mn-tip">💡 음성 입력을 끝내려면 [🎙️ 음성입력] 버튼을 다시 눌러 꺼 주세요.</div></div>';
+    html += '<div class="mn-tip">💡 음성 입력을 끝내려면 하단 <b>[⏹ 중지]</b> 또는 <b>[닫기]</b>를 눌러 마이크를 꺼 주세요.</div></div>';
+  }
+
+  if (t === 'all' || t === 'save') {
+    html += '<div class="mn-sec"><h3>💾 3. 현재경기 저장하기 & 기록함 관리</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li><b>스코어카드에서 바로 저장:</b> A~D 코스 표 바로 아래 <b>[💾 현재경기 저장하기]</b> 버튼을 누르면 탭을 옮기지 않고 현재 라운드를 즉시 기록함에 저장합니다.</li>';
+    html += '<li><b>입력 진행 & 저장 상태 확인:</b> 저장 버튼 아래에서 현재 입력 칸 수와 <b>저장 시각 / 미저장 변경있음</b> 상태를 한눈에 확인할 수 있으며, 옆 <b>[📂 기록함]</b> 버튼으로 저장 목록에 바로 이동합니다.</li>';
+    html += '<li><b>중복 저장 자동 방지:</b> 날짜·선수·타수가 동일한 경기는 중복으로 쌓이지 않고 이미 저장된 시각을 알려줍니다.</li>';
+    html += '<li><b>초기화 전 안전 저장:</b> 미저장 점수가 있는 상태에서 상단 <b>[초기화]</b>를 누르면 맨 위에 <b>[💾 초기화 전 현재경기 저장하기]</b> 버튼이 나타나 안전하게 보관 후 초기화할 수 있습니다.</li>';
+    html += '<li><b>전체 탭에서도 저장:</b> <b>[전체]</b> 탭의 <b>[💾 현재경기 저장하기]</b> 버튼으로도 동일하게 저장되며 기록함에서 언제든 다시 불러오거나 분석할 수 있습니다.</li>';
+    html += '</ul></div>';
   }
 
   if (t === 'all' || t === 'import') {
-    html += '<div class="mn-sec"><h3>📥 3. 다른 조 스코어카드 불러오기</h3>';
+    html += '<div class="mn-sec"><h3>📥 4. 다른 조 스코어카드 불러오기</h3>';
     html += '<ul class="mn-list">';
     html += '<li><b>방법 ① 결과 이미지(PNG) 불러오기 (추천):</b> <b>[전체]</b> 탭 → <b>[🖼️ 저장된 결과 이미지 불러오기]</b>를 눌러 다른 조가 공유한 PNG 원본 이미지를 선택합니다.</li>';
     html += '<li>홀별 타수까지 스코어카드와 <b>저장된 경기 기록함</b>에 그대로 복원되어 바로 <b>개인 기록 분석</b>이 가능합니다.</li>';
@@ -3813,7 +4095,7 @@ function openManualModal(tab) {
   }
 
   if (t === 'all' || t === 'agg') {
-    html += '<div class="mn-sec"><h3>🏆 4. 경기결과 종합 (여러 조 합산)</h3>';
+    html += '<div class="mn-sec"><h3>🏆 5. 경기결과 종합 (여러 조 합산)</h3>';
     html += '<ul class="mn-list">';
     html += '<li><b>카톡 텍스트 집계:</b> 각 조가 단톡방에 올린 경기결과 메시지를 복사해 <b>[🏆종합]</b> 탭 입력창에 붙여넣고 <b>[📥 종합 집계하기]</b>를 누릅니다. (여러 조를 한꺼번에 붙여넣어도 자동 분리)</li>';
     html += '<li><b>결과 이미지 일괄 집계:</b> <b>[🖼️ 경기결과 이미지 불러오기]</b>로 여러 조의 PNG 원본 이미지를 한 번에 선택하면 자동 합산되며, 홀별 기록함에도 함께 저장됩니다.</li>';
@@ -3823,7 +4105,7 @@ function openManualModal(tab) {
   }
 
   if (t === 'all' || t === 'an') {
-    html += '<div class="mn-sec"><h3>📈 5. 개인 기록 분석</h3>';
+    html += '<div class="mn-sec"><h3>📈 6. 개인 기록 분석</h3>';
     html += '<ul class="mn-list">';
     html += '<li><b>저장 기록함 분석:</b> <b>[📈분석]</b> 탭 → <b>[📂 저장 기록함]</b>에서 <b>전체 누적</b> 또는 <b>개별 경기</b>를 선택해 선수별 평균 타수, 18홀 환산, 효자홀·약점홀, 도넛 차트(버디이하·파·보기·더블이상)를 확인합니다.</li>';
     html += '<li><b>불러온 경기 바로 분석:</b> <b>[전체]</b> 탭의 <b>[📈 불러온 경기 분석]</b> 버튼이나 기록함의 <b>[📈 분석]</b> 버튼을 누르면 해당 경기만 즉시 분석합니다.</li>';
@@ -3831,8 +4113,17 @@ function openManualModal(tab) {
     html += '<div class="mn-tip">※ 기록함의 🏆종합순위 저장본은 합계만 있어 홀별 분석에서는 자동 제외됩니다.</div></div>';
   }
 
+  if (t === 'all' || t === 'rule') {
+    html += '<div class="mn-sec"><h3>⚖️ 7. 파크골프 벌타 기준 · 에티켓 & 그림 확대</h3>';
+    html += '<ul class="mn-list">';
+    html += '<li><b>벌타·규칙 빠른 검색:</b> 상단 <b>[⚖️벌타]</b> 탭에서 대한파크골프협회 규칙(2024.02.05. 개정)의 <b>2벌타·실격·무벌타</b> 기준을 키워드(예: OB, 마크, 깃대, 벙커, 수리지)로 바로 찾을 수 있습니다.</li>';
+    html += '<li><b>파크골프 에티켓:</b> 상단 <b>[🤝에티켓]</b> 탭에서 안전 확인·동반자 배려·그린 예절·경기 속도·코스 보호·위반 조치 및 주요 매너위반 항목을 그림과 검색으로 확인할 수 있습니다.</li>';
+    html += '<li><b>그림 해설 터치·핀치 확대:</b> 벌타·에티켓 그림 해설(각 4종)이나 <b>[코스표]</b> 안내판 사진을 누르면 전체 화면으로 열리며, <b>두 손가락 확대·축소</b>, <b>한 손가락 이동</b>, <b>두 번 터치 2배 확대</b> 및 <b>[＋/－/100%]</b> 버튼을 지원합니다.</li>';
+    html += '</ul></div>';
+  }
+
   if (t === 'all' || t === 'share') {
-    html += '<div class="mn-sec"><h3>💬 6. 단톡방에 결과 올리는 방법</h3>';
+    html += '<div class="mn-sec"><h3>💬 8. 단톡방에 결과 올리는 방법</h3>';
     html += '<ul class="mn-list">';
     html += '<li><b>텍스트로 올리기:</b> <b>[전체]</b> 탭 <b>[📋 카톡 결과 복사]</b>(또는 <b>[🏆종합]</b> 탭 <b>[📋 종합순위 카톡 복사]</b>)를 누른 뒤 단톡방 입력창에 길게 눌러 <b>붙여넣기</b>합니다.</li>';
     html += '<li><b>이미지로 올리기 (홀별 타수 포함):</b> <b>[🖼️ 결과 이미지 저장]</b> → <b>[⬇ PNG 이미지 저장]</b>(안 될 경우 이미지를 길게 눌러 저장) 후 단톡방에 올립니다.</li>';
@@ -3846,7 +4137,6 @@ function openManualModal(tab) {
   document.getElementById('manualModal').innerHTML = html;
   document.getElementById('manualModal').classList.add('open');
 }
-
 
 /* ===== Pinch-Zoom Lightbox for Diagrams & Images ===== */
 var ZM = { scale: 1, tx: 0, ty: 0, min: 1, max: 4.5, mode: '', startDist: 0, startScale: 1, startX: 0, startY: 0, startTx: 0, startTy: 0, lastTap: 0 };
@@ -5227,6 +5517,7 @@ document.addEventListener('click', function(e) {
   // Course Map & Hole Guide
   else if (act === 'map-flt') { S.mapFilter = el.getAttribute('data-v'); renderMapView(); }
   else if (act === 'rule-flt') { S.ruleFilter = el.getAttribute('data-v') || 'ALL'; renderRuleView(); }
+  else if (act === 'etq-flt') { S.etqFilter = el.getAttribute('data-v') || 'ALL'; renderEtiquetteView(); }
   else if (act === 'zoom-svg') {
     var svgEl = el.querySelector('svg');
     if (svgEl) {
@@ -5377,6 +5668,14 @@ document.addEventListener('keydown', function(e) {
 
 // Input & Change listeners
 document.addEventListener('input', function(e) {
+  if (e.target.id === 'etqSearchIn') {
+    S.etqQuery = e.target.value;
+    var eCaret = e.target.selectionStart;
+    renderEtiquetteView();
+    var eIn = document.getElementById('etqSearchIn');
+    if (eIn) { eIn.focus(); try { eIn.setSelectionRange(eCaret, eCaret); } catch(err){} }
+    return;
+  }
   if (e.target.id === 'ruleSearchIn') {
     S.ruleQuery = e.target.value;
     var rCaret = e.target.selectionStart;
