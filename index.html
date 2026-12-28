@@ -823,6 +823,19 @@ body.font-lg .sc-tap-vbtn { font-size: 13.5px; padding: 6px 11px; }
 body.font-xl .sc-tap-hint { font-size: 14.5px; padding: 10px 11px; }
 body.font-xl .sc-tap-vbtn { font-size: 14.5px; padding: 7px 12px; }
 
+
+/* Numpad-Only Mode (replaces standard Par/Bogey keypad to keep scorecard visible) */
+body.numpad-mode .ot-row, body.numpad-mode .all-row { display: none !important; }
+body.numpad-mode .dock { padding: 4px 8px calc(7px + env(safe-area-inset-bottom)); }
+body.numpad-mode .dock-top { margin-bottom: 5px; }
+body.numpad-mode .numpad { padding: 6px 7px; margin-bottom: 5px; }
+body.numpad-mode .low-row { margin-bottom: 5px; padding: 4px 7px; }
+body.numpad-mode .direct-row { margin-bottom: 5px; }
+body.numpad-mode .nbtn { padding: 7px 0; }
+body.numpad-mode .num-foot { grid-template-columns: 1fr 1fr; }
+body.font-lg.numpad-mode .nbtn { padding: 8px 0; }
+body.font-xl.numpad-mode .nbtn { padding: 9px 0; }
+
 </style>
 </head>
 <body>
@@ -1485,8 +1498,8 @@ function renderAll() {
   }
   var isCourse = CKEYS.indexOf(S.tab) >= 0;
   document.body.classList.toggle('no-pad', !isCourse || !S.dockOpen);
-  document.body.classList.toggle('dock-tall', isCourse && S.dockOpen && (S.numpadOpen || S.voice.open));
-  if (!isCourse) { document.body.classList.remove('voice-mode'); if (S.voice.listening) stopVoiceRecognition(true); }
+  document.body.classList.toggle('dock-tall', false);
+  if (!isCourse) { document.body.classList.remove('voice-mode'); document.body.classList.remove('numpad-mode'); if (S.voice.listening) stopVoiceRecognition(true); }
 
   renderTabs();
   renderInstallUi();
@@ -1722,8 +1735,10 @@ function renderCourseView(c) {
 function renderDock() {
   var wrap = document.getElementById('dockWrap');
   var isVoiceActive = (CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && S.voice.open);
+  var isNumpadActive = (CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && S.numpadOpen && !isVoiceActive);
   document.body.classList.toggle('voice-mode', isVoiceActive);
-  document.body.classList.toggle('dock-tall', CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && (S.numpadOpen || S.voice.open) && !isVoiceActive);
+  document.body.classList.toggle('numpad-mode', isNumpadActive);
+  document.body.classList.toggle('dock-tall', false);
   if (!S.dockOpen) {
     wrap.innerHTML = '';
     return;
@@ -1805,8 +1820,17 @@ function renderDock() {
     html += '</div></div>';
   }
 
-  // Optional Direct Input & Numpad
-  if (S.numpadOpen) {
+  html += '<div class="dock-top"><div class="dock-ctx">';
+  html += '<span class="dock-pill">' + c + '코스 ' + (h+1) + '홀 · Par ' + par + ' · ' + dist + 'm</span>';
+  html += '<span class="dock-who">▶ ' + esc(pName) + '</span>';
+  html += '</div><div class="dock-mini-acts">';
+  html += '<button class="mchip guide" data-act="open-guide" data-c="' + c + '" data-h="' + h + '">🗺️ 공략</button>';
+  html += '<button class="mchip' + (S.autoNext?' on':'') + '" data-act="toggle-auto">자동이동 ' + (S.autoNext?'ON':'OFF') + '</button>';
+  html += '<button class="mchip close-dock" data-act="close-dock">✕ 닫기</button>';
+  html += '</div></div>';
+
+  // Show ONLY Numpad when S.numpadOpen is active (replaces Par/Bogey keypad so scorecard stays visible)
+  if (isNumpadActive) {
     html += '<div class="numpad' + (S.directOnly ? ' direct-only' : '') + '">';
     if (par === 4) {
       html += '<div class="low-row"><span class="low-lbl">이글보다 낮은 타수:</span><button class="low-btn" data-act="input-score" data-v="1">홀인원 1타</button></div>';
@@ -1821,36 +1845,27 @@ function renderDock() {
       }
       html += '</div>';
     }
-    html += '<div class="num-foot"><button class="cbtn" data-act="plus-one">+1타 추가</button><button class="cbtn del" data-act="clear-cell">현재 칸 지우기</button><button class="cbtn" data-act="toggle-numpad" style="padding:8px 10px;">닫기</button></div></div>';
+    html += '<div class="num-foot"><button class="cbtn" data-act="plus-one">+1타 추가</button><button class="cbtn" data-act="close-numpad">↩ 파·보기 키패드</button></div></div>';
+  } else if (!isVoiceActive) {
+    var otCols = (btns.length === 8) ? 4 : btns.length;
+    html += '<div class="ot-row ot-n' + btns.length + '" style="grid-template-columns:repeat(' + otCols + ',1fr);">';
+    btns.forEach(function(b){
+      if (b.act) {
+        html += '<button class="ot-btn ' + b.cls + '" data-act="' + b.act + '">' + b.lbl + '<small>' + b.sub + '</small></button>';
+      } else {
+        html += '<button class="ot-btn ' + b.cls + '" data-act="input-score" data-v="' + b.v + '">' + b.lbl + '<small>' + b.v + '타</small></button>';
+      }
+    });
+    html += '</div>';
+
+    html += '<div class="all-row">';
+    html += '<button class="all-btn all-par" data-act="input-all" data-v="' + par + '" data-lbl="파">👥 올파 <small>(' + par + '타)</small></button>';
+    html += '<button class="all-btn all-bog" data-act="input-all" data-v="' + (par + 1) + '" data-lbl="보기">👥 올보기 <small>(' + (par + 1) + '타)</small></button>';
+    html += '</div>';
   }
 
-  html += '<div class="dock-top"><div class="dock-ctx">';
-  html += '<span class="dock-pill">' + c + '코스 ' + (h+1) + '홀 · Par ' + par + ' · ' + dist + 'm</span>';
-  html += '<span class="dock-who">▶ ' + esc(pName) + '</span>';
-  html += '</div><div class="dock-mini-acts">';
-  html += '<button class="mchip guide" data-act="open-guide" data-c="' + c + '" data-h="' + h + '">🗺️ 공략</button>';
-  html += '<button class="mchip' + (S.autoNext?' on':'') + '" data-act="toggle-auto">자동이동 ' + (S.autoNext?'ON':'OFF') + '</button>';
-  html += '<button class="mchip close-dock" data-act="close-dock">✕ 닫기</button>';
-  html += '</div></div>';
-
-  var otCols = (btns.length === 8) ? 4 : btns.length;
-  html += '<div class="ot-row ot-n' + btns.length + '" style="grid-template-columns:repeat(' + otCols + ',1fr);">';
-  btns.forEach(function(b){
-    if (b.act) {
-      html += '<button class="ot-btn ' + b.cls + '" data-act="' + b.act + '">' + b.lbl + '<small>' + b.sub + '</small></button>';
-    } else {
-      html += '<button class="ot-btn ' + b.cls + '" data-act="input-score" data-v="' + b.v + '">' + b.lbl + '<small>' + b.v + '타</small></button>';
-    }
-  });
-  html += '</div>';
-
-  html += '<div class="all-row">';
-  html += '<button class="all-btn all-par" data-act="input-all" data-v="' + par + '" data-lbl="파">👥 올파 <small>(' + par + '타)</small></button>';
-  html += '<button class="all-btn all-bog" data-act="input-all" data-v="' + (par + 1) + '" data-lbl="보기">👥 올보기 <small>(' + (par + 1) + '타)</small></button>';
-  html += '</div>';
-
   var undoLbl = (S.fontLevel === 0) ? '↩ 되돌림' : '↩ 되돌리기';
-  var numLbl = (S.fontLevel === 0) ? '🔢 숫자' : '🔢 숫자·직접';
+  var numLbl = isNumpadActive ? ((S.fontLevel === 0) ? '⛳ 파·보기' : '⛳ 파·보기') : ((S.fontLevel === 0) ? '🔢 숫자' : '🔢 숫자·직접');
   var voiceLbl = S.voice.listening ? '🔴 듣는중' : ((S.fontLevel === 0) ? '🎤 음성' : '🎤 음성입력');
   var voiceCls = 'cbtn voice' + (S.voice.listening ? ' on' : (S.voice.open ? ' panel-open' : ''));
   html += '<div class="ctrl-row">';
@@ -2069,7 +2084,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.48</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.49</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2172,7 +2187,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.48 · 불러온 경기' : ('v1.5.48 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.49 · 불러온 경기' : ('v1.5.49 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -4067,7 +4082,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.48</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.49</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -5179,15 +5194,23 @@ document.addEventListener('click', function(e) {
     S.dockOpen = !S.dockOpen; renderAll();
   }
   else if (act === 'toggle-numpad') {
-    if (S.numpadOpen && !S.directOnly) {
+    if (S.numpadOpen) {
       S.numpadOpen = false;
+      S.directOnly = false;
     } else {
       S.numpadOpen = true;
       S.directOnly = false;
+      S.voice.open = false;
+      if (S.voice.listening) stopVoiceRecognition(true);
     }
-    if (S.numpadOpen) S.voice.open = false;
-    if (S.voice.listening) stopVoiceRecognition(true);
     renderDock();
+    scrollFocusedCellIntoView();
+  }
+  else if (act === 'close-numpad') {
+    S.numpadOpen = false;
+    S.directOnly = false;
+    renderDock();
+    scrollFocusedCellIntoView();
   }
   else if (act === 'open-direct') {
     if (S.numpadOpen && S.directOnly) {
@@ -5200,6 +5223,7 @@ document.addEventListener('click', function(e) {
     S.voice.open = false;
     if (S.voice.listening) stopVoiceRecognition(true);
     renderDock();
+    scrollFocusedCellIntoView();
     if (S.numpadOpen) {
       var di = document.getElementById('directScoreIn');
       if (di) di.focus();
