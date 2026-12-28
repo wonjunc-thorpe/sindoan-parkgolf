@@ -1683,6 +1683,12 @@ function renderCourseView(c) {
   }
   html += '</tr></tbody></table></div>';
   if (!S.dockOpen) {
+    if (isHoleComplete(c, 8)) {
+      var nextIdxC = CKEYS.indexOf(c) + 1;
+      var nextTabC = nextIdxC < 4 ? CKEYS[nextIdxC] : 'ALL';
+      var nextLblC = nextIdxC < 4 ? (COURSES[nextTabC].name + '로 이동 →') : '전체 집계 보기 →';
+      html += '<div class="next-banner" style="margin-top:8px;margin-bottom:0;"><span>✅ ' + COURSES[c].name + ' 9홀 입력 완료!</span><button data-act="tab" data-id="' + nextTabC + '">' + nextLblC + '</button></div>';
+    }
     html += '<div class="sc-tap-hint"><span>👆 타수 칸을 누르면 입력 팝업이 올라옵니다</span><button type="button" class="sc-tap-vbtn" data-act="open-voice-quick">🎤 음성입력</button></div>';
   }
   // Current Match Save Bar
@@ -2063,7 +2069,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.47</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.48</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2166,7 +2172,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.47 · 불러온 경기' : ('v1.5.47 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.48 · 불러온 경기' : ('v1.5.48 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -4061,7 +4067,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.47</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.48</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -4080,7 +4086,7 @@ function openManualModal(tab) {
   if (t === 'all' || t === 'voice') {
     html += '<div class="mn-sec"><h3>🎙️ 2. 원터치·음성 스코어 입력 (양파·올파·올보기·올양파)</h3>';
     html += '<ul class="mn-list">';
-    html += '<li><b>칸 터치 팝업 입력:</b> 스코어카드에서 타수를 넣을 <b>빈칸(또는 수정할 칸)을 누르면</b> 하단 입력 팝업이 올라옵니다. 파·버디·보기와 <b>[👥 올파]</b>·<b>[👥 올보기]</b>로 바로 입력하고, 끝나면 <b>[✕ 닫기]</b>나 팝업 상단 바·바깥 여백을 눌러 닫으세요.</li>';
+    html += '<li><b>칸 터치 팝업 입력:</b> 스코어카드에서 <b>빈칸(또는 수정할 칸)을 누르면</b> 하단 입력 팝업이 올라옵니다. <b>한 홀의 동반자 타수가 모두 채워지면 팝업이 자동으로 내려가며</b>, 다음 홀이나 수정할 칸을 누르면 다시 올라옵니다. (중간에 닫을 때는 <b>[✕ 닫기]</b>나 바깥 여백 터치)</li>';
     html += '<li><b>음성 입력 시작:</b> 하단 입력 도크의 <b>[🎤 음성]</b>(큰글씨: <b>[🎤 음성입력]</b>) 버튼을 눌러 마이크를 켠 뒤 아래처럼 말해 보세요.</li>';
     html += '<li><b>양파(더블파) 자동 계산:</b> “양파” 또는 “더블파”라고 말하면 해당 홀 기준 Par의 2배(Par3→6타, Par4→8타, Par5→10타)가 자동 입력됩니다.</li>';
     html += '<li><b>전원 일괄 음성 입력:</b> <b>“올파”, “올보기”, “올양파(올 양파)”, “올버디”, “올더블”, “전원 4타”</b>처럼 말하면 현재 홀 동반자 전원이 한 번에 입력되고 다음 홀로 자동 이동합니다.</li>';
@@ -4339,16 +4345,40 @@ function moveFocus(dir) {
   S.focus.p = idx % S.pCount;
 }
 
-function setScore(val) {
+function isHoleComplete(c, h) {
+  if (!S.scores || !S.scores[c] || !S.scores[c][h]) return false;
+  for (var i = 0; i < S.pCount; i++) {
+    if (S.scores[c][h][i] == null) return false;
+  }
+  return true;
+}
+
+function closeDockPopup() {
+  if (S.voice && S.voice.listening) stopVoiceRecognition(true);
+  S.dockOpen = false;
+  S.numpadOpen = false;
+  S.directOnly = false;
+  if (S.voice) S.voice.open = false;
+}
+
+function setScore(val, src) {
   var c = S.focus.c, h = S.focus.h, p = S.focus.p;
   var prev = S.scores[c][h][p];
   S.undoStack.push({ c:c, h:h, p:p, prev:prev });
   if (S.undoStack.length > 60) S.undoStack.shift();
   S.scores[c][h][p] = val;
+  var holeDone = (val != null) && isHoleComplete(c, h);
   if (S.autoNext && val != null) moveFocus(1);
+  if (holeDone) {
+    closeDockPopup();
+  }
   saveState();
   renderAll();
-  if (S.dockOpen) scrollFocusedCellIntoView();
+  if (holeDone) {
+    showToast('✅ ' + (h + 1) + '홀 전원(' + S.pCount + '명) 입력 완료!');
+  } else if (S.dockOpen) {
+    scrollFocusedCellIntoView();
+  }
 }
 
 function setAllPlayersScore(val, lbl, src) {
@@ -4364,11 +4394,11 @@ function setAllPlayersScore(val, lbl, src) {
     if (h < 8) { S.focus.h = h + 1; S.focus.p = 0; }
     else { S.focus.h = 8; S.focus.p = S.pCount - 1; }
   }
+  closeDockPopup();
   saveState();
   renderAll();
-  scrollFocusedCellIntoView();
   var summary = (h + 1) + '홀 · 전원(' + S.pCount + '명) ' + lbl + '(' + val + '타) 입력됨';
-  if (src !== 'voice') showToast('✅ ' + summary);
+  showToast('✅ ' + summary);
   return summary;
 }
 
@@ -4857,9 +4887,14 @@ function applyVoiceResult(rawText) {
       var endIdx = S.autoNext ? Math.min(curIdx, maxIdx) : Math.min(curIdx - 1, maxIdx);
       S.focus.h = Math.floor(endIdx / S.pCount);
       S.focus.p = endIdx % S.pCount;
+      var lastH = grpS[grpS.length - 1].h;
+      var seqDone = isHoleComplete(c, lastH);
       S.voice.msg = '✅ ' + (h+1) + '홀 연속입력(' + grpS.length + '칸) · ' + partsS.join(' / ');
       S.voice.msgType = 'ok';
-      saveState(); try { renderAll(); } catch (e) { console.error(e); } scrollFocusedCellIntoView();
+      if (seqDone) closeDockPopup();
+      saveState(); try { renderAll(); } catch (e) { console.error(e); }
+      if (seqDone) showToast('✅ ' + (lastH + 1) + '홀 전원(' + S.pCount + '명) 입력 완료!');
+      else if (S.dockOpen) scrollFocusedCellIntoView();
       playBeep(1100, 90);
       speakFeedback(grpS.length + '명 연속 입력 완료');
       return true;
@@ -4887,9 +4922,13 @@ function applyVoiceResult(rawText) {
         if (nextEmpty >= 0) S.focus.p = nextEmpty;
       }
     }
+    var scoresDone = isHoleComplete(c, h);
     S.voice.msg = '✅ ' + (h+1) + '홀 · ' + parts.join(' / ');
     S.voice.msgType = 'ok';
-    saveState(); renderAll(); scrollFocusedCellIntoView();
+    if (scoresDone) closeDockPopup();
+    saveState(); renderAll();
+    if (scoresDone) showToast('✅ ' + (h + 1) + '홀 전원(' + S.pCount + '명) 입력 완료!');
+    else if (S.dockOpen) scrollFocusedCellIntoView();
     playBeep(1100, 90);
     speakFeedback(cmd.entries.length + '명 입력 완료');
     return true;
