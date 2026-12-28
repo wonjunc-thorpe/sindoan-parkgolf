@@ -307,7 +307,7 @@ body.font-xl .sc-table.p-few .sc-sn-p { font-size: 18px; }
 .sc-tot td { background: #dcfce7; font-weight: 900; color: #14532d; border-top: 2px solid var(--g-main); height: 48px; }
 
 /* Bottom One-Touch Bar */
-.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 2.5px solid var(--g-dark); box-shadow: 0 -4px 16px rgba(0,0,0,.15); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 2.5px solid var(--g-dark); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 28px rgba(15,23,42,.26); padding: 5px 8px calc(8px + env(safe-area-inset-bottom)); }
 .dock-in { max-width: 720px; margin: 0 auto; }
 .dock-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
 .dock-ctx { font-size: 13px; font-weight: 900; color: var(--g-dark); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -583,7 +583,7 @@ body.font-lg .foot-slogan { font-size: 14.5px; }
 body.font-xl .foot-slogan { font-size: 16px; }
 @media print {
   .top-sticky, .sc-sticky-names { position: static; box-shadow: none; }
-  .hdr-acts, .tabs, .inst-banner, #dockWrap, .btn-grid, .sc-save-bar, .toast, .today-btn { display: none !important; }
+  .hdr-acts, .tabs, .inst-banner, #dockWrap, .btn-grid, .sc-save-bar, .sc-tap-hint, .toast, .today-btn { display: none !important; }
   body, body.font-lg, body.font-xl { background: #fff; padding-bottom: 0 !important; }
   .foot-slogan { border-color: #14532d; }
 }
@@ -805,6 +805,23 @@ body.voice-mode .all-row { display: none !important; }
 .etq-hero p { margin: 0; font-size: 12px; color: #ccfbf1; font-weight: 700; line-height: 1.45; }
 .rl-b-etq { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
 .rl-b-safe { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+
+
+/* Bottom Popup Input Sheet Enhancements */
+@keyframes dockSlideUp { from { transform: translateY(100%); opacity: .65; } to { transform: translateY(0); opacity: 1; } }
+.dock.pop-in { animation: dockSlideUp .22s cubic-bezier(.22, 1, .36, 1); }
+.dock-handle-wrap { display: flex; justify-content: center; align-items: center; padding: 3px 0 7px; cursor: pointer; }
+.dock-handle { width: 42px; height: 4.5px; border-radius: 999px; background: #cbd5e1; display: block; }
+.dock-handle-wrap:active .dock-handle { background: #64748b; }
+.mchip.close-dock { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+.mchip.close-dock:active { background: #fecaca; }
+.sc-tap-hint { margin-top: 8px; background: #f0fdf4; border: 1.5px dashed #86efac; border-radius: 11px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; color: #166534; }
+.sc-tap-vbtn { border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 900; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.sc-tap-vbtn:active { background: #dbeafe; }
+body.font-lg .sc-tap-hint { font-size: 13.5px; padding: 9px 11px; }
+body.font-lg .sc-tap-vbtn { font-size: 13.5px; padding: 6px 11px; }
+body.font-xl .sc-tap-hint { font-size: 14.5px; padding: 10px 11px; }
+body.font-xl .sc-tap-vbtn { font-size: 14.5px; padding: 7px 12px; }
 
 </style>
 </head>
@@ -1165,7 +1182,8 @@ var S = {
     : ((savedState && savedState.bigFont) ? 1 : 0),
   autoNext: (savedState && typeof savedState.autoNext === 'boolean') ? savedState.autoNext : true,
   focus: { c:'A', h:0, p:0 },
-  dockOpen: true,
+  dockOpen: false,
+  _dockAnimate: false,
   numpadOpen: false,
   directOnly: false,
   voice: {
@@ -1613,10 +1631,10 @@ function renderCourseView(c) {
   var pTrack = Array.from({length: S.pCount}, function(){ return '1fr'; }).join(' ');
   html += '<div class="sc-wrap">';
   html += '<div class="sc-sticky-names" style="grid-template-columns:' + metaCols + ' ' + pTrack + ';">';
-  html += '<div class="sc-sn-meta" style="grid-column:span 3;">' + c + '코스<small>' + (S.focus.h + 1) + '홀 입력</small></div>';
+  html += '<div class="sc-sn-meta" style="grid-column:span 3;">' + c + '코스<small>' + (S.dockOpen ? ((S.focus.h + 1) + '홀 입력') : '칸 터치 입력') + '</small></div>';
   for (var sp = 0; sp < S.pCount; sp++) {
     var scp = calcCoursePlayer(S.scores, c, sp);
-    var isF = (S.focus.p === sp);
+    var isF = S.dockOpen && (S.focus.p === sp);
     html += '<button type="button" class="sc-sn-p' + (isF ? ' on' : '') + '" data-act="open-pm" data-slot="' + sp + '">';
     html += '<span class="sc-sn-nm">' + esc(S.players[sp]) + '</span>';
     html += '<span class="sc-sn-sub">' + (scp.cnt > 0 ? (scp.sum + '타') : ((sp+1) + '번')) + '</span></button>';
@@ -1639,7 +1657,7 @@ function renderCourseView(c) {
     html += '<td class="sc-par">' + par + '</td>';
     for (var p = 0; p < S.pCount; p++) {
       var val = S.scores[c][h][p];
-      var isAct = (S.focus.c === c && S.focus.h === h && S.focus.p === p);
+      var isAct = S.dockOpen && (S.focus.c === c && S.focus.h === h && S.focus.p === p);
       html += '<td class="sc-cell' + (isAct?' active':'') + '" data-act="focus-cell" data-c="' + c + '" data-h="' + h + '" data-p="' + p + '">';
       if (val != null) {
         var d = val - par;
@@ -1664,6 +1682,9 @@ function renderCourseView(c) {
     }
   }
   html += '</tr></tbody></table></div>';
+  if (!S.dockOpen) {
+    html += '<div class="sc-tap-hint"><span>👆 타수 칸을 누르면 입력 팝업이 올라옵니다</span><button type="button" class="sc-tap-vbtn" data-act="open-voice-quick">🎤 음성입력</button></div>';
+  }
   // Current Match Save Bar
   var totalCells = 36 * S.pCount;
   var filledCells = countFilledRoundCells();
@@ -1698,7 +1719,7 @@ function renderDock() {
   document.body.classList.toggle('voice-mode', isVoiceActive);
   document.body.classList.toggle('dock-tall', CKEYS.indexOf(S.tab) >= 0 && S.dockOpen && (S.numpadOpen || S.voice.open) && !isVoiceActive);
   if (!S.dockOpen) {
-    wrap.innerHTML = '<div class="dock-collapsed"><button class="dock-open-btn" data-act="toggle-dock">▲ 원터치 입력 열기</button></div>';
+    wrap.innerHTML = '';
     return;
   }
   var c = S.focus.c, h = S.focus.h, p = S.focus.p;
@@ -1740,7 +1761,10 @@ function renderDock() {
     ];
   }
 
-  var html = '<div class="dock"><div class="dock-in">';
+  var popCls = S._dockAnimate ? ' pop-in' : '';
+  S._dockAnimate = false;
+  var html = '<div class="dock' + popCls + '"><div class="dock-in">';
+  html += '<div class="dock-handle-wrap" data-act="close-dock" title="입력창 닫기"><span class="dock-handle"></span></div>';
   // Next course banner if hole 9 last player already has score
   var all9Done = (h === 8 && S.scores[c][8].slice(0, S.pCount).every(function(v){ return v != null; }));
   if (all9Done) {
@@ -1800,7 +1824,7 @@ function renderDock() {
   html += '</div><div class="dock-mini-acts">';
   html += '<button class="mchip guide" data-act="open-guide" data-c="' + c + '" data-h="' + h + '">🗺️ 공략</button>';
   html += '<button class="mchip' + (S.autoNext?' on':'') + '" data-act="toggle-auto">자동이동 ' + (S.autoNext?'ON':'OFF') + '</button>';
-  html += '<button class="mchip" data-act="toggle-dock">▼ 접기</button>';
+  html += '<button class="mchip close-dock" data-act="close-dock">✕ 닫기</button>';
   html += '</div></div>';
 
   var otCols = (btns.length === 8) ? 4 : btns.length;
@@ -2039,7 +2063,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.46</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.47</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2142,7 +2166,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.46 · 불러온 경기' : ('v1.5.46 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.47 · 불러온 경기' : ('v1.5.47 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -4037,7 +4061,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.46</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.47</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -4056,7 +4080,7 @@ function openManualModal(tab) {
   if (t === 'all' || t === 'voice') {
     html += '<div class="mn-sec"><h3>🎙️ 2. 원터치·음성 스코어 입력 (양파·올파·올보기·올양파)</h3>';
     html += '<ul class="mn-list">';
-    html += '<li><b>하단 원터치 입력:</b> 파·버디·보기 버튼과 바로 아래 <b>[👥 올파]</b>·<b>[👥 올보기]</b> 버튼으로 동반자 전원의 점수를 한 번에 넣을 수 있습니다.</li>';
+    html += '<li><b>칸 터치 팝업 입력:</b> 스코어카드에서 타수를 넣을 <b>빈칸(또는 수정할 칸)을 누르면</b> 하단 입력 팝업이 올라옵니다. 파·버디·보기와 <b>[👥 올파]</b>·<b>[👥 올보기]</b>로 바로 입력하고, 끝나면 <b>[✕ 닫기]</b>나 팝업 상단 바·바깥 여백을 눌러 닫으세요.</li>';
     html += '<li><b>음성 입력 시작:</b> 하단 입력 도크의 <b>[🎤 음성]</b>(큰글씨: <b>[🎤 음성입력]</b>) 버튼을 눌러 마이크를 켠 뒤 아래처럼 말해 보세요.</li>';
     html += '<li><b>양파(더블파) 자동 계산:</b> “양파” 또는 “더블파”라고 말하면 해당 홀 기준 Par의 2배(Par3→6타, Par4→8타, Par5→10타)가 자동 입력됩니다.</li>';
     html += '<li><b>전원 일괄 음성 입력:</b> <b>“올파”, “올보기”, “올양파(올 양파)”, “올버디”, “올더블”, “전원 4타”</b>처럼 말하면 현재 홀 동반자 전원이 한 번에 입력되고 다음 홀로 자동 이동합니다.</li>';
@@ -4324,6 +4348,7 @@ function setScore(val) {
   if (S.autoNext && val != null) moveFocus(1);
   saveState();
   renderAll();
+  if (S.dockOpen) scrollFocusedCellIntoView();
 }
 
 function setAllPlayersScore(val, lbl, src) {
@@ -5040,10 +5065,24 @@ document.addEventListener('click', function(e) {
     return;
   }
   var el = e.target.closest('[data-act]');
-  if (!el) return;
+  if (!el) {
+    if (S.dockOpen && CKEYS.indexOf(S.tab) >= 0
+      && !e.target.closest('.dock')
+      && !e.target.closest('.sc-table')
+      && !e.target.closest('.sc-sticky-names')
+      && !e.target.closest('.modal-bg')
+      && !e.target.closest('input,button,label,select,textarea')) {
+      if (S.voice.listening) stopVoiceRecognition(true);
+      S.dockOpen = false; S.numpadOpen = false; S.voice.open = false;
+      renderAll();
+    }
+    return;
+  }
   var act = el.getAttribute('data-act');
 
   if (act === 'tab') {
+    if (S.voice.listening) stopVoiceRecognition(true);
+    S.dockOpen = false; S.numpadOpen = false; S.voice.open = false;
     S.tab = el.getAttribute('data-id');
     if (CKEYS.indexOf(S.tab) >= 0) S.focus = { c:S.tab, h:0, p:0 };
     saveState(); renderAll();
@@ -5065,9 +5104,26 @@ document.addEventListener('click', function(e) {
   }
   else if (act === 'set-pcount') { S.pCount = parseInt(el.getAttribute('data-n'), 10); saveState(); renderAll(); }
   else if (act === 'focus-cell') {
+    var wasOpenF = S.dockOpen;
     S.focus = { c:el.getAttribute('data-c'), h:parseInt(el.getAttribute('data-h'),10), p:parseInt(el.getAttribute('data-p'),10) };
     S.dockOpen = true;
+    S._dockAnimate = !wasOpenF;
     renderAll();
+    scrollFocusedCellIntoView();
+  }
+  else if (act === 'close-dock') {
+    if (S.voice.listening) stopVoiceRecognition(true);
+    S.dockOpen = false; S.numpadOpen = false; S.voice.open = false;
+    renderAll();
+  }
+  else if (act === 'open-voice-quick') {
+    var wasOpenV = S.dockOpen;
+    S.dockOpen = true;
+    S._dockAnimate = !wasOpenV;
+    S.numpadOpen = false;
+    S.voice.open = true;
+    renderAll();
+    startVoiceRecognition();
   }
   else if (act === 'input-score') { setScore(parseInt(el.getAttribute('data-v'), 10)); }
   else if (act === 'input-all') { setAllPlayersScore(parseInt(el.getAttribute('data-v'), 10), el.getAttribute('data-lbl') || '일괄', 'tap'); }
@@ -5076,7 +5132,7 @@ document.addEventListener('click', function(e) {
     setScore((cur == null ? 0 : cur) + 1);
   }
   else if (act === 'clear-cell') { setScore(null); }
-  else if (act === 'move-cell') { moveFocus(parseInt(el.getAttribute('data-dir'), 10)); renderAll(); }
+  else if (act === 'move-cell') { moveFocus(parseInt(el.getAttribute('data-dir'), 10)); renderAll(); if (S.dockOpen) scrollFocusedCellIntoView(); }
   else if (act === 'undo-score') { performUndo(); }
   else if (act === 'toggle-auto') { S.autoNext = !S.autoNext; saveState(); renderDock(); }
   else if (act === 'toggle-dock') {
@@ -5657,6 +5713,15 @@ document.addEventListener('click', function(e) {
 
 // Enter key support for direct score input
 document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    if (document.querySelector('.modal-bg.open')) { closeModals(); return; }
+    if (S.dockOpen) {
+      if (S.voice.listening) stopVoiceRecognition(true);
+      S.dockOpen = false; S.numpadOpen = false; S.voice.open = false;
+      renderAll();
+      return;
+    }
+  }
   if (e.key === 'Enter' && e.target && e.target.id === 'directScoreIn') {
     e.preventDefault();
     var dv = parseInt(e.target.value, 10);
