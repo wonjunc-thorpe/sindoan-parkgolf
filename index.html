@@ -238,7 +238,7 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 
 /* Tabs */
 .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #e2e8f0; border-bottom: 2px solid var(--g-main); }
-.tab { border: none; background: #fff; padding: 7.5px 2px; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 3px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tab { border: none; background: #fff; padding: 7.5px 2px; font-size: 12px; font-weight: 800; color: var(--sub); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 2.5px; border-bottom: 3px solid transparent; white-space: nowrap; letter-spacing: -.3px; }
 .tab.on { color: var(--g-dark); background: #f0fdf4; border-bottom-color: var(--g-main); }
 .flag { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,.25); }
 .flag-A { background: var(--a-col); }
@@ -1502,10 +1502,10 @@ function syncStickyMetrics() {
 
 function renderTabs() {
   var items = [
-    {id:'A', lbl:'<span class="flag flag-A"></span>A'},
-    {id:'B', lbl:'<span class="flag flag-B"></span>B'},
-    {id:'C', lbl:'<span class="flag flag-C"></span>C'},
-    {id:'D', lbl:'<span class="flag flag-D"></span>D'},
+    {id:'A', lbl:'<span class="flag flag-A"></span>A 코스'},
+    {id:'B', lbl:'<span class="flag flag-B"></span>B 코스'},
+    {id:'C', lbl:'<span class="flag flag-C"></span>C 코스'},
+    {id:'D', lbl:'<span class="flag flag-D"></span>D 코스'},
     {id:'ALL', lbl:'전체'},
     {id:'AGG', lbl:'🏆종합'},
     {id:'AN', lbl:'📈분석'},
@@ -2039,7 +2039,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.45</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.46</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2142,7 +2142,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.45 · 불러온 경기' : ('v1.5.45 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.46 · 불러온 경기' : ('v1.5.46 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -4037,7 +4037,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.45</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.46</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
