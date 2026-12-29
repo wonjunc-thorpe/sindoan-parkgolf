@@ -1108,9 +1108,25 @@ var VENUES = {
       A: { name:'A코스', color:'#dc2626', holes:[[46,3],[71,4],[65,4],[50,3],[59,3],[43,3],[121,5],[62,4],[72,4]], par:33, dist:589 },
       B: { name:'B코스', color:'#2563eb', holes:[[45,3],[61,4],[63,4],[46,3],[43,3],[43,3],[116,5],[65,4],[68,4]], par:33, dist:550 }
     }
+  },
+  geumgang: {
+    id: 'geumgang',
+    name: '세종시 금강파크골프장',
+    shortName: '세종 금강',
+    isHome: false,
+    totalHoles: 36,
+    totalPar: 132,
+    totalDist: 2562,
+    ckeys: ['A','B','C','D'],
+    courses: {
+      A: { name:'A코스', color:'#dc2626', holes:[[45,3],[48,3],[64,4],[50,3],[89,4],[70,4],[55,3],[63,4],[110,5]], par:33, dist:594 },
+      B: { name:'B코스', color:'#2563eb', holes:[[45,3],[150,5],[50,3],[95,4],[100,4],[90,4],[70,4],[64,3],[64,3]], par:33, dist:728 },
+      C: { name:'C코스', color:'#d97706', holes:[[100,4],[70,4],[51,3],[63,4],[59,3],[59,3],[57,3],[70,4],[133,5]], par:33, dist:662 },
+      D: { name:'D코스', color:'#475569', holes:[[62,4],[44,3],[56,3],[52,3],[107,5],[66,4],[67,4],[83,4],[41,3]], par:33, dist:578 }
+    }
   }
 };
-var VENUE_ORDER = ['sindoan', 'tapjeong'];
+var VENUE_ORDER = ['sindoan', 'tapjeong', 'geumgang'];
 function getVenue(vid) { return (vid && VENUES[vid]) ? VENUES[vid] : VENUES.sindoan; }
 var COURSES = VENUES.sindoan.courses;
 var CKEYS = VENUES.sindoan.ckeys;
@@ -1281,6 +1297,11 @@ function getDefaultGuide(c, hIdx, vid) {
     if (c === 'A' && num === 1) { tee = '탑정파크골프장 A-1홀(46m 파3). 짧은 시작 홀로 방향성에 집중해 편안하게 출발하세요.'; }
     if (c === 'A' && num === 7) { tee = '탑정 A코스 최장 121m 파5. 무리한 강타보다 페어웨이 중앙을 따라 2~3타 끊어 치기가 유리합니다.'; }
     if (c === 'B' && num === 7) { tee = '탑정 B코스 최장 116m 파5. 티샷 방향을 안정적으로 잡고 세컨드 샷으로 그린 공략 각도를 만드세요.'; }
+  } else if (vObj.id === 'geumgang') {
+    if (c === 'A' && num === 9) { tee = '금강 A코스 마지막 110m 파5. 페어웨이 중앙을 지켜 3온 전략으로 마무리하세요.'; }
+    if (c === 'B' && num === 2) { tee = '금강 구장 최장 150m 파5! 과욕을 부린 강타보다 안정적인 2~3단 공략이 스코어를 지키는 핵심입니다.'; }
+    if (c === 'C' && num === 9) { tee = '금강 C코스 최장 133m 파5. 긴 직선 구간이므로 티샷 방향과 세컨드 샷 거리 조절에 집중하세요.'; }
+    if (c === 'D' && num === 5) { tee = '금강 D코스 최장 107m 파5. 무리 없이 중앙 페어웨이를 공략해 버디 찬스를 만들어 보세요.'; }
   }
   return { shape: shape, tee: tee, warn: warn, green: green, photo: '' };
 }
@@ -2300,7 +2321,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.51</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.52</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2320,7 +2341,7 @@ function _renderAnalyticsViewInner() {
       + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
       + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
       + '</div>';
-    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.51</span></div>' + modeBarEmpty;
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.52</span></div>' + modeBarEmpty;
     if (anMode === 'loaded') {
       emptyHtml += '<div class="empty">현재 불러온(입력된) 경기 기록이 없습니다.<br><b>전체</b> 탭 기록함에서 <b>[불러오기]</b> 또는 <b>[📈 분석]</b>을 눌러 주세요.</div></div>';
     } else {
@@ -2404,7 +2425,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.51 · 불러온 경기' : ('v1.5.51 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.52 · 불러온 경기' : ('v1.5.52 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3470,7 +3491,7 @@ function renderNearbyView() {
     html += '<div class="nr-card' + (isCur ? ' active' : '') + '">';
     html += '<div class="nr-top"><div>';
     html += '<h3 class="nr-name">' + (v.isHome ? '🏠 ' : '⛳ ') + esc(v.name) + '</h3>';
-    html += '<div class="nr-meta">' + (v.isHome ? '우리 클럽 홈구장 · 4개 코스(A·B·C·D)' : '인근 원정 구장 · 2개 코스(A·B) · 스코어카드·음성·저장·분석 전체 지원') + '</div>';
+    html += '<div class="nr-meta">' + (v.isHome ? ('우리 클럽 홈구장 · ' + v.ckeys.length + '개 코스(' + v.ckeys.join('·') + ')') : ('인근 원정 구장 · ' + v.ckeys.length + '개 코스(' + v.ckeys.join('·') + ') · 스코어카드·음성·저장·분석 전체 지원')) + '</div>';
     html += '</div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">';
     html += '<span class="nr-badge ' + (v.isHome ? 'home' : 'near') + '">' + (v.isHome ? '홈구장' : '인근 구장') + '</span>';
     if (isCur) html += '<span class="nr-badge cur">● 사용 중</span>';
@@ -4409,7 +4430,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.51</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.52</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -4492,7 +4513,7 @@ function openManualModal(tab) {
     html += '<li><b>벌타·규칙 빠른 검색:</b> 상단 <b>[⚖️벌타]</b> 탭에서 대한파크골프협회 규칙(2024.02.05. 개정)의 <b>2벌타·실격·무벌타</b> 기준을 키워드(예: OB, 마크, 깃대, 벙커, 수리지)로 바로 찾을 수 있습니다.</li>';
     html += '<li><b>파크골프 에티켓:</b> 상단 <b>[🤝에티켓]</b> 탭에서 안전 확인·동반자 배려·그린 예절·경기 속도·코스 보호·위반 조치 및 주요 매너위반 항목을 그림과 검색으로 확인할 수 있습니다.</li>';
     html += '<li><b>그림 해설 터치·핀치 확대:</b> 벌타·에티켓 그림 해설(각 4종)이나 <b>[코스표]</b> 안내판 사진을 누르면 전체 화면으로 열리며, <b>두 손가락 확대·축소</b>, <b>한 손가락 이동</b>, <b>두 번 터치 2배 확대</b> 및 <b>[＋/－/100%]</b> 버튼을 지원합니다.</li>';
-    html += '<li><b>⛳ 인근 골프장 전환 (탑정파크골프장):</b> 메뉴의 <b>[⛳인근장]</b> 탭(또는 상단 구장명 터치)에서 <b>탑정파크골프장(18홀 · A/B코스 · Par 66)</b> 스코어카드로 전환할 수 있으며, 구장별 진행 점수는 서로 지워지지 않고 보존됩니다.</li>';
+    html += '<li><b>⛳ 인근 골프장 전환:</b> 메뉴의 <b>[⛳인근장]</b> 탭(또는 상단 구장명 터치)에서 <b>탑정파크골프장(18홀 · Par 66)</b>, <b>세종시 금강파크골프장(36홀 · Par 132)</b> 스코어카드로 전환할 수 있으며, 구장별 진행 점수는 서로 지워지지 않고 보존됩니다.</li>';
     html += '</ul></div>';
   }
 
