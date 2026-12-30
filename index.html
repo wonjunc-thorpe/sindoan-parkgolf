@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
 <meta name="author" content="Dr. Choi">
-<link rel="manifest" href="./manifest.json?v=1.5.53">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.53">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.53">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.53">
+<link rel="manifest" href="./manifest.json?v=1.5.54">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.54">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.54">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.54">
 <title>계룡 신도안파크골프클럽 스코어카드</title>
 <style>
 :root {
@@ -227,7 +227,8 @@ body.font-xl .guest-btns .abtn { font-size: 16px; padding: 14px 6px; }
 .hdr { background: linear-gradient(135deg, var(--g-dark), var(--g-main)); color: #fff; padding: 9px 10px 8px; }
 .hdr-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .hdr-brand { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-.hdr-logo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.28)); }
+.hdr-logo { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.28)); cursor: pointer; transition: transform .15s ease; }
+.hdr-logo:active { transform: scale(.92); }
 .hdr-title { min-width: 0; }
 .hdr-h1 { margin: 0; font-size: 16.5px; font-weight: 900; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
 .hdr-sub { font-size: 11px; color: #bbf7d0; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -901,6 +902,22 @@ body.font-xl .nr-meta { font-size: 14.5px; }
 body.font-lg .venue-bar-info { font-size: 14px; }
 body.font-xl .venue-bar-info { font-size: 15px; }
 
+
+/* Header Logo Tap-to-Zoom Overlay */
+@keyframes logoPopIn {
+  from { transform: scale(.55); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.logo-pop-bg { background: rgba(10, 28, 18, .82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 130; cursor: pointer; padding: 18px; }
+.logo-pop-box { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: logoPopIn .22s cubic-bezier(.22, 1, .36, 1); user-select: none; -webkit-tap-highlight-color: transparent; }
+.logo-pop-img { width: min(82vw, 380px); height: min(82vw, 380px); max-height: 70vh; max-width: 70vh; object-fit: contain; filter: drop-shadow(0 14px 32px rgba(0,0,0,.55)); display: block; }
+.logo-pop-title { margin-top: 14px; color: #fff; font-size: 18px; font-weight: 900; letter-spacing: -.3px; text-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.logo-pop-sub { margin-top: 5px; color: #bbf7d0; font-size: 12.5px; font-weight: 700; background: rgba(20,83,45,.65); border: 1px solid rgba(187,247,208,.35); padding: 4px 12px; border-radius: 999px; }
+body.font-lg .logo-pop-title { font-size: 20px; }
+body.font-xl .logo-pop-title { font-size: 22px; }
+body.font-lg .logo-pop-sub { font-size: 14px; }
+body.font-xl .logo-pop-sub { font-size: 15px; }
+
 </style>
 </head>
 <body>
@@ -909,7 +926,7 @@ body.font-xl .venue-bar-info { font-size: 15px; }
   <header class="hdr">
     <div class="hdr-brand-row">
       <div class="hdr-brand">
-        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.53" alt="계룡 신도안파크골프클럽 로고">
+        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.54" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
         <div class="hdr-title">
           <h1 class="hdr-h1">계룡 신도안파크골프클럽</h1>
           <div class="hdr-sub clickable" id="hdrSubVenue" data-act="tab" data-id="NEAR">계룡시파크골프장(신도안면) 36홀</div>
@@ -929,7 +946,7 @@ body.font-xl .venue-bar-info { font-size: 15px; }
 </div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
-<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.53" alt="계룡 신도안파크골프클럽 로고"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
+<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.54" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -943,6 +960,7 @@ body.font-xl .venue-bar-info { font-size: 15px; }
 <div class="modal-bg center" id="aggEditModal"></div>
 <div class="modal-bg" id="manualModal"></div>
 <div class="modal-bg" id="zoomModal"></div>
+<div class="modal-bg center logo-pop-bg" id="logoPopModal" data-act="toggle-logo-pop"></div>
 
 <div class="toast" id="toastBox"><span id="toastMsg"></span><button id="toastUndo" data-act="undo-reset" style="display:none;">↩ 되돌리기</button></div>
 
@@ -2321,7 +2339,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.53</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.54</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2341,7 +2359,7 @@ function _renderAnalyticsViewInner() {
       + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
       + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
       + '</div>';
-    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.53</span></div>' + modeBarEmpty;
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.54</span></div>' + modeBarEmpty;
     if (anMode === 'loaded') {
       emptyHtml += '<div class="empty">현재 불러온(입력된) 경기 기록이 없습니다.<br><b>전체</b> 탭 기록함에서 <b>[불러오기]</b> 또는 <b>[📈 분석]</b>을 눌러 주세요.</div></div>';
     } else {
@@ -2425,7 +2443,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.53 · 불러온 경기' : ('v1.5.53 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.54 · 불러온 경기' : ('v1.5.54 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3726,7 +3744,7 @@ function openShareModal() {
   var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: Dr. Choi';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
-  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.53" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
+  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.54" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
   html += '<div style="display:flex;gap:5px;margin-bottom:8px;"><input type="text" class="txt-in" id="shareUrlIn" value="' + esc(url) + '" placeholder="https://아이디.github.io/저장소명/">';
   if (!isLive) html += '<button class="pbtn" data-act="save-share-url">저장</button>';
@@ -4430,7 +4448,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.53</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.54</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -4679,6 +4697,30 @@ function bindZoomStageEvents() {
 
 function closeModals() {
   document.querySelectorAll('.modal-bg').forEach(function(el){ el.classList.remove('open'); });
+}
+
+function toggleLogoPop() {
+  var modal = document.getElementById('logoPopModal');
+  if (!modal) return;
+  if (modal.classList.contains('open')) {
+    modal.classList.remove('open');
+    return;
+  }
+  var hiSrc = './logo.png?v=1.5.54';
+  modal.innerHTML =
+    '<div class="logo-pop-box" data-act="toggle-logo-pop">' +
+      '<img class="logo-pop-img" id="logoPopImg" src="' + hiSrc + '" alt="계룡 신도안파크골프클럽 공식 로고">' +
+      '<div class="logo-pop-title">계룡 신도안파크골프클럽</div>' +
+      '<div class="logo-pop-sub">한 번 더 누르면 닫힙니다</div>' +
+    '</div>';
+  var pImg = document.getElementById('logoPopImg');
+  if (pImg) {
+    pImg.onerror = function() {
+      this.onerror = null;
+      this.src = CLUB_LOGO_SRC;
+    };
+  }
+  modal.classList.add('open');
 }
 
 /* ===== 15. Movement & Score Entry ===== */
@@ -5625,6 +5667,7 @@ document.addEventListener('click', function(e) {
   else if (act === 'voice-toggle-tts') { S.voice.tts = !S.voice.tts; saveState(); renderDock(); }
   else if (act === 'voice-close') { S.voice.open = false; stopVoiceRecognition(false); }
   else if (act === 'close-modals') { closeModals(); }
+  else if (act === 'toggle-logo-pop') { toggleLogoPop(); }
   else if (act === 'set-today') {
     var td = todayStr();
     var tgt = el.getAttribute('data-t');
