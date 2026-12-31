@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sindoan-parkgolf-v1.5.57';
+const CACHE_NAME = 'sindoan-parkgolf-v1.5.59';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './course-map.jpg'
+  './course-map.jpg',
+  './prompt-score.wav'
 ];
 
 self.addEventListener('install', (event) => {
