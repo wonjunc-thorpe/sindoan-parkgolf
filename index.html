@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
 <meta name="author" content="Dr. Choi">
-<link rel="manifest" href="./manifest.json?v=1.5.63">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.63">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.63">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.63">
+<link rel="manifest" href="./manifest.json?v=1.5.64">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.64">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.64">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.64">
 <title>계룡 신도안파크골프클럽 스코어카드</title>
 <style>
 :root {
@@ -945,6 +945,13 @@ body.font-xl .mode-toggle-btn, body.font-xl .fs-banner-top { font-size: 15px; }
 body.font-lg .mode-pill { font-size: 13px; padding: 5px 10px; }
 body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
 
+
+/* New Perio Hidden Holes & Cap Settings */
+.np-cfg-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 11.5px; }
+.np-cfg-sel { border: 1.5px solid #9333ea; background: #fff; color: #581c87; border-radius: 7px; padding: 2px 6px; font-size: 11.5px; font-weight: 800; }
+.np-cfg-btn { border: none; background: #7e22ce; color: #fff; border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.np-holes-chip { display: inline-block; background: #fff; border: 1px solid #d8b4fe; color: #6b21a8; border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 800; }
+
 </style>
 </head>
 <body>
@@ -953,7 +960,7 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
   <header class="hdr">
     <div class="hdr-brand-row">
       <div class="hdr-brand">
-        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.63" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
+        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.64" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
         <div class="hdr-title">
           <h1 class="hdr-h1">계룡 신도안파크골프클럽</h1>
           <div class="hdr-sub clickable" id="hdrSubVenue" data-act="tab" data-id="NEAR">계룡시파크골프장(신도안면) 36홀</div>
@@ -973,7 +980,7 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
 </div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
-<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.63" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
+<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.64" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -1458,7 +1465,9 @@ var S = {
   gameMode: (savedState && ['single','foursome','fourball','scramble','newperio','match','team3'].indexOf(savedState.gameMode) >= 0) ? savedState.gameMode : 'single',
   foursomeTeams: (savedState && Array.isArray(savedState.foursomeTeams) && savedState.foursomeTeams.length === 2)
     ? savedState.foursomeTeams
-    : ['1팀 (A조)', '2팀 (B조)']
+    : ['1팀 (A조)', '2팀 (B조)'],
+  npCap: (savedState && typeof savedState.npCap === 'number' && savedState.npCap >= 0) ? savedState.npCap : 18,
+  npHidden: (savedState && savedState.npHidden && typeof savedState.npHidden === 'object') ? savedState.npHidden : {}
 };
 
 if (!Array.isArray(S.members) || S.members.length === 0) {
@@ -1474,7 +1483,7 @@ function saveState() {
   safeStore.set(KEY_STATE, {
     venueId: S.venueId, scoresByVenue: S.scoresByVenue,
     tab: S.tab, pCount: S.pCount, players: S.players, date: S.date,
-    scores: S.scores, gameMode: S.gameMode, foursomeTeams: S.foursomeTeams, fontLevel: S.fontLevel, bigFont: S.fontLevel > 0, autoNext: S.autoNext, voiceTts: !!(S.voice && S.voice.tts)
+    scores: S.scores, gameMode: S.gameMode, foursomeTeams: S.foursomeTeams, npCap: S.npCap, npHidden: S.npHidden, fontLevel: S.fontLevel, bigFont: S.fontLevel > 0, autoNext: S.autoNext, voiceTts: !!(S.voice && S.voice.tts)
   });
 }
 
@@ -1933,6 +1942,85 @@ var GAME_MODE_LABEL = {
 function isTwoTeamInputMode() { return S.gameMode === 'foursome' || S.gameMode === 'scramble'; }
 function isFoursomeMode() { return isTwoTeamInputMode(); }
 
+
+function getNpHiddenForVenue(vid) {
+  var vObj = getVenue(vid || S.venueId);
+  var key = vObj.id;
+  if (!S.npHidden) S.npHidden = {};
+  if (S.npHidden[key] && Array.isArray(S.npHidden[key]) && S.npHidden[key].length > 0) {
+    return S.npHidden[key];
+  }
+  // Default hidden holes: 6 holes per 9-hole course (1,2,4,5,7,8 -> 0,1,3,4,6,7)
+  var def = [];
+  vObj.ckeys.forEach(function(ck){
+    [0,1,3,4,6,7].forEach(function(hi){ def.push(ck + ':' + hi); });
+  });
+  S.npHidden[key] = def;
+  return def;
+}
+function shuffleNpHidden(vid) {
+  var vObj = getVenue(vid || S.venueId);
+  var next = [];
+  vObj.ckeys.forEach(function(ck){
+    var pool = [0,1,2,3,4,5,6,7,8];
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    pool.slice(0, 6).sort(function(a,b){ return a - b; }).forEach(function(hi){
+      next.push(ck + ':' + hi);
+    });
+  });
+  if (!S.npHidden) S.npHidden = {};
+  S.npHidden[vObj.id] = next;
+  return next;
+}
+function calcNewPerioPlayer(scoresObj, pIdx, vid, hiddenArr, capVal) {
+  var vObj = getVenue(vid || S.venueId);
+  var st = calcPlayerStats(scoresObj, pIdx, vObj.id);
+  if (!st.holes) return null;
+  var hid = Array.isArray(hiddenArr) && hiddenArr.length ? hiddenArr : getNpHiddenForVenue(vObj.id);
+  var hSum = 0, hPar = 0, hCnt = 0;
+  hid.forEach(function(tok){
+    var parts = String(tok).split(':');
+    var ck = parts[0], hi = parseInt(parts[1], 10);
+    if (!vObj.courses[ck] || !scoresObj || !Array.isArray(scoresObj[ck])) return;
+    var row = scoresObj[ck][hi];
+    var v = (Array.isArray(row) && row[pIdx] != null && row[pIdx] > 0) ? row[pIdx] : null;
+    if (v != null) {
+      hSum += v;
+      hPar += vObj.courses[ck].holes[hi][1];
+      hCnt++;
+    }
+  });
+  var hdcp = 0;
+  var usedHidden = false;
+  if (hCnt >= 3) {
+    // Standard New Perio formula scaled to played hidden holes: (hSum * (totalHoles/hCnt) - totalPar) * 0.8
+    var estFull = hSum * (st.holes / hCnt);
+    var raw = (estFull - st.parSum) * 0.8;
+    hdcp = Math.max(0, Math.round(raw * 10) / 10);
+    usedHidden = true;
+  } else {
+    hdcp = Math.max(0, Math.round(st.diff * 0.8 * 10) / 10);
+  }
+  var cap = (typeof capVal === 'number' && capVal >= 0) ? capVal : ((typeof S.npCap === 'number' && S.npCap >= 0) ? S.npCap : 18);
+  if (cap > 0 && hdcp > cap) hdcp = cap;
+  var net = Math.round((st.total - hdcp) * 10) / 10;
+  return { total: st.total, diff: st.diff, holes: st.holes, hdcp: hdcp, net: net, hCnt: hCnt, usedHidden: usedHidden, cap: cap };
+}
+function formatNpHiddenLabel(vid) {
+  var vObj = getVenue(vid || S.venueId);
+  var hid = getNpHiddenForVenue(vObj.id);
+  var byC = {};
+  hid.forEach(function(tok){
+    var p = String(tok).split(':');
+    if (!byC[p[0]]) byC[p[0]] = [];
+    byC[p[0]].push(parseInt(p[1], 10) + 1);
+  });
+  return Object.keys(byC).sort().map(function(ck){ return ck + ':' + byC[ck].join(','); }).join(' / ');
+}
+
 function buildModeResultLines(scoresObj, players, pCount, mode, teams, vid) {
   var m = mode || S.gameMode || 'single';
   var tNames = (Array.isArray(teams) && teams.length === 2) ? teams : ((Array.isArray(S.foursomeTeams) && S.foursomeTeams.length === 2) ? S.foursomeTeams : ['1팀 (A조)', '2팀 (B조)']);
@@ -1950,18 +2038,17 @@ function buildModeResultLines(scoresObj, players, pCount, mode, teams, vid) {
   if (m === 'newperio') {
     var listN = [];
     for (var pi = 0; pi < pCount; pi++) {
-      var stN = calcPlayerStats(scoresObj, pi, vObj.id);
-      if (stN.holes > 0) {
-        var hdcp = Math.max(0, Math.round(stN.diff * 0.8 * 10) / 10);
-        var net = Math.round((stN.total - hdcp) * 10) / 10;
-        listN.push({ name: players[pi] || ('선수'+(pi+1)), total: stN.total, hdcp: hdcp, net: net });
+      var npR = calcNewPerioPlayer(scoresObj, pi, vObj.id, getNpHiddenForVenue(vObj.id), S.npCap);
+      if (npR) {
+        listN.push({ name: players[pi] || ('선수'+(pi+1)), total: npR.total, hdcp: npR.hdcp, net: npR.net, hCnt: npR.hCnt });
       }
     }
-    listN.sort(function(a,b){ return a.net - b.net; });
+    listN.sort(function(a,b){ return a.net - b.net || a.total - b.total; });
     listN.forEach(function(e, i){
-      lines.push((i+1) + '위 ' + e.name + ' · 원타수 ' + e.total + '타 · 추정핸디 ' + e.hdcp + ' → NET ' + e.net);
+      lines.push((i+1) + '위 ' + e.name + ' · GROSS ' + e.total + ' · HDCP ' + e.hdcp + ' → NET ' + e.net);
     });
-    return { title: '🧮 신페리오(핸디캡 보정) 결과', bg: '#faf5ff', bd: '#9333ea', fg: '#581c87', lines: lines };
+    var capTxt = (S.npCap > 0) ? ('상한 ' + S.npCap) : '상한없음';
+    return { title: '🧮 신페리오 (숨김홀 기준 · ' + capTxt + ')', bg: '#faf5ff', bd: '#9333ea', fg: '#581c87', lines: lines };
   }
   if (m === 'match') {
     var pts = Array.from({length: pCount}, function(){ return 0; });
@@ -2034,7 +2121,17 @@ function buildGameModeBannerHtml() {
     return '<div class="gm-banner"><b>🔥 포볼(베스트볼) 모드</b> · 4명이 각자 치고, 홀마다 <b>1팀(1·2번)</b>·<b>2팀(3·4번)</b> 중 더 낮은 타수가 팀 기록으로 자동 집계됩니다.</div>';
   }
   if (m === 'newperio') {
-    return '<div class="gm-banner purple"><b>🧮 신페리오(핸디캡 보정) 모드</b> · 평소처럼 개인 타수를 입력하면 <b>전체</b> 탭에서 예상 핸디캡과 <b>네트(NET) 스코어</b>를 함께 보여줍니다.</div>';
+    var hLbl = formatNpHiddenLabel(S.venueId);
+    var cOpts = [0, 9, 12, 18, 24, 36].map(function(v){
+      var txt = v === 0 ? '제한없음' : ('최대 ' + v);
+      return '<option value="' + v + '"' + (S.npCap === v ? ' selected' : '') + '>' + txt + '</option>';
+    }).join('');
+    return '<div class="gm-banner purple"><b>🧮 신페리오(숨김홀 핸디캡) 모드</b>' +
+      '<div class="np-cfg-row">' +
+      '<span class="np-holes-chip">숨김홀 ' + esc(hLbl) + '</span>' +
+      '<button type="button" class="np-cfg-btn" data-act="shuffle-np">🎲 숨김홀 재추첨</button>' +
+      '<label style="font-weight:800;">핸디 상한 <select class="np-cfg-sel" id="npCapSel">' + cOpts + '</select></label>' +
+      '</div></div>';
   }
   if (m === 'match') {
     return '<div class="gm-banner"><b>⚔️ 매치플레이(홀별 승점) 모드</b> · 홀마다 최저 타수 승자(무승부 0.5점 / 단독승 1점)를 <b>전체</b> 탭에서 자동 집계합니다.</div>';
@@ -2464,11 +2561,16 @@ function renderSummaryView() {
     html += esc(fbNames[0]) + ': ' + (fb1.holes ? (fb1.total + '타 (' + fmtDiff(fb1.diff) + ')') : '-') + ' &nbsp;|&nbsp; ';
     html += esc(fbNames[1]) + ': ' + (fb2.holes ? (fb2.total + '타 (' + fmtDiff(fb2.diff) + ')') : '-') + '</div>';
   } else if (S.gameMode === 'newperio' && entries.length > 0) {
-    html += '<div class="gm-banner purple" style="margin-top:8px;"><b>🧮 신페리오 간이 보정(NET) 참고</b><br>';
-    entries.forEach(function(e){
-      var hdcp = Math.max(0, Math.round(e.diff * 0.8 * 10) / 10);
-      var net = Math.round((e.total - hdcp) * 10) / 10;
-      html += esc(e.name) + ': 원타수 ' + e.total + '타 · 추정핸디 ' + hdcp + ' → <b>NET ' + net + '</b><br>';
+    var npRows = [];
+    for (var npi = 0; npi < S.pCount; npi++) {
+      var nr = calcNewPerioPlayer(S.scores, npi, S.venueId, getNpHiddenForVenue(S.venueId), S.npCap);
+      if (nr) npRows.push({ name: S.players[npi] || ('선수'+(npi+1)), total: nr.total, hdcp: nr.hdcp, net: nr.net });
+    }
+    npRows.sort(function(a,b){ return a.net - b.net || a.total - b.total; });
+    html += '<div class="gm-banner purple" style="margin-top:8px;"><b>🧮 신페리오 숨김홀 순위 (' + esc(S.npCap > 0 ? ('상한 ' + S.npCap) : '상한없음') + ')</b><br>';
+    html += '<span style="font-size:11px;opacity:.9;">숨김홀: ' + esc(formatNpHiddenLabel(S.venueId)) + '</span><br>';
+    npRows.forEach(function(r, idx){
+      html += (idx+1) + '위 ' + esc(r.name) + ': GROSS ' + r.total + ' · HDCP ' + r.hdcp + ' → <b>NET ' + r.net + '</b><br>';
     });
     html += '</div>';
   } else if (S.gameMode === 'match') {
@@ -2649,7 +2751,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.63</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.64</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2669,7 +2771,7 @@ function _renderAnalyticsViewInner() {
       + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
       + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
       + '</div>';
-    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.63</span></div>' + modeBarEmpty;
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.64</span></div>' + modeBarEmpty;
     if (anMode === 'loaded') {
       emptyHtml += '<div class="empty">현재 불러온(입력된) 경기 기록이 없습니다.<br><b>전체</b> 탭 기록함에서 <b>[불러오기]</b> 또는 <b>[📈 분석]</b>을 눌러 주세요.</div></div>';
     } else {
@@ -2753,7 +2855,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.63 · 불러온 경기' : ('v1.5.63 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.64 · 불러온 경기' : ('v1.5.64 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -4055,7 +4157,7 @@ function openShareModal() {
   var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: Dr. Choi';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
-  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.63" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
+  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.64" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
   html += '<div style="display:flex;gap:5px;margin-bottom:8px;"><input type="text" class="txt-in" id="shareUrlIn" value="' + esc(url) + '" placeholder="https://아이디.github.io/저장소명/">';
   if (!isLive) html += '<button class="pbtn" data-act="save-share-url">저장</button>';
@@ -4798,7 +4900,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.63</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.64</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -5069,7 +5171,7 @@ function toggleLogoPop() {
     modal.classList.remove('open');
     return;
   }
-  var hiSrc = './logo.png?v=1.5.63';
+  var hiSrc = './logo.png?v=1.5.64';
   modal.innerHTML =
     '<div class="logo-pop-box" data-act="toggle-logo-pop">' +
       '<img class="logo-pop-img" id="logoPopImg" src="' + hiSrc + '" alt="계룡 신도안파크골프클럽 공식 로고">' +
@@ -5986,6 +6088,11 @@ document.addEventListener('click', function(e) {
     if (S.focus.p >= S.pCount) S.focus.p = 0;
     saveState(); renderAll();
     showToast('⛳ 경기 방식: ' + (GAME_MODE_LABEL[nm] || nm) + ' 모드로 전환했습니다.');
+  }
+  else if (act === 'shuffle-np') {
+    shuffleNpHidden(S.venueId);
+    saveState(); renderAll();
+    showToast('🎲 신페리오 숨김홀을 새로 추첨했습니다.');
   }
   else if (act === 'edit-team-name') {
     var ti = parseInt(el.getAttribute('data-t'), 10);
@@ -7095,6 +7202,15 @@ window.addEventListener('scroll', syncStickyMetrics, { passive: true });
 renderAll();
 if (S.sheetUrl) { setTimeout(function(){ syncMembersFromSheet(S.sheetUrl, !INIT_SHEET_PARAM_FOUND); }, INIT_SHEET_PARAM_FOUND ? 100 : 600); }
 })();
+
+document.addEventListener('change', function(ev) {
+  if (ev.target && ev.target.id === 'npCapSel') {
+    var nv = parseInt(ev.target.value, 10);
+    S.npCap = isNaN(nv) ? 18 : nv;
+    saveState(); renderAll();
+    showToast(S.npCap > 0 ? ('핸디캡 상한: 최대 ' + S.npCap) : '핸디캡 상한: 제한없음');
+  }
+});
 </script>
 </body>
 </html>
