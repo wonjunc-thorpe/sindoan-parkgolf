@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
 <meta name="author" content="Dr. Choi">
-<link rel="manifest" href="./manifest.json?v=1.5.62">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.62">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.62">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.62">
+<link rel="manifest" href="./manifest.json?v=1.5.63">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.63">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.63">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.63">
 <title>계룡 신도안파크골프클럽 스코어카드</title>
 <style>
 :root {
@@ -953,7 +953,7 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
   <header class="hdr">
     <div class="hdr-brand-row">
       <div class="hdr-brand">
-        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.62" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
+        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.63" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
         <div class="hdr-title">
           <h1 class="hdr-h1">계룡 신도안파크골프클럽</h1>
           <div class="hdr-sub clickable" id="hdrSubVenue" data-act="tab" data-id="NEAR">계룡시파크골프장(신도안면) 36홀</div>
@@ -973,7 +973,7 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
 </div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
-<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.62" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
+<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.63" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -1932,6 +1932,98 @@ var GAME_MODE_LABEL = {
 };
 function isTwoTeamInputMode() { return S.gameMode === 'foursome' || S.gameMode === 'scramble'; }
 function isFoursomeMode() { return isTwoTeamInputMode(); }
+
+function buildModeResultLines(scoresObj, players, pCount, mode, teams, vid) {
+  var m = mode || S.gameMode || 'single';
+  var tNames = (Array.isArray(teams) && teams.length === 2) ? teams : ((Array.isArray(S.foursomeTeams) && S.foursomeTeams.length === 2) ? S.foursomeTeams : ['1팀 (A조)', '2팀 (B조)']);
+  var vObj = getVenue(vid || S.venueId);
+  var lines = [];
+  if (m === 'fourball') {
+    var fb1 = calcFourballTeamStats(scoresObj, 0, vObj.id);
+    var fb2 = calcFourballTeamStats(scoresObj, 1, vObj.id);
+    if (fb1.holes || fb2.holes) {
+      lines.push(tNames[0] + ' (' + (players[0]||'') + '·' + (players[1]||'') + '): ' + (fb1.holes ? (fb1.total + '타 (' + fmtDiff(fb1.diff) + ')') : '-'));
+      lines.push(tNames[1] + ' (' + (players[2]||'') + '·' + (players[3]||'') + '): ' + (fb2.holes ? (fb2.total + '타 (' + fmtDiff(fb2.diff) + ')') : '-'));
+    }
+    return { title: '🔥 포볼(베스트볼) 팀 결과', bg: '#f0fdf4', bd: '#16a34a', fg: '#14532d', lines: lines };
+  }
+  if (m === 'newperio') {
+    var listN = [];
+    for (var pi = 0; pi < pCount; pi++) {
+      var stN = calcPlayerStats(scoresObj, pi, vObj.id);
+      if (stN.holes > 0) {
+        var hdcp = Math.max(0, Math.round(stN.diff * 0.8 * 10) / 10);
+        var net = Math.round((stN.total - hdcp) * 10) / 10;
+        listN.push({ name: players[pi] || ('선수'+(pi+1)), total: stN.total, hdcp: hdcp, net: net });
+      }
+    }
+    listN.sort(function(a,b){ return a.net - b.net; });
+    listN.forEach(function(e, i){
+      lines.push((i+1) + '위 ' + e.name + ' · 원타수 ' + e.total + '타 · 추정핸디 ' + e.hdcp + ' → NET ' + e.net);
+    });
+    return { title: '🧮 신페리오(핸디캡 보정) 결과', bg: '#faf5ff', bd: '#9333ea', fg: '#581c87', lines: lines };
+  }
+  if (m === 'match') {
+    var pts = Array.from({length: pCount}, function(){ return 0; });
+    var playedH = 0;
+    vObj.ckeys.forEach(function(ck){
+      var cs = scoresObj && scoresObj[ck];
+      if (!Array.isArray(cs)) return;
+      for (var h = 0; h < 9; h++) {
+        var row = cs[h];
+        if (!Array.isArray(row)) continue;
+        var vals = [];
+        for (var p = 0; p < pCount; p++) if (row[p] != null && row[p] > 0) vals.push({p:p, v:row[p]});
+        if (vals.length >= 2) {
+          playedH++;
+          var minV = Math.min.apply(null, vals.map(function(x){ return x.v; }));
+          var winners = vals.filter(function(x){ return x.v === minV; });
+          var share = 1 / winners.length;
+          winners.forEach(function(w){ pts[w.p] += share; });
+        }
+      }
+    });
+    if (playedH > 0) {
+      var mArr = Array.from({length: pCount}, function(_, p){ return { name: players[p] || ('선수'+(p+1)), pt: Math.round(pts[p]*10)/10 }; });
+      mArr.sort(function(a,b){ return b.pt - a.pt; });
+      mArr.forEach(function(x, i){ lines.push((i+1) + '위 ' + x.name + ' : ' + x.pt + '점 (' + playedH + '홀 기준)'); });
+    }
+    return { title: '⚔️ 매치플레이(홀별 승점) 결과', bg: '#f0fdf4', bd: '#16a34a', fg: '#14532d', lines: lines };
+  }
+  if (m === 'team3') {
+    var t3List = [];
+    for (var q = 0; q < pCount; q++) {
+      var st3 = calcPlayerStats(scoresObj, q, vObj.id);
+      if (st3.holes > 0) t3List.push({ name: players[q] || ('선수'+(q+1)), total: st3.total, diff: st3.diff });
+    }
+    if (t3List.length >= 3) {
+      t3List.sort(function(a,b){ return a.total - b.total; });
+      var top3 = t3List.slice(0, 3);
+      var sum3 = top3.reduce(function(acc, x){ return acc + x.total; }, 0);
+      var names3 = top3.map(function(x){ return x.name + '(' + x.total + ')'; }).join(' · ');
+      lines.push('상위 3명: ' + names3);
+      lines.push('단체전 합계: ' + sum3 + '타');
+    }
+    return { title: '👥 단체전(상위 3명 합산) 결과', bg: '#eff6ff', bd: '#2563eb', fg: '#1e3a8a', lines: lines };
+  }
+  if (m === 'scramble' || m === 'foursome') {
+    var s1 = calcPlayerStats(scoresObj, 0, vObj.id);
+    var s2 = calcPlayerStats(scoresObj, 2, vObj.id);
+    if (s1.holes || s2.holes) {
+      lines.push(tNames[0] + ' (' + (players[0]||'') + '·' + (players[1]||'') + '): ' + (s1.holes ? (s1.total + '타 (' + fmtDiff(s1.diff) + ')') : '-'));
+      lines.push(tNames[1] + ' (' + (players[2]||'') + '·' + (players[3]||'') + '): ' + (s2.holes ? (s2.total + '타 (' + fmtDiff(s2.diff) + ')') : '-'));
+    }
+    return {
+      title: (m === 'scramble' ? '🎯 스크램블(선택샷) 팀 결과' : '🤝 포섬(교대샷) 팀 결과'),
+      bg: (m === 'scramble' ? '#eff6ff' : '#fefce8'),
+      bd: (m === 'scramble' ? '#2563eb' : '#eab308'),
+      fg: (m === 'scramble' ? '#1e3a8a' : '#713f12'),
+      lines: lines
+    };
+  }
+  return null;
+}
+
 function buildGameModeBannerHtml() {
   var m = S.gameMode || 'single';
   if (m === 'foursome') return buildFoursomeBannerHtml();
@@ -2103,6 +2195,14 @@ function renderCourseView(c) {
       html += '<div class="next-banner" style="margin-top:8px;margin-bottom:0;"><span>✅ ' + COURSES[c].name + ' 9홀 입력 완료!</span><button data-act="tab" data-id="' + nextTabC + '">' + nextLblC + '</button></div>';
     }
     html += '<div class="sc-tap-hint"><span>👆 타수 칸을 누르면 입력 팝업이 올라옵니다</span><button type="button" class="sc-tap-vbtn" data-act="open-voice-quick">🎤 음성입력</button></div>';
+  }
+  // Live Game-Mode Result Card on Scorecard
+  var mrLive = buildModeResultLines(S.scores, S.players, S.pCount, S.gameMode, S.foursomeTeams, S.venueId);
+  if (mrLive && mrLive.lines.length > 0) {
+    html += '<div style="margin-top:8px;background:' + mrLive.bg + ';border:1.5px solid ' + mrLive.bd + ';border-radius:12px;padding:9px 11px;color:' + mrLive.fg + ';font-size:12.5px;line-height:1.55;">';
+    html += '<div style="font-weight:900;margin-bottom:3px;">' + esc(mrLive.title) + '</div>';
+    mrLive.lines.forEach(function(ln){ html += '<div style="font-weight:800;">• ' + esc(ln) + '</div>'; });
+    html += '</div>';
   }
   // Current Match Save Bar
   var totalCells = (CKEYS.length * 9) * S.pCount;
@@ -2549,7 +2649,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.62</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.63</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2569,7 +2669,7 @@ function _renderAnalyticsViewInner() {
       + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
       + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
       + '</div>';
-    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.62</span></div>' + modeBarEmpty;
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.63</span></div>' + modeBarEmpty;
     if (anMode === 'loaded') {
       emptyHtml += '<div class="empty">현재 불러온(입력된) 경기 기록이 없습니다.<br><b>전체</b> 탭 기록함에서 <b>[불러오기]</b> 또는 <b>[📈 분석]</b>을 눌러 주세요.</div></div>';
     } else {
@@ -2653,7 +2753,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.62 · 불러온 경기' : ('v1.5.62 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.63 · 불러온 경기' : ('v1.5.63 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3955,7 +4055,7 @@ function openShareModal() {
   var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: Dr. Choi';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
-  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.62" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
+  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.63" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
   html += '<div style="display:flex;gap:5px;margin-bottom:8px;"><input type="text" class="txt-in" id="shareUrlIn" value="' + esc(url) + '" placeholder="https://아이디.github.io/저장소명/">';
   if (!isLive) html += '<button class="pbtn" data-act="save-share-url">저장</button>';
@@ -4302,7 +4402,13 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
   var hbBlockH = hbCourseHdrH + hbColHdrH + hbParRowH + holePlayers.length * hbPlayerRowH + hbGapH;
   var holesTotalH = holeBlocks.length > 0 ? (hbSecTitleH + holeBlocks.length * hbBlockH + 8) : 0;
 
-  var H = headH + tblHeadH + Math.max(1, entries.length) * rowH + holesTotalH + footH;
+  var imgMode = (payload && payload.gameMode) ? payload.gameMode : (typeof S !== 'undefined' ? S.gameMode : 'single');
+  var imgModeBox = (payload && !payload.isAgg && payload.scores)
+    ? buildModeResultLines(payload.scores, payload.players || [], parseInt(payload.pCount,10)||4, imgMode, payload.foursomeTeams, payload.venueId)
+    : null;
+  var modeBoxH = (imgModeBox && imgModeBox.lines.length > 0) ? (46 + imgModeBox.lines.length * 26 + 14) : 0;
+
+  var H = headH + tblHeadH + Math.max(1, entries.length) * rowH + holesTotalH + modeBoxH + footH;
 
   var cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -4607,6 +4713,29 @@ function renderResultImage(title, dateStr, entries, filename, payload) {
     y += 8;
   }
 
+  // Game-Mode Result Summary Box inside PNG
+  if (imgModeBox && imgModeBox.lines.length > 0) {
+    var mbPad = 16, mbW = W - mbPad * 2, mbInnerH = modeBoxH - 14;
+    ctx.fillStyle = imgModeBox.bg;
+    drawRoundRect(mbPad, y, mbW, mbInnerH, 10);
+    ctx.fill();
+    ctx.strokeStyle = imgModeBox.bd;
+    ctx.lineWidth = 2;
+    drawRoundRect(mbPad, y, mbW, mbInnerH, 10);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = imgModeBox.fg;
+    ctx.font = '900 18px "Malgun Gothic", sans-serif';
+    ctx.fillText(imgModeBox.title, mbPad + 16, y + 29);
+
+    ctx.font = '800 16px "Malgun Gothic", sans-serif';
+    imgModeBox.lines.forEach(function(ln, li){
+      ctx.fillText('• ' + ln, mbPad + 18, y + 56 + li * 26, mbW - 36);
+    });
+    y += modeBoxH;
+  }
+
   // Footer
   ctx.fillStyle = '#f0fdf4';
   ctx.fillRect(0, y, W, footH);
@@ -4669,7 +4798,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.62</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.63</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -4940,7 +5069,7 @@ function toggleLogoPop() {
     modal.classList.remove('open');
     return;
   }
-  var hiSrc = './logo.png?v=1.5.62';
+  var hiSrc = './logo.png?v=1.5.63';
   modal.innerHTML =
     '<div class="logo-pop-box" data-act="toggle-logo-pop">' +
       '<img class="logo-pop-img" id="logoPopImg" src="' + hiSrc + '" alt="계룡 신도안파크골프클럽 공식 로고">' +
