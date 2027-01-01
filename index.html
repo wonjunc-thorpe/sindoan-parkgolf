@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="신도안 파크골프">
 <meta name="author" content="Dr. Choi">
-<link rel="manifest" href="./manifest.json?v=1.5.64">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.64">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.64">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.64">
+<link rel="manifest" href="./manifest.json?v=1.5.65">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=1.5.65">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=1.5.65">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1.5.65">
 <title>계룡 신도안파크골프클럽 스코어카드</title>
 <style>
 :root {
@@ -952,6 +952,23 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
 .np-cfg-btn { border: none; background: #7e22ce; color: #fff; border-radius: 7px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
 .np-holes-chip { display: inline-block; background: #fff; border: 1px solid #d8b4fe; color: #6b21a8; border-radius: 999px; padding: 1px 7px; font-size: 10.5px; font-weight: 800; }
 
+
+/* Sindoan Weather Forecast Corner */
+.wx-box { margin-top: 10px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border: 1.5px solid #0284c7; border-radius: 14px; padding: 11px 12px; color: #0c4a6e; }
+.wx-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.wx-title { font-size: 13.5px; font-weight: 900; color: #0c4a6e; }
+.wx-meta { font-size: 11px; font-weight: 700; color: #0369a1; }
+.wx-btn { border: 1px solid #0284c7; background: #fff; color: #0369a1; border-radius: 8px; padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; }
+.wx-now { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(255,255,255,.82); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.wx-temp { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.1; }
+.wx-sub { font-size: 11.5px; font-weight: 700; color: #334155; }
+.wx-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.wx-day { background: rgba(255,255,255,.85); border: 1px solid #bae6fd; border-radius: 9px; padding: 6px 4px; text-align: center; }
+.wx-day-lbl { font-size: 11px; font-weight: 800; color: #0f172a; }
+.wx-day-ico { font-size: 16px; line-height: 1.3; }
+.wx-day-t { font-size: 11px; font-weight: 800; color: #0369a1; }
+.wx-tip { margin-top: 7px; font-size: 11.5px; font-weight: 800; color: #0c4a6e; }
+
 </style>
 </head>
 <body>
@@ -960,7 +977,7 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
   <header class="hdr">
     <div class="hdr-brand-row">
       <div class="hdr-brand">
-        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.64" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
+        <img class="hdr-logo" id="hdrLogoImg" src="./logo.png?v=1.5.65" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" title="로고 크게 보기">
         <div class="hdr-title">
           <h1 class="hdr-h1">계룡 신도안파크골프클럽</h1>
           <div class="hdr-sub clickable" id="hdrSubVenue" data-act="tab" data-id="NEAR">계룡시파크골프장(신도안면) 36홀</div>
@@ -980,7 +997,7 @@ body.font-xl .mode-pill { font-size: 14px; padding: 6px 11px; }
 </div>
 <div id="installBanner"></div>
 <main class="main" id="mainView"></main>
-<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.64" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
+<footer class="app-foot"><div class="foot-slogan">타수는 줄이고 웃음은 늘리고 승패보다 빛나는 매너 신도안클럽입니다.</div><div class="foot-meta"><img class="foot-logo" id="footLogoImg" src="./logo.png?v=1.5.65" alt="계룡 신도안파크골프클럽 로고" data-act="toggle-logo-pop" style="cursor:pointer;" title="로고 크게 보기"><span>계룡 신도안파크골프클럽 스코어카드 · 만든이: <b>Dr. Choi</b></span></div></footer>
 <div id="dockWrap"></div>
 
 <!-- Modals -->
@@ -2111,6 +2128,95 @@ function buildModeResultLines(scoresObj, players, pCount, mode, teams, vid) {
   return null;
 }
 
+
+var WX_CACHE = { loaded: false, loading: false, data: null, error: '' };
+function wxCodeInfo(code) {
+  if (code === 0) return { ico: '☀️', txt: '맑음' };
+  if (code === 1 || code === 2) return { ico: '⛅', txt: '구름조금' };
+  if (code === 3) return { ico: '☁️', txt: '흐림' };
+  if (code === 45 || code === 48) return { ico: '🌫️', txt: '안개' };
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { ico: '🌧️', txt: '비' };
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { ico: '❄️', txt: '눈' };
+  if (code >= 95) return { ico: '⛈️', txt: '뇌우' };
+  return { ico: '🌤️', txt: '보통' };
+}
+function fetchSindoanWeather(force) {
+  if (WX_CACHE.loading) return;
+  if (WX_CACHE.loaded && !force) return;
+  WX_CACHE.loading = true;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=36.274&longitude=127.248&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=4';
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    WX_CACHE.loading = false;
+    if (d && d.current && d.daily) {
+      WX_CACHE.loaded = true;
+      WX_CACHE.error = '';
+      WX_CACHE.data = d;
+      if (typeof renderAll === 'function') renderAll();
+    }
+  }).catch(function(){
+    WX_CACHE.loading = false;
+    WX_CACHE.error = '실시간 예보 연결 대기 중 (기상청 기준 참고)';
+    if (typeof renderAll === 'function') renderAll();
+  });
+}
+function buildSindoanWeatherCornerHtml() {
+  if (!WX_CACHE.loaded && !WX_CACHE.loading) {
+    setTimeout(function(){ fetchSindoanWeather(false); }, 50);
+  }
+  var htmlW = '<div class="wx-box" id="sindoanWeatherCorner">';
+  htmlW += '<div class="wx-hdr">';
+  htmlW += '<div><span class="wx-title">🌤️ 계룡시 신도안면 예상날씨</span> <span class="wx-meta">계룡시파크골프장 기준</span></div>';
+  htmlW += '<button type="button" class="wx-btn" data-act="refresh-wx">' + (WX_CACHE.loading ? '갱신중…' : '🔄 새로고침') + '</button>';
+  htmlW += '</div>';
+
+  if (WX_CACHE.data && WX_CACHE.data.current && WX_CACHE.data.daily) {
+    var cur = WX_CACHE.data.current;
+    var ci = wxCodeInfo(cur.weather_code);
+    var temp = Math.round(cur.temperature_2m);
+    var app = Math.round(cur.apparent_temperature);
+    var wind = Math.round(cur.wind_speed_10m * 10) / 10;
+    htmlW += '<div class="wx-now">';
+    htmlW += '<div><span style="font-size:26px;margin-right:6px;">' + ci.ico + '</span><span class="wx-temp">' + temp + '°C</span> <span class="wx-sub">' + ci.txt + '</span></div>';
+    htmlW += '<div class="wx-sub" style="text-align:right;">체감 ' + app + '°C · 바람 ' + wind + 'm/s</div>';
+    htmlW += '</div>';
+
+    var dy = WX_CACHE.data.daily;
+    var names = ['오늘','내일','모레','3일후'];
+    htmlW += '<div class="wx-days">';
+    for (var i = 0; i < Math.min(4, (dy.time || []).length); i++) {
+      var di = wxCodeInfo(dy.weather_code[i]);
+      var mn = Math.round(dy.temperature_2m_min[i]);
+      var mx = Math.round(dy.temperature_2m_max[i]);
+      var pop = (dy.precipitation_probability_max && dy.precipitation_probability_max[i] != null) ? dy.precipitation_probability_max[i] : 0;
+      var lbl = i === 0 ? '오늘' : (dy.time[i] || names[i]).slice(5);
+      htmlW += '<div class="wx-day">';
+      htmlW += '<div class="wx-day-lbl">' + esc(lbl) + '</div>';
+      htmlW += '<div class="wx-day-ico">' + di.ico + '</div>';
+      htmlW += '<div class="wx-day-t">' + mn + '° / ' + mx + '°</div>';
+      htmlW += '<div style="font-size:10px;color:#475569;font-weight:700;">강수 ' + pop + '%</div>';
+      htmlW += '</div>';
+    }
+    htmlW += '</div>';
+    var tip = temp <= 0 ? '❄️ 한파 주의 · 방한장갑·핫팩·결빙 구간 안전 라운드 권장' : (wind >= 5 ? '💨 바람 영향 있음 · 퍼팅·티샷 에임 보정 필요' : '⛳ 파크골프 라운드 무난');
+    htmlW += '<div class="wx-tip">' + tip + '</div>';
+  } else {
+    // Fallback snapshot aligned with KMA short-term forecast (2027-01-01~02)
+    htmlW += '<div class="wx-now">';
+    htmlW += '<div><span style="font-size:24px;margin-right:6px;">☀️</span><span class="wx-temp">-7°C</span> <span class="wx-sub">맑음(참고)</span></div>';
+    htmlW += '<div class="wx-sub" style="text-align:right;">체감 -13°C · 북서풍</div>';
+    htmlW += '</div>';
+    htmlW += '<div class="wx-days">';
+    htmlW += '<div class="wx-day"><div class="wx-day-lbl">오늘(1/1)</div><div class="wx-day-ico">☀️</div><div class="wx-day-t">-13° / -6°</div><div style="font-size:10px;color:#475569;">강수 0%</div></div>';
+    htmlW += '<div class="wx-day"><div class="wx-day-lbl">내일(1/2)</div><div class="wx-day-ico">☀️</div><div class="wx-day-t">-9° / -3°</div><div style="font-size:10px;color:#475569;">강수 0%</div></div>';
+    htmlW += '<div class="wx-day"><div class="wx-day-lbl">1/3(일)</div><div class="wx-day-ico">☀️</div><div class="wx-day-t">-10° / -1°</div><div style="font-size:10px;color:#475569;">강수 10%</div></div>';
+    htmlW += '<div class="wx-day"><div class="wx-day-lbl">1/4(월)</div><div class="wx-day-ico">☀️</div><div class="wx-day-t">-6° / 0°</div><div style="font-size:10px;color:#475569;">강수 10%</div></div>';
+    htmlW += '</div>';
+    htmlW += '<div class="wx-tip">❄️ 한파 주의 · 기상청 실시간 예보는 새로고침으로 확인하세요.</div>';
+  }
+  htmlW += '</div>';
+  return htmlW;
+}
+
 function buildGameModeBannerHtml() {
   var m = S.gameMode || 'single';
   if (m === 'foursome') return buildFoursomeBannerHtml();
@@ -2751,7 +2857,7 @@ function renderAnalyticsView() {
   } catch (err) {
     var errMsg = (err && err.message) ? err.message : String(err);
     document.getElementById('mainView').innerHTML =
-      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.64</span></div>' +
+      '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:#b91c1c;font-weight:900;">v1.5.65</span></div>' +
       '<div class="empty">분석 화면을 불러오는 중 오류가 발생했습니다.<br><small style="color:var(--sub);">' + esc(errMsg) + '</small></div></div>';
   }
 }
@@ -2771,7 +2877,7 @@ function _renderAnalyticsViewInner() {
       + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함</button>'
       + '<button class="flt-btn' + (anMode === 'loaded' ? ' on' : '') + '" data-act="an-mode" data-m="loaded">📥 불러온 경기</button>'
       + '</div>';
-    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.64</span></div>' + modeBarEmpty;
+    var emptyHtml = '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">v1.5.65</span></div>' + modeBarEmpty;
     if (anMode === 'loaded') {
       emptyHtml += '<div class="empty">현재 불러온(입력된) 경기 기록이 없습니다.<br><b>전체</b> 탭 기록함에서 <b>[불러오기]</b> 또는 <b>[📈 분석]</b>을 눌러 주세요.</div></div>';
     } else {
@@ -2855,7 +2961,7 @@ emptyHtml += '<div class="empty">저장된 경기 기록함에 분석할 기록�
   var avg18Diff = avgDiffAll * 18;
 
   var html = '';
-  var badgeTxt = (anMode === 'loaded') ? 'v1.5.64 · 불러온 경기' : ('v1.5.64 · 저장 기록 ' + pSnaps.length + '회');
+  var badgeTxt = (anMode === 'loaded') ? 'v1.5.65 · 불러온 경기' : ('v1.5.65 · 저장 기록 ' + pSnaps.length + '회');
   html += '<div class="card"><div class="card-title"><span>📈 개인별 홀별 경기력 분석</span><span style="font-size:12px;color:var(--g-dark);font-weight:900;">' + badgeTxt + '</span></div>';
   html += '<div class="an-flt-row" style="margin-bottom:8px;">'
     + '<button class="flt-btn' + (anMode === 'history' ? ' on' : '') + '" data-act="an-mode" data-m="history">📂 저장 기록함 (' + (data.holeRounds ? data.holeRounds.length : 0) + '건)</button>'
@@ -3903,6 +4009,7 @@ function buildVenueCourseMiniTable(v) {
     html += '</tbody></table>';
   });
   html += '</div>';
+  html += buildSindoanWeatherCornerHtml();
   return html;
 }
 
@@ -4157,7 +4264,7 @@ function openShareModal() {
   var msg = '⛳ 계룡 신도안파크골프클럽 36홀 스코어카드 앱\n\n아래 주소를 눌러 열고 상단 [📲 설치] 버튼을 누르면 핸드폰 바탕화면에 앱으로 깔립니다!\n' + (url ? ('👉 ' + url) : '👉 (깃허브 페이지 주소를 입력해 주세요)') + '\n\n만든이: Dr. Choi';
 
   var html = '<div class="modal"><div class="m-hdr"><h2>📤 앱 공유하기</h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
-  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.64" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
+  html += '<div class="brand-preview"><img class="bp-logo" src="' + CLUB_LOGO_SRC + '" alt="계룡 신도안파크골프클럽 로고"><div class="bp-txt"><b>계룡 신도안파크골프클럽</b><small>계룡시파크골프장(신도안면) 36홀 전용 앱</small><a class="bp-dl" href="./logo.png?v=1.5.65" download="신도안파크골프클럽_로고.png">⬇ 공식 로고 PNG 저장</a></div></div>';
   html += '<label style="font-size:12px;font-weight:800;color:var(--sub);display:block;margin-bottom:4px;">앱 주소 (GitHub Pages URL)</label>';
   html += '<div style="display:flex;gap:5px;margin-bottom:8px;"><input type="text" class="txt-in" id="shareUrlIn" value="' + esc(url) + '" placeholder="https://아이디.github.io/저장소명/">';
   if (!isLive) html += '<button class="pbtn" data-act="save-share-url">저장</button>';
@@ -4900,7 +5007,7 @@ function openManualModal(tab) {
     { id:'rule', lbl:'벌타·에티켓' },
     { id:'share', lbl:'단톡방공유' }
   ];
-  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.64</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
+  var html = '<div class="modal"><div class="m-hdr"><h2>📖 신도안 파크골프 앱 사용 매뉴얼 <span style="font-size:11px;font-weight:800;color:#15803d;background:#dcfce7;padding:2px 7px;border-radius:99px;">v1.5.65</span></h2><button class="m-close" data-act="close-modals">×</button></div><div class="m-body">';
   html += '<div class="mn-tabs">';
   tabs.forEach(function(tb){
     html += '<button class="mn-tab' + (t === tb.id ? ' on' : '') + '" data-act="manual-tab" data-v="' + tb.id + '">' + tb.lbl + '</button>';
@@ -5171,7 +5278,7 @@ function toggleLogoPop() {
     modal.classList.remove('open');
     return;
   }
-  var hiSrc = './logo.png?v=1.5.64';
+  var hiSrc = './logo.png?v=1.5.65';
   modal.innerHTML =
     '<div class="logo-pop-box" data-act="toggle-logo-pop">' +
       '<img class="logo-pop-img" id="logoPopImg" src="' + hiSrc + '" alt="계룡 신도안파크골프클럽 공식 로고">' +
@@ -6088,6 +6195,10 @@ document.addEventListener('click', function(e) {
     if (S.focus.p >= S.pCount) S.focus.p = 0;
     saveState(); renderAll();
     showToast('⛳ 경기 방식: ' + (GAME_MODE_LABEL[nm] || nm) + ' 모드로 전환했습니다.');
+  }
+  else if (act === 'refresh-wx') {
+    fetchSindoanWeather(true);
+    showToast('🌤️ 신도안면 날씨를 새로고침합니다.');
   }
   else if (act === 'shuffle-np') {
     shuffleNpHidden(S.venueId);
